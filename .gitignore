@@ -1,0 +1,57 @@
+# Sistema y editores
+.DS_Store
+._*
+*~
+*.swp
+.idea/
+.vscode/
+*.iml
+
+# Material de partida de Moodle: se conserva en local, no se versiona
+/Contexto/
+
+# Legacy: copia de solo lectura en cada clon (59 MB). No va en Git ni en el zip.
+# Se prepara con: bash tools/preparar-legacy.sh   (verifica tools/legacy-BookStore.sha256)
+/legacy/*
+!/legacy/.gitkeep
+
+# Inventario de credenciales del plugin y parches locales: nunca se suben
+SECRETS.local.md
+*.local.patch
+
+# Secretos y configuración local; solo se versiona el ejemplo
+.env
+.env.*
+!.env.example
+
+# Backend (Spring Boot)
+backend/target/
+backend/build/
+backend/.gradle/
+backend/bin/
+backend/out/
+*.class
+hs_err_pid*
+
+# Frontend (Next.js)
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/coverage/
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+frontend/playwright/.cache/
+*.tsbuildinfo
+next-env.d.ts
+node_modules/
+
+# Claude Code: compartir settings.json y skills; nunca la configuración personal
+/.claude/settings.local.json
+/.claude/*.local.*
+
+# Entregables generados (zip de entrega y demo)
+/entrega/
+*.zip
+*.mp4

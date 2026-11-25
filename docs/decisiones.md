@@ -1,0 +1,48 @@
+# Decisiones del proyecto
+
+Registro de decisiones con fecha y motivo. Las decisiones funcionales de cada especificación se
+concretan en la sección *Clarifications* de su `spec.md`; aquí se recogen las transversales.
+
+## Decisiones tomadas
+
+| ID | Fecha | Decisión | Motivo |
+|---|---|---|---|
+| D01 | 2026-11-25 | Agente: **Claude Code**, con el plugin oficial `code-modernization@claude-plugins-official` y Spec Kit 1.0.11 inicializado con `--integration claude` (skills en `.claude/skills/`). El plugin adaptado a OpenCode de Moodle no se usa. | Elección del grupo; el enunciado admite Claude Code u OpenCode. |
+| <a id="d02"></a>D02 | 2026-11-25 | Segundo módulo: **Carrito**. | Es el recomendado por el enunciado; solo depende de Catálogo (el precio de venta sale del libro); sus reglas son de cálculo y verificables (precio unitario, cantidades, totales) y el cambio intencionado principal está bien delimitado: carrito persistente en PostgreSQL en lugar de H2 de sesión. |
+| D03 | 2026-11-25 | El legacy no se versiona. Cada clon lo copia en `legacy/BookStore` con `tools/preparar-legacy.sh`, que lo verifica contra `tools/legacy-BookStore.sha256` (1536 ficheros). | Ocupa 59 MB (47 MB de JAR) y no puede ir en el zip ni en el historial de `.git`; el manifiesto garantiza que los dos integrantes citan las mismas líneas. |
+| D04 | 2026-11-25 | Protección del legacy: regla `deny Edit(/legacy/**)` en `.claude/settings.json` (la del enunciado) y comprobación en CI de que no hay ficheros de `legacy/` en Git. | Regla de oro del enunciado. La regla de Claude Code no cubre scripts que escriban por su cuenta: no ejecutar herramientas que modifiquen `legacy/`. |
+| D05 | 2026-11-25 | Reparto mixto de dos especificaciones por persona (ver [agrupamiento](agrupamiento.md)). | Ambos integrantes trabajan en los dos módulos. |
+
+## Decisiones pendientes (apartado 13 de `arquitectura-destino.md`)
+
+Se resuelven con `/speckit-clarify` en la especificación indicada y se registran aquí al cerrarse.
+
+| ID | Decisión pendiente | Dónde se resuelve | Estado |
+|---|---|---|---|
+| P01 | Next.js frente a React con Vite (uso público de la tienda y posicionamiento) | 001 | Abierta |
+| P02 | Alcance funcional de pedidos, estados e informes | Fuera de alcance (Pedidos e Informes no se modernizan); confirmar en 004 qué pasa con «Confirm» | Abierta |
+| P03 | Política de carritos de visitantes, expiración y combinación al iniciar sesión | 004 | Abierta |
+| P04 | Moneda, precisión y reglas de redondeo | 002 (precio y ahorro) y 003 (importes) | Abierta |
+| P05 | Migración de usuarios y credenciales | 004 (pieza mínima de identidad) | Abierta |
+| P06 | Entorno de producción, copias de seguridad y objetivos de recuperación | 001 (compose) | Abierta |
+| P07 | Versiones exactas de las dependencias y estrategia de actualización | 001 (plan) | Abierta |
+
+## Observaciones previas del legacy (revisión manual, 2026-11-25)
+
+Lectura directa del código antes de ejecutar el plugin. Son **hipótesis para contrastar** con
+`analysis/BookStore/BUSINESS_RULES.md` durante la revisión de reglas; no son reglas confirmadas.
+Rutas relativas a `legacy/BookStore/`.
+
+| # | Observación | Evidencia | Afecta |
+|---|---|---|---|
+| O01 | Precio de venta = precio de lista − precio de lista × descuento / 100 (el descuento es un porcentaje). Ahorro = precio de lista − precio de venta. | `WEB-INF/descr/sql/structure.sql` (vistas `BOOK_PRICE_VIEW`, `BOOK_SAVING_VIEW`); `WEB-INF/descr/mathu2.descr`, `mathu1.descr` | 002, 003 |
+| O02 | `mathu1` («Compute Saving») declara las variables `Price` y `Listing Price`, pero su expresión usa `Listprice - Price`: posible desajuste. | `WEB-INF/descr/mathu1.descr` | 002 |
+| O03 | Importes en `double` (no decimal) en libro, carrito y pedido. | `structure.sql`, `WEB-INF/classes/session_vdb.prepare.sql` | 002, 003 |
+| O04 | En la página de inicio las categorías salen en una lista plana ordenada por nombre (20 por bloque), sin niveles padre/hija; los libros solo cuelgan de subcategorías. | `WEB-INF/descr/hinu1.descr`; `page14.jsp` | 001 |
+| O05 | La búsqueda (título, ISBN y autores, `LIKE %…%` sin distinguir mayúsculas) solo existe en las páginas de administración; el cliente no tiene buscador. | `WEB-INF/descr/pwu3.descr`, `pwu15.descr` | 001 |
+| O06 | En la ficha, los botones «Buy» y «Comment» solo se muestran con sesión iniciada: un visitante no puede añadir al carrito. | `WEB-INF/descr/page21.descr` (condición `cexpr17`) | 002, 003, 004 |
+| O07 | Al añadir, la línea guarda el precio de venta del momento (`UNITARY_AMOUNT`). Añadir de nuevo el mismo libro crea otra línea en lugar de sumar cantidad. | `WEB-INF/descr/cru7.descr`, `seu20.descr`, `icu68.descr` | 003 |
+| O08 | Los botones +/− suman o restan 1; si la cantidad llega a 0 la línea se borra. La cantidad al añadir solo es obligatoria (sin rango). | `WEB-INF/descr/groovy/addORremovefromcart.groovy`; `enu2.descr` | 003 |
+| O09 | El carrito vive en H2 en memoria de sesión, aislado por `WROWNERID`. | `WEB-INF/classes/session_vdb.hibernate.cfg.xml`; `cart/Cart.hbm.xml` | 004 |
+| O10 | Al confirmar se crean el pedido y sus líneas y se borra el carrito; `ORDER_ITEM` no guarda precio (el total se recalcula con el precio actual). | `cru3.descr` → `cru5.descr` → `dlu4.descr` → `dlu5.descr`; vista `ORDER_ITEM_PARTIAL_AMOUNT_VIEW` | 004 (límite con Pedidos) |
+| O11 | Contraseñas en claro en los datos iniciales y credencial de Derby escrita en la configuración. | `WEB-INF/descr/sql/data.sql`; `WEB-INF/classes/db5.hibernate.cfg.xml` | 004 |
