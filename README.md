@@ -57,5 +57,5 @@ Usuarios de prueba y cómo ejecutar las pruebas: _pendiente_.
 
 ## Documentación
 
-[Memoria](docs/memoria.md) · [Trazabilidad](docs/trazabilidad.md) · [Decisiones](docs/decisiones.md)
+[Plan de trabajo (PDF)](docs/plan-de-trabajo.pdf) · [Memoria](docs/memoria.md) · [Trazabilidad](docs/trazabilidad.md) · [Decisiones](docs/decisiones.md)
 · [Instrucciones para el agente](CLAUDE.md) · [Enunciado](docs/Practica-SDD-II-Modernizacion-BookStore.pdf)
