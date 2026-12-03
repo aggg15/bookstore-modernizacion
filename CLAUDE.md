@@ -59,4 +59,7 @@
 - Una issue, una rama `NNN-nombre` y una PR por especificación, revisada y aprobada por el otro
   integrante. No hacer push directo a `main` ni integrar sin revisión humana.
 - Commits pequeños que citan especificación y tarea: `feat(003): calcular el total del carrito (T014)`.
+- Sin atribución a Claude: ni líneas `Co-Authored-By` en los commits ni la firma «Generated with
+  Claude Code» en las PR. Claude Code no es integrante del grupo y no debe figurar como contributor;
+  `.claude/settings.json` lo desactiva con `attribution` e `includeCoAuthoredBy`.
 - Etiquetas: `v0-analisis`; por especificación `NNN-clarify` y `NNN-implementada`.
