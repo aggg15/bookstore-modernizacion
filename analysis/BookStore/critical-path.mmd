@@ -1,0 +1,22 @@
+%% Camino crítico: un cliente añade un libro, ajusta cantidades y confirma el pedido.
+%% Sin tiempos p50/p99: assess no encontró telemetría.
+flowchart TD
+  s0["Inicia sesión desde la cabecera<br/><small>mpage3 · Master Page, lgu3 · Login, Sesión HTTP (UserCtxParam, GroupCtxParam)</small>"]
+  s1["Pulsa Comprar en la ficha del libro<br/><small>page21 · Book Details, page4 · Add To My Cart</small>"]
+  s0 --> s1
+  s2["Añade el libro con el precio del momento<br/><small>opm14 · Save Cart, BOOK_PRICE_VIEW · Derby (db5), CART_ITEM · H2 en memoria de sesión (session_vdb)</small>"]
+  s1 --> s2
+  s3["Revisa el carrito con importes y total<br/><small>page2 · Cart, CART_ITEM_PARTIAL_AMOUNT_VIEW · H2 en memoria de sesión (session_vdb), CART_TOTAL_AMOUNT_VIEW · H2 en memoria de sesión (session_vdb)</small>"]
+  s2 --> s3
+  s4["Suma o resta unidades (a cero se borra la línea)<br/><small>opm13 · Edit Quantity, addORremovefromcart.groovy, CART_ITEM · H2 en memoria de sesión (session_vdb)</small>"]
+  s3 --> s4
+  s5["Confirma el carrito<br/><small>page2 · Cart, opg6 · Save Order</small>"]
+  s4 --> s5
+  s6["Se crea el pedido con sus líneas<br/><small>opg6 · Save Order, ORDER · Derby (db5), ORDER_ITEM · Derby (db5)</small>"]
+  s5 --> s6
+  s7["Se vacía el carrito<br/><small>opg6 · Save Order, CART · H2 en memoria de sesión (session_vdb), CART_ITEM · H2 en memoria de sesión (session_vdb)</small>"]
+  s6 --> s7
+  s8["Ve la confirmación del pedido<br/><small>page2 · Cart, ORDER_TOTAL_AMOUNT_VIEW · Derby (db5)</small>"]
+  s7 --> s8
+  s9["Descarga el resumen del pedido<br/><small>page72 · Cart, ORDER_ITEM · Derby (db5)</small>"]
+  s8 --> s9

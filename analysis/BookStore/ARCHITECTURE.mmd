@@ -1,0 +1,50 @@
+%% Dominios de BookStore (legacy WebRatio). Generado por modernize-assess, 2026-12-03.
+%% Flechas continuas: flujo de control (enlaces ln/oln). Discontinuas: acceso a datos.
+graph TD
+  subgraph PUB["Sitio público (sv1)"]
+    CAT["Catálogo<br/>page14, page16, page21, page66, page74, page69/miu15"]
+    CAR["Carrito<br/>page4 (opm14 añadir), page2/hym1 (opm13 ±cantidad)"]
+  end
+  subgraph BO["Back-office (sv3, protegido)"]
+    ADM["Administración del catálogo<br/>page1, 3, 5, 6, 9, 43, 58, 59, 60, 68/69"]
+    PEDG["Pedidos: gestión<br/>page42, page65/hym49"]
+  end
+  subgraph TRX["Transversal"]
+    ID["Identidad y acceso<br/>lgu3, registro hym53, _auth.descr"]
+    PEDC["Pedidos: checkout<br/>miu20 → hym55"]
+    INF["Informes PDF<br/>hym54, Cart*.jrxml"]
+    INIT["Inicialización<br/>job2, docker/InitDatabase.java"]
+    PLAT["Plataforma / UI runtime<br/>Struts, _debug.jsp, /admin.do"]
+  end
+  subgraph DATA["Datos"]
+    DERBY[("db5 · Derby")]
+    H2[("session_vdb · H2 en memoria")]
+  end
+
+  CAT -->|"ln15 Buy · ln44/ln47 abrir carrito"| CAR
+  CAR -->|"oln29, oln11 volver"| CAT
+  CAR -->|"ln17 → miu20 = hym55"| PEDC
+  PEDC -->|"ln72/ln78 vuelve a page2"| CAR
+  CAR -->|"oln4 → miu11 Generate PDF"| INF
+  PEDG -->|"ln50 → miu6"| INF
+  PEDC -->|"gtu1 usuario actual"| ID
+  ID -->|"login/registro · UserCtxParam en cexpr17/cexpr21"| CAT
+  ID -->|"protege sv3"| BO
+  ADM <-->|"módulos compartidos hym52, hym42"| CAT
+  PLAT --> PUB
+  PLAT --> BO
+  INIT -.->|"structure.sql, data.sql"| DERBY
+
+  CAT -.->|"lee BOOK, CATEGORY, AUTHOR…; escribe COMMENT, BOOK.RATING"| DERBY
+  CAT -.->|"seu13/seu15 cuentan CART_ITEM"| H2
+  CAR -.->|"CART, CART_ITEM"| H2
+  CAR -.->|"seu20 lee BOOK + BOOK_PRICE_VIEW"| DERBY
+  PEDC -.->|"seu14 lee; dlu4/dlu5 borran"| H2
+  PEDC -.->|"crea ORDER, ORDER_ITEM"| DERBY
+  PEDG -.->|"ORDER, ORDER_ITEM; mfu18 status"| DERBY
+  INF -.->|"lee ORDER, ORDER_ITEM, BOOK"| DERBY
+  ADM -.->|"escribe BOOK, CATEGORY, AUTHOR, EDITORIAL_REVIEW"| DERBY
+  ID -.->|"USER, GROUP, MODULE"| DERBY
+
+  classDef alcance fill:#cc785c,stroke:#8a4a33,color:#fff
+  class CAT,CAR alcance

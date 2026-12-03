@@ -13,7 +13,7 @@ Módulos modernizados: **Catálogo** y **Carrito**. Integrantes y reparto:
 | Hito | Estado |
 |---|---|
 | Estructura del repositorio y Spec Kit 1.0.11 (Claude Code) | Hecho (2026-11-25) |
-| Fase 1: assess, map, extract-rules → `v0-analisis` | Pendiente |
+| Fase 1: assess, map, extract-rules → `v0-analisis` | En curso: assess hecho (2026-12-03) |
 | Constitución | Pendiente |
 | 001 · 002 · 003 · 004 | Pendientes |
 
@@ -37,8 +37,9 @@ Módulos modernizados: **Catálogo** y **Carrito**. Integrantes y reparto:
 Ver [CONTRIBUTING](CONTRIBUTING.md): clonar, copiar y verificar el legacy, abrir Claude Code e
 instalar el plugin.
 
-Para ejecutar el legacy como referencia (`http://localhost:8088`, usuarios `user`/`user` y
-`admin`/`admin`), desde una copia aparte del original de Moodle, para no escribir en `legacy/`:
+Para ejecutar el legacy como referencia (`http://localhost:8088`, con las cuentas de demostración que
+indica su propio README; no se reproducen aquí), desde una copia aparte del original de Moodle, para
+no escribir en `legacy/`:
 
 ```sh
 cd /ruta/a/BookStoreNuevoOpencode && docker compose up -d --build
