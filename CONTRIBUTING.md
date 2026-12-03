@@ -58,6 +58,10 @@ Se integra en `main` mediante PR (rama `000-analisis`), se revisan las reglas P0
    escenario y deja comentarios por escrito. Integrar solo con su aprobación y el CI en verde.
 7. Etiquetar `NNN-implementada` sobre el merge.
 
+Los commits y las PR no llevan `Co-Authored-By: Claude` ni «Generated with Claude Code»: Claude Code
+no es integrante y no debe aparecer como contributor (`.claude/settings.json` desactiva esas líneas;
+si aun así aparecen, quitarlas antes de hacer push).
+
 No usar force push ni sobrescribir commits ajenos. Si Git rechaza un push, recuperar y conciliar.
 Los cambios en piezas comunes (migraciones Flyway, OpenAPI, `compose.yaml`, constitución) se avisan
 en la PR.
