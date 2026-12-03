@@ -1,0 +1,2309 @@
+{
+ "system": "BookStore",
+ "root": {
+  "id": "sys",
+  "name": "BookStore",
+  "kind": "system",
+  "children": [
+   {
+    "id": "dom:catalogo",
+    "name": "Catálogo",
+    "kind": "domain",
+    "children": [
+     {
+      "id": "dlu17",
+      "name": "dlu17 · Delete Editorial Review",
+      "kind": "module",
+      "language": "xml",
+      "loc": 26,
+      "file": "WEB-INF/descr/dlu17.descr"
+     },
+     {
+      "id": "groovy:setratings",
+      "name": "setratings.groovy",
+      "kind": "module",
+      "language": "groovy",
+      "loc": 13,
+      "file": "WEB-INF/descr/groovy/setratings.groovy"
+     },
+     {
+      "id": "opg12",
+      "name": "opg12 · Save Comment",
+      "kind": "module",
+      "language": "xml",
+      "loc": 94,
+      "file": "WEB-INF/descr/cru8.descr",
+      "description": "El nodo opg12 («Save Comment»), del dominio Catálogo, guarda un comentario nuevo sobre un libro. Reúne los datos introducidos (pcu2, «Collect Comment Information»), toma la fecha y hora (tmu5, «Today Time») y crea el registro (cru8, «Create Comment») con el texto y la fecha addedOn, asociándolo al libro mediante commentToBook. Según las conexiones, lee BOOK y escribe en COMMENT, ambas en Derby (db5). Lo invoca la página page74 (Comment); si falla, sigue el enlace kln21."
+     },
+     {
+      "id": "opg9",
+      "name": "opg9 · Modify Review",
+      "kind": "module",
+      "language": "xml",
+      "loc": 65,
+      "file": "WEB-INF/descr/mfu7.descr",
+      "description": "El nodo opg9 (Modify Review), del dominio Catálogo, actualiza una reseña editorial existente: la localiza por su oid, recibido en kcond15.att33, y modifica los atributos att35, att34 y att49 y la relación rel20 de la entidad ent9. Lo componen mfu7 (Modify Editorial Review) y tmu3 (Today Time), que por su nombre aporta la fecha actual. Escribe en EDITORIAL_REVIEW de Derby (db5) y lo llama page68 (Editorial Review); si tiene éxito sigue por oln93 y, si falla, por kln15."
+     },
+     {
+      "id": "opm1",
+      "name": "opm1 · Compute Rating",
+      "kind": "module",
+      "language": "xml",
+      "loc": 176,
+      "file": "WEB-INF/descr/opm1.descr",
+      "description": "El nodo opm1 («Compute Rating») es un módulo del Catálogo que registra la valoración de un libro. Recibe en «Input» los parámetros «Ratings» y «Book Key» y comprueba con «Already Rated?» si ya había valor. Después calcula la puntuación en «Set Rating» con los parámetros rating, flag y avgbefore, que parecen apuntar a una media, y actualiza el libro con «Modify Book». Termina en «Success», que devuelve «Book Key». Llama a setratings.groovy y escribe en BOOK (Derby, db5). Lo invoca page21 · Book Details."
+     },
+     {
+      "id": "page14",
+      "name": "page14 · Home Page",
+      "kind": "screen",
+      "language": "xml",
+      "loc": 1618,
+      "file": "WEB-INF/descr/page14.descr",
+      "jsp": [
+       "page14.jsp",
+       "page14_ajax.jsp"
+      ],
+      "description": "page14 (Home Page) es la pantalla de inicio del Catálogo: muestra el árbol de categorías (hinu1, Categories), los libros destacados (pwu7, Highlighted Books), un listado de libros (pwu8, Book List) y, mediante seu15 (Select Cart Items), comprueba si el carrito tiene artículos para mostrarlo. Lee BOOK y CATEGORY de Derby (db5) y CART_ITEM de la base H2 en memoria de sesión (session_vdb). Llama a page16 (Related Categories) y page21 (Book Details) y despacha a page2 y page72 (Cart). La invocan index.jsp y page21."
+     },
+     {
+      "id": "page16",
+      "name": "page16 · Related Categories",
+      "kind": "screen",
+      "language": "xml",
+      "loc": 591,
+      "file": "WEB-INF/descr/page16.descr",
+      "jsp": [
+       "page16.jsp",
+       "page16_ajax.jsp"
+      ],
+      "description": "page16 («Related Categories») es una pantalla del Catálogo que, a partir de una categoría, muestra las categorías relacionadas, ordenadas alfabéticamente, y una lista de libros («Book List») filtrada por categoría y ordenable por título. La forman dos unidades: hinu3, un índice jerárquico sobre ent6, y pwu11, el índice de libros. Lee BOOK, CATEGORY y CATEGORY_RELATED_CATEGORY en Derby (db5) y llama a page21 (Book Details). Solo la llama page14 (Home Page)."
+     },
+     {
+      "id": "page21",
+      "name": "page21 · Book Details",
+      "kind": "screen",
+      "language": "xml",
+      "loc": 2007,
+      "file": "WEB-INF/descr/page21.descr",
+      "jsp": [
+       "page21.jsp",
+       "page21_ajax.jsp"
+      ],
+      "description": "page21 (Book Details) es la pantalla del Catálogo que muestra la ficha de un libro: detalles, autores, comentarios, notificaciones, un formulario para valorarlo (Rate) y una selección de artículos del carrito. Lee BOOK, BOOK_PRICE_VIEW, BOOK_REWIEWS_VIEW, BOOK_COMMENTS_VIEW, AUTHOR, BOOK_AUTHOR y COMMENT en Derby (db5), y CART_ITEM en la sesión (session_vdb). Llama a page4 (Add To My Cart) y hace dispatch a opm1 (Compute Rating), page66, page69, page74, page2, page72 y page14. La llaman page14 y page16, y page4 le hace dispatch."
+     },
+     {
+      "id": "page66",
+      "name": "page66 · Author",
+      "kind": "screen",
+      "language": "xml",
+      "loc": 736,
+      "file": "WEB-INF/descr/page66.descr",
+      "jsp": [
+       "page66_miu8.jsp",
+       "page66_miu8_ajax.jsp"
+      ],
+      "description": "page66 · Author es la pantalla del Catálogo con la ficha de un autor. La unidad dau2 (Details) muestra su nombre, y pwu14 (Book List) lista sus libros con idioma, título, páginas, fecha de publicación y miniatura de portada, que se pueden ordenar por columna. Además excluye los libros que se le pasan en kcond2.att60, probablemente el libro desde el que se llega. Lee AUTHOR, BOOK y BOOK_AUTHOR en Derby (db5) y no escribe datos. Solo la llama page21 · Book Details, mediante dispatch."
+     },
+     {
+      "id": "page68",
+      "name": "page68 · Editorial Review",
+      "kind": "screen",
+      "language": "xml",
+      "loc": 908,
+      "file": "WEB-INF/descr/page68.descr",
+      "jsp": [
+       "page68_miu14.jsp",
+       "page68_miu14_ajax.jsp",
+       "page68_miu15.jsp",
+       "page68_miu15_ajax.jsp"
+      ],
+      "description": "La pantalla page68 («Editorial Review», dominio Catálogo) muestra en un formulario los datos de una reseña editorial concreta, identificada por enu19.att33, con los campos reviewer, review y added on, este último marcado como solo de servidor. Mediante la unidad enu19 lee la entidad ent9 en EDITORIAL_REVIEW de Derby (db5). Llama a la operación opg9 («Modify Review»), que por su nombre modifica la reseña, y a page69 («Editorial Reviews»), que es también la única pantalla que la llama."
+     },
+     {
+      "id": "page69",
+      "name": "page69 · Editorial Reviews",
+      "kind": "screen",
+      "language": "xml",
+      "loc": 1560,
+      "file": "WEB-INF/descr/page69.descr",
+      "jsp": [
+       "page69_miu14.jsp",
+       "page69_miu14_ajax.jsp",
+       "page69_miu15.jsp",
+       "page69_miu15_ajax.jsp"
+      ],
+      "description": "page69 («Editorial Reviews») es la pantalla del Catálogo que muestra las reseñas editoriales de un libro. De cada reseña enseña review, reviewer y addedOn; las ordena por addedOn de forma descendente y las pagina en bloques de 5 mediante la unidad pwu16. Lee la tabla EDITORIAL_REVIEW de Derby (db5), filtrando por el libro recibido. Llama a dlu17 («Delete Editorial Review») para borrar una reseña y a page68 («Editorial Review»), y ambos vuelven a llamarla. Se llega a ella desde page1 («Book Management») y page21 («Book Details»)."
+     },
+     {
+      "id": "page74",
+      "name": "page74 · Comment",
+      "kind": "screen",
+      "language": "xml",
+      "loc": 498,
+      "file": "WEB-INF/descr/page74.descr",
+      "jsp": [
+       "page74_miu10.jsp",
+       "page74_miu10_ajax.jsp"
+      ],
+      "description": "La pantalla page74 («Comment», dominio Catálogo) muestra un formulario para que el usuario escriba un comentario, al parecer sobre un libro. El campo «comment» es obligatorio (regla mnd21). El campo «book key» se maneja solo en el servidor y parece identificar el libro. Su unidad enu21 (Comment Information, entidad ent10) lee COMMENT en Derby (db5). Al enviar el formulario, llama a la operación opg12 (Save Comment). Si la validación falla, vuelve por ln124. Se llega a ella desde page21 (Book Details) mediante dispatch."
+     }
+    ]
+   },
+   {
+    "id": "dom:carrito",
+    "name": "Carrito",
+    "kind": "domain",
+    "children": [
+     {
+      "id": "groovy:addORremovefromcart",
+      "name": "addORremovefromcart.groovy",
+      "kind": "module",
+      "language": "groovy",
+      "loc": 24,
+      "file": "WEB-INF/descr/groovy/addORremovefromcart.groovy"
+     },
+     {
+      "id": "opm13",
+      "name": "opm13 · Edit Quantity",
+      "kind": "module",
+      "language": "xml",
+      "loc": 200,
+      "file": "WEB-INF/descr/opm13.descr",
+      "description": "El módulo opm13 («Edit Quantity») cambia la cantidad de un artículo del carrito: recibe «Cart Item Key», «Operation» y «Value», los procesa con el script «Plus/Minus» (scu6), comprueba un nulo con inn7 («Cart Is Empty?») y cuenta con mfu6 («Modify Cart Item») para modificar la línea y dlu3 («Delete Cart Item») para borrarla; el orden exacto no consta en el extracto. Llama a addORremovefromcart.groovy, escribe en CART_ITEM (H2 en memoria de sesión, session_vdb) y lo invoca page2 (Cart) mediante dispatch."
+     },
+     {
+      "id": "opm14",
+      "name": "opm14 · Save Cart",
+      "kind": "module",
+      "language": "xml",
+      "loc": 249,
+      "file": "WEB-INF/descr/opm14.descr",
+      "description": "opm14 (Save Cart) es el módulo del dominio Carrito que añade un libro al carrito. Recibe Book Key y Cart Item Object; con seu19 (Select Cart) e inn11 (Cart Exists?) comprueba si hay carrito y cru6 (Create Cart) lo crea, fechándolo con tmu4 (Today Time). cru7 (Create Cart Item) guarda la línea con title, quantity y unitaryAmount. Lee BOOK y BOOK_PRICE_VIEW de Derby (db5), escribe CART y CART_ITEM en H2 en memoria de sesión (session_vdb) y lo llama page4 (Add To My Cart)."
+     },
+     {
+      "id": "page2",
+      "name": "page2 · Cart",
+      "kind": "screen",
+      "language": "xml",
+      "loc": 998,
+      "file": "WEB-INF/descr/page2.descr",
+      "jsp": [
+       "page2_miu13.jsp",
+       "page2_miu13_ajax.jsp"
+      ],
+      "description": "page2 (Cart) es la pantalla del carrito de la compra. Reúne la lista My Books, los avisos de Notifications y los datos de un pedido en Order Information y Details. Lee CART, CART_ITEM, CART_ITEM_PARTIAL_AMOUNT_VIEW y CART_TOTAL_AMOUNT_VIEW de la base H2 en memoria de sesión (session_vdb). También lee ORDER, ORDER_FULL_NAME_VIEW y ORDER_TOTAL_AMOUNT_VIEW de Derby (db5). Despacha a opg6 (Save Order) y a opm13 (Edit Quantity). Llegan a ella page14 (Home Page) y page21 (Book Details)."
+     },
+     {
+      "id": "page4",
+      "name": "page4 · Add To My Cart",
+      "kind": "screen",
+      "language": "xml",
+      "loc": 462,
+      "file": "WEB-INF/descr/page4.descr",
+      "jsp": [
+       "page4.jsp",
+       "page4_ajax.jsp"
+      ],
+      "description": "La pantalla page4 («Add To My Cart») permite añadir un libro al carrito indicando la cantidad. Muestra el formulario «Cart Information» (enu2), basado en la entidad ent5, con el campo quantity, obligatorio según la regla mnd12, y el campo bookid, que solo se gestiona en el servidor. Lee CART_ITEM, que se guarda en una base H2 en memoria de sesión (session_vdb). Despacha a opm14 («Save Cart») para guardar el carrito y a page21 («Book Details»). La llama page21 («Book Details»)."
+     }
+    ]
+   },
+   {
+    "id": "dom:pedidos",
+    "name": "Pedidos",
+    "kind": "domain",
+    "children": [
+     {
+      "id": "mfu18",
+      "name": "mfu18 · Modify Order",
+      "kind": "module",
+      "language": "xml",
+      "loc": 29,
+      "file": "WEB-INF/descr/mfu18.descr"
+     },
+     {
+      "id": "opg6",
+      "name": "opg6 · Save Order",
+      "kind": "module",
+      "language": "xml",
+      "loc": 241,
+      "file": "WEB-INF/descr/cru3.descr",
+      "description": "El nodo opg6 («Save Order», dominio Pedidos) convierte el carrito del usuario en un pedido: crea el pedido con fecha y estado, genera una línea por cada artículo con su libro y cantidad, y después vacía el carrito. Para ello lee el usuario actual de la Sesión HTTP, USER y BOOK en Derby (db5), escribe en ORDER y ORDER_ITEM, y borra CART y CART_ITEM del H2 en memoria de sesión (session_vdb), mediante cru3, cru5, dlu4 y dlu5. Lo invoca page2 («Cart») mediante dispatch."
+     },
+     {
+      "id": "page42",
+      "name": "page42 · Order Management",
+      "kind": "screen",
+      "language": "xml",
+      "loc": 1121,
+      "file": "WEB-INF/descr/page42.descr",
+      "jsp": [
+       "page42.jsp",
+       "page42_ajax.jsp"
+      ],
+      "description": "page42 (Order Management) es una pantalla del dominio Pedidos para buscar y consultar pedidos. Combina un formulario de búsqueda (enu22, Search Order, sobre ent12) y un listado (pwu13, Orders List) con identificador, fecha, importe total, nombre completo y estado de cada pedido, filtrable por fecha o importe y ordenable. Lee ORDER, ORDER_FULL_NAME_VIEW y ORDER_TOTAL_AMOUNT_VIEW en Derby (db5) y hace dispatch a page65 (Order) y page72 (Cart). El paquete no registra conexiones entrantes, así que no consta quién la llama."
+     },
+     {
+      "id": "page65",
+      "name": "page65 · Order",
+      "kind": "screen",
+      "language": "xml",
+      "loc": 372,
+      "file": "WEB-INF/descr/page65.descr",
+      "jsp": [
+       "page65_miu7.jsp"
+      ],
+      "description": "La pantalla page65 («Order», dominio Pedidos) muestra el detalle de un pedido concreto. En la unidad dau4 («Details») presenta la fecha, el importe total, el nombre completo y el estado del pedido. En mdu5 («Cart Items») lista los libros que contiene, con precio, idioma, título, páginas, fecha de publicación y miniatura de portada. Lee BOOK, BOOK_PRICE_VIEW, ORDER, ORDER_FULL_NAME_VIEW y ORDER_TOTAL_AMOUNT_VIEW en Derby (db5) y llama a mfu18 («Modify Order»), presumiblemente para modificar el pedido. Se llega a ella desde page42 («Order Management») mediante dispatch."
+     }
+    ]
+   },
+   {
+    "id": "dom:identidad",
+    "name": "Identidad y acceso",
+    "kind": "domain",
+    "children": [
+     {
+      "id": "ep:login",
+      "name": "Login (/loginAction.do)",
+      "kind": "screen",
+      "language": "jsp",
+      "loc": 94,
+      "file": "WebRatio_Default.login.jsp",
+      "description": "Es la pantalla de inicio de sesión del dominio Identidad y acceso: presenta el formulario «Please login», donde el usuario introduce Username y Password y pulsa Login para identificarse. El formulario envía a loginAction.do los campos userName y password, junto con el campo oculto lastURL, y la única conexión saliente del paquete es un dispatch hacia lgu3 · Login. No figuran conexiones entrantes, así que el paquete no indica quién la invoca, y en su fuente no aparecen lecturas ni escrituras de datos."
+     },
+     {
+      "id": "groovy:Over18user",
+      "name": "Over18user.groovy",
+      "kind": "module",
+      "language": "groovy",
+      "loc": 29,
+      "file": "WEB-INF/descr/groovy/Over18user.groovy"
+     },
+     {
+      "id": "groovy:computeover18",
+      "name": "computeover18.groovy",
+      "kind": "module",
+      "language": "groovy",
+      "loc": 34,
+      "file": "WEB-INF/descr/groovy/computeover18.groovy"
+     },
+     {
+      "id": "lgu3",
+      "name": "lgu3 · Login",
+      "kind": "module",
+      "language": "xml",
+      "loc": 24,
+      "file": "WEB-INF/descr/lgu3.descr"
+     },
+     {
+      "id": "lou2",
+      "name": "lou2 · Logout",
+      "kind": "module",
+      "language": "xml",
+      "loc": 24,
+      "file": "WEB-INF/descr/lou2.descr"
+     },
+     {
+      "id": "lou4",
+      "name": "lou4 · Logout",
+      "kind": "module",
+      "language": "xml",
+      "loc": 23,
+      "file": "WEB-INF/descr/lou4.descr"
+     },
+     {
+      "id": "mpage1",
+      "name": "mpage1 · Master Page",
+      "kind": "screen",
+      "language": "xml",
+      "loc": 87,
+      "file": "WEB-INF/descr/mpage1.descr",
+      "description": "mpage1 («Master Page») es la página maestra del dominio Identidad y acceso: una plantilla común que envuelve las demás pantallas y muestra el usuario que ha iniciado sesión. Con la unidad gtu2a («Get Current User Key») lee de la Sesión HTTP la clave del usuario actual (UserCtxParam; también consta GroupCtxParam) y con dau2a («Select User») consulta USER en Derby (db5) para obtener su oid y username. Llama a lou2 (Logout) para cerrar sesión. En el paquete no figura ninguna conexión entrante."
+     },
+     {
+      "id": "mpage3",
+      "name": "mpage3 · Master Page",
+      "kind": "screen",
+      "language": "xml",
+      "loc": 141,
+      "file": "WEB-INF/descr/mpage3.descr",
+      "description": "mpage3 (Master Page) es la página maestra común de la tienda y gestiona la identidad del visitante. Muestra el usuario conectado (Select User) y, solo cuando UserCtxParam == '0', un formulario Login con username y password obligatorios, junto al mensaje Registration «To buy our books please: ». Lee de la Sesión HTTP (UserCtxParam, GroupCtxParam) y de USER en Derby (db5) mediante dau1a. Llama a lgu3 · Login y a lou4 · Logout, y despacha a page70 · Registration. El paquete no recoge conexiones entrantes."
+     },
+     {
+      "id": "opg13",
+      "name": "opg13 · Register",
+      "kind": "module",
+      "language": "xml",
+      "loc": 123,
+      "file": "WEB-INF/descr/cru9.descr",
+      "description": "El nodo opg13 (Register), del dominio Identidad y acceso, da de alta un usuario: cru9 crea el registro User con nombre de usuario, contraseña, email, nombre, apellidos, género, fecha de nacimiento y dirección de envío; scu10 calcula la edad, inn12 comprueba «Over 18 Years?» y lgu2 inicia la sesión. Escribe en USER y lee GROUP y ORDER (Derby, db5), guarda UserCtxParam y GroupCtxParam en la Sesión HTTP y llama a Over18user.groovy y a page70 (Registration), que es además quien lo invoca."
+     },
+     {
+      "id": "page70",
+      "name": "page70 · Registration",
+      "kind": "screen",
+      "language": "xml",
+      "loc": 1255,
+      "file": "WEB-INF/descr/page70.descr",
+      "jsp": [
+       "page70_miu9.jsp",
+       "page70_miu9_ajax.jsp"
+      ],
+      "description": "page70 (Registration) es la pantalla de alta de usuarios. Muestra el formulario enu20 «User Information» sobre la entidad User, con campos como username, password, confirm password, email, first name, last name, birth date, shipping address, gender, captcha y la aceptación de terms and conditions. Varios campos son obligatorios y el email se valida. mssu5 «Notifications» muestra los mensajes. Según el paquete, lee USER en Derby (db5) y llama a opg13 «Register». Llegan a ella mpage3 (Master Page) mediante dispatch y la propia opg13 mediante call."
+     }
+    ]
+   },
+   {
+    "id": "dom:administracion",
+    "name": "Administración del catálogo",
+    "kind": "domain",
+    "children": [
+     {
+      "id": "dlu1",
+      "name": "dlu1 · Delete Book",
+      "kind": "module",
+      "language": "xml",
+      "loc": 27,
+      "file": "WEB-INF/descr/dlu1.descr"
+     },
+     {
+      "id": "dlu14",
+      "name": "dlu14 · Delete Category",
+      "kind": "module",
+      "language": "xml",
+      "loc": 26,
+      "file": "WEB-INF/descr/dlu14.descr"
+     },
+     {
+      "id": "groovy:concatenateauthors",
+      "name": "concatenateauthors.groovy",
+      "kind": "module",
+      "language": "groovy",
+      "loc": 13,
+      "file": "WEB-INF/descr/groovy/concatenateauthors.groovy"
+     },
+     {
+      "id": "groovy:generateauthors",
+      "name": "generateauthors.groovy",
+      "kind": "module",
+      "language": "groovy",
+      "loc": 42,
+      "file": "WEB-INF/descr/groovy/generateauthors.groovy"
+     },
+     {
+      "id": "groovy:manageauthors",
+      "name": "manageauthors.groovy",
+      "kind": "module",
+      "language": "groovy",
+      "loc": 25,
+      "file": "WEB-INF/descr/groovy/manageauthors.groovy"
+     },
+     {
+      "id": "mfu25",
+      "name": "mfu25 · Modify Book",
+      "kind": "module",
+      "language": "xml",
+      "loc": 36,
+      "file": "WEB-INF/descr/mfu25.descr"
+     },
+     {
+      "id": "opg3",
+      "name": "opg3 · Save Review",
+      "kind": "module",
+      "language": "xml",
+      "loc": 64,
+      "file": "WEB-INF/descr/cru16.descr"
+     },
+     {
+      "id": "opm11",
+      "name": "opm11 · Change Book's Category",
+      "kind": "module",
+      "language": "xml",
+      "loc": 214,
+      "file": "WEB-INF/descr/opm11.descr",
+      "description": "El módulo opm11 («Change Book's Category») reasigna libros de una categoría a otra y retira la categoría antigua: recibe «Old Category Key» y «New Category Key» en la unidad icu56, selecciona los libros (seu22), los modifica en bloque cambiando su relación rel8 (mfu9), desconecta las subcategorías (dcnu1) y borra la categoría (dlu6); termina en Success (okcu53) o Error (kocu7). Escribe en BOOK y CATEGORY de Derby (db5) y lo invoca page59 · Category mediante dispatch. El orden de ejecución no se ve en el extracto."
+     },
+     {
+      "id": "opm2",
+      "name": "opm2 · Save Book",
+      "kind": "module",
+      "language": "xml",
+      "loc": 425,
+      "file": "WEB-INF/descr/opm2.descr",
+      "description": "El módulo opm2 (Save Book) guarda la ficha de un libro del catálogo desde la administración: según los nombres de sus unidades, comprueba si el libro existe para modificarlo (mfu3) o crearlo (cru13), recorre la lista de autores (lpu4), crea los que no existan (cru15) y los vincula al libro (cnu4). Escribe en BOOK, AUTHOR y BOOK_AUTHOR de Derby (db5) y en upload/ (portadas), lee CATEGORY, COMMENT, EDITORIAL_REVIEW y ORDER_ITEM, y llama a manageauthors.groovy. Lo invoca la página page43 (Book)."
+     },
+     {
+      "id": "opm3",
+      "name": "opm3 · Save Category",
+      "kind": "module",
+      "language": "xml",
+      "loc": 203,
+      "file": "WEB-INF/descr/opm3.descr",
+      "description": "El módulo opm3 (Save Category) guarda una categoría del catálogo desde la administración. Recibe Category Key, Category Object y Parent Category Key mediante icu4 y comprueba con inn4 («Category Exists?») si ya existe. Por los nombres, parece modificarla con mfu4 o crearla con cru4 sobre ent6; el extracto no muestra qué rama lleva a cada una. Termina en okcu5 (Success) o kocu1 (Error). Lee BOOK y escribe CATEGORY en Derby (db5). Lo invoca page5 · Category Management mediante dispatch."
+     },
+     {
+      "id": "opm4",
+      "name": "opm4 · Get Parent",
+      "kind": "module",
+      "language": "xml",
+      "loc": 124,
+      "file": "WEB-INF/descr/opm4.descr",
+      "description": "El módulo opm4 («Get Parent»), de Administración del catálogo, parece obtener la categoría a la que pertenece un libro. Recibe en icu5 los parámetros «Book Key» y «Category Key», consulta con seu2 («Select Category») el identificador y el nombre de la categoría y devuelve por okcu1 («Success») «Category Key», «Book Key» y «Category Name». Su única conexión saliente es una lectura de CATEGORY en Derby (db5). Lo invoca page43 (Book) mediante dispatch. Hay una incoherencia: pcu1 y seu2 declaran como contenedor opg8, no opm4."
+     },
+     {
+      "id": "opm5",
+      "name": "opm5 · Compute Saving",
+      "kind": "module",
+      "language": "xml",
+      "loc": 131,
+      "file": "WEB-INF/descr/opm5.descr",
+      "description": "El módulo opm5 (Compute Saving) calcula el precio con descuento de un libro y el ahorro frente al precio de lista. Recibe Price, Discount y Listing Price en icu6; mathu2 calcula «Price - (Price * Discount) / 100» y lo pasa a mathu1, que obtiene «Listprice - Price» y entrega Saving a okcu6. Lo invoca page43 · Book mediante dispatch; no tiene conexiones salientes ni lee o escribe entidades según el paquete. Nota: la expresión usa Listprice, pero la variable se llama Listing Price."
+     },
+     {
+      "id": "page1",
+      "name": "page1 · Book Management",
+      "kind": "screen",
+      "language": "xml",
+      "loc": 2023,
+      "file": "WEB-INF/descr/page1.descr",
+      "jsp": [
+       "page1.jsp",
+       "page1_ajax.jsp"
+      ],
+      "description": "page1 («Book Management») es la pantalla de administración del catálogo donde se buscan libros y se consultan y editan sus datos. También muestra un listado paginado y ordenable. Se compone de las unidades enu1 (Search Book), enu16 (Book Information), pwu3 (Book List) y mssu46 (Notifications). Lee BOOK en Derby (db5). Llama a dlu1 (Delete Book), a mfu25 (Modify Book) y a page6 (Autocomplete authors), y despacha a page60 (Review) y page69 (Editorial Reviews). Las conexiones entrantes vienen de dlu1 y mfu25, que la invocan de vuelta."
+     },
+     {
+      "id": "page3",
+      "name": "page3 · Autocomplete authors",
+      "kind": "screen",
+      "language": "xml",
+      "loc": 112,
+      "file": "WEB-INF/descr/page3.descr",
+      "jsp": [
+       "page3.jsp"
+      ],
+      "description": "page3 («Autocomplete authors») es una pantalla del dominio Administración del catálogo que sugiere autores mientras el usuario escribe: recibe el texto tecleado (parámetro acond10) y devuelve los autores cuyo nombre empieza por él, sin distinguir mayúsculas, ordenados por nombre y con su oid y name. Se compone de una única unidad, inu1 («Authors»), un IndexUnit que lee la entidad AUTHOR en Derby (db5). Solo la llama page43 («Book»). No escribe datos."
+     },
+     {
+      "id": "page43",
+      "name": "page43 · Book",
+      "kind": "screen",
+      "language": "xml",
+      "loc": 2083,
+      "file": "WEB-INF/descr/page43.descr",
+      "jsp": [
+       "page43.jsp",
+       "page43_ajax.jsp"
+      ],
+      "description": "page43 · Book es la pantalla de Administración del catálogo donde se gestionan los libros. Permite buscarlos (Search Book), recorrer un listado paginado y ordenable (Book List), editar sus datos (Book Information) y mostrar avisos (Notifications), y comprueba permisos antes de entrar (sv3). Lee BOOK en Derby (db5). Envía las acciones a opm2 · Save Book, opm4 · Get Parent, opm5 · Compute Saving y page58 · Edit Parent, y llama a page3 · Autocomplete authors. El paquete no muestra ninguna conexión entrante, así que no consta quién la llama."
+     },
+     {
+      "id": "page5",
+      "name": "page5 · Category Management",
+      "kind": "screen",
+      "language": "xml",
+      "loc": 1437,
+      "file": "WEB-INF/descr/page5.descr",
+      "jsp": [
+       "page5.jsp",
+       "page5_ajax.jsp"
+      ],
+      "description": "page5 («Category Management») es la pantalla de administración del catálogo donde se gestionan las categorías: lista las categorías existentes (pwu4), ofrece un formulario con la información de cada categoría (enu7), con selectores de categoría padre y de categorías similares, y muestra notificaciones (mssu48). Lee CATEGORY y CATEGORY_BOOKS_VIEW en Derby (db5), llama a page9 y despacha a opm3 (Save Category), dlu14 (Delete Category), page58 (Edit Parent), page59 y switch6 (Category's #Books). El paquete no registra conexiones entrantes."
+     },
+     {
+      "id": "page58",
+      "name": "page58 · Edit Parent",
+      "kind": "screen",
+      "language": "xml",
+      "loc": 501,
+      "file": "WEB-INF/descr/page58.descr",
+      "jsp": [
+       "page58_miu3.jsp",
+       "page58_miu4.jsp"
+      ],
+      "description": "page58 («Edit Parent») es una pantalla de Administración del catálogo. Por su nombre, parece servir para elegir la categoría padre de una categoría. Muestra la lista «Available Categories» ordenada alfabéticamente y deja fuera la categoría cuyo identificador recibe como parámetro (kcond19.att62). Para ello, su única unidad, hinu2 (HierarchicalIndexUnit sobre la entidad ent6), lee CATEGORY en Derby (db5). Según el paquete, solo lee y no escribe. Llegan a ella por dispatch page43 (Book) y page5 (Category Management)."
+     },
+     {
+      "id": "page59",
+      "name": "page59 · Category",
+      "kind": "screen",
+      "language": "xml",
+      "loc": 498,
+      "file": "WEB-INF/descr/page59.descr",
+      "jsp": [
+       "page59_miu1.jsp"
+      ],
+      "description": "page59 («Category») es una pantalla de administración del catálogo que muestra una categoría y sus libros. El listado «Category's Books» (mdu4) enseña de cada libro el título, la valoración, la fecha de publicación y la miniatura de portada. El formulario «Category Information» (enu17) permite elegir otra categoría entre las opciones que carga «Select Categories» (seu57). Lee BOOK y CATEGORY de Derby (db5) y envía a opm11 («Change Book's Category»). Se llega a ella desde page5 («Category Management») y la llama switch6 («Category's #Books»)."
+     },
+     {
+      "id": "page6",
+      "name": "page6 · Autocomplete authors",
+      "kind": "screen",
+      "language": "xml",
+      "loc": 110,
+      "file": "WEB-INF/descr/page6.descr",
+      "jsp": [
+       "page6.jsp"
+      ],
+      "description": "page6 («Autocomplete authors») es una pantalla de Administración del catálogo que sugiere autores mientras se escribe. Recibe un texto en el parámetro acond6 y devuelve los autores cuyo nombre empieza por ese texto, sin distinguir mayúsculas y ordenados alfabéticamente. Tiene una sola unidad, inu2 (IndexUnit «Authors»), que lee la tabla AUTHOR en Derby (db5) y devuelve el oid y el name de cada autor. No escribe datos ni tiene otras conexiones salientes. Solo la llama page1 (Book Management)."
+     },
+     {
+      "id": "page60",
+      "name": "page60 · Review",
+      "kind": "screen",
+      "language": "xml",
+      "loc": 479,
+      "file": "WEB-INF/descr/page60.descr",
+      "jsp": [
+       "page60_miu16.jsp",
+       "page60_miu16_ajax.jsp"
+      ],
+      "description": "page60 («Review») es una pantalla de Administración del catálogo. Muestra un formulario para consultar y editar una reseña editorial, con los campos reviewer y review. Su única unidad, enu18 («Review Information»), carga desde la entidad ent9 la reseña cuyo identificador recibe como parámetro. Lee la tabla EDITORIAL_REVIEW de la base Derby (db5) y, al enviar el formulario, llama a la operación opg3 («Save Review»). Se llega a ella desde page1 («Book Management») mediante una conexión dispatch."
+     },
+     {
+      "id": "page9",
+      "name": "page9 · Category",
+      "kind": "screen",
+      "language": "xml",
+      "loc": 273,
+      "file": "WEB-INF/descr/page9.descr",
+      "jsp": [
+       "page9.jsp"
+      ],
+      "description": "El nodo page9 («Category») es una pantalla del dominio Administración del catálogo que muestra la ficha de una categoría concreta: su identificador (oid), su nombre y los libros asociados. Tiene una sola unidad, dau1 («Details»), que filtra la categoría con el parámetro kcond14.att62. Lee de CATEGORY y de CATEGORY_BOOKS_VIEW en la base de datos Derby db5, y el paquete no muestra que escriba nada. Solo la llama page5 («Category Management»). Exige permiso de acceso (CheckPermission true, PermissionElement sv3)."
+     },
+     {
+      "id": "switch6",
+      "name": "switch6 · Category's #Books",
+      "kind": "module",
+      "language": "xml",
+      "loc": 27,
+      "file": "WEB-INF/descr/switch6.descr"
+     }
+    ]
+   },
+   {
+    "id": "dom:informes",
+    "name": "Informes",
+    "kind": "domain",
+    "children": [
+     {
+      "id": "page72",
+      "name": "page72 · Cart",
+      "kind": "screen",
+      "language": "xml",
+      "loc": 255,
+      "file": "WEB-INF/descr/page72.descr",
+      "jsp": [
+       "page72_miu11.jsp",
+       "page72_miu6.jsp"
+      ],
+      "description": "page72 («Cart») es la pantalla del carrito: muestra el pedido con su fecha, importe total, nombre completo y estado (mdu8, «My Cart»), los libros que contiene con precio, idioma, portada, título, páginas y fecha de publicación (mdu7, «Cart Items») y la cantidad de cada línea (mdu1, «Quantity»). Solo lee de Derby (db5): BOOK, BOOK_PRICE_VIEW, ORDER, ORDER_FULL_NAME_VIEW, ORDER_ITEM y ORDER_TOTAL_AMOUNT_VIEW; el paquete no registra escrituras. Llegan a ella, mediante dispatch, page14 (Home Page), page21 (Book Details) y page42 (Order Management)."
+     }
+    ]
+   },
+   {
+    "id": "dom:inicializacion",
+    "name": "Inicialización de datos",
+    "kind": "domain",
+    "children": [
+     {
+      "id": "groovy:launchSQL",
+      "name": "launchSQL.groovy",
+      "kind": "module",
+      "language": "groovy",
+      "loc": 21,
+      "file": "WEB-INF/descr/groovy/launchSQL.groovy"
+     },
+     {
+      "id": "job2",
+      "name": "job2 · Init Database (Quartz)",
+      "kind": "job",
+      "language": "xml",
+      "loc": 119,
+      "file": "WEB-INF/descr/iju1.descr",
+      "description": "El nodo job2 («Init Database», Quartz) prepara la base de datos al arrancar: comprueba si ya existen usuarios y, aparentemente cuando no hay datos (caso 0 de switch1 «Has Data»), crea las tablas (scu2, «Create Tables») y carga los datos iniciales (scu3, «Insert Data»). Lee la entidad USER de Derby (db5) mediante seu3 («Select Users») y llama a launchSQL.groovy desde ambos scripts. No tiene conexiones entrantes, así que ningún nodo lo llama; su punto de entrada es iju1 («Init Job»)."
+     }
+    ]
+   },
+   {
+    "id": "dom:plataforma",
+    "name": "Plataforma",
+    "kind": "domain",
+    "children": [
+     {
+      "id": "ep:admin",
+      "name": "Consola WebRatio (/admin.do)",
+      "kind": "screen",
+      "language": "jsp",
+      "loc": 63,
+      "file": "WEB-INF/administration/WRAdmin.jsp"
+     },
+     {
+      "id": "ep:debug",
+      "name": "_debug.jsp",
+      "kind": "screen",
+      "language": "jsp",
+      "loc": 47,
+      "file": "_debug.jsp"
+     },
+     {
+      "id": "ep:error",
+      "name": "Página de error",
+      "kind": "screen",
+      "language": "jsp",
+      "loc": 103,
+      "file": "WebRatio_Default.error.jsp",
+      "description": "La Página de error (WebRatio_Default.error.jsp) es la pantalla genérica de Plataforma que ve el usuario cuando falla una operación: muestra el título «An error occurred», el mensaje del error y, si existen, dónde ocurrió («Occurred on»), los detalles («Details») y sugerencias de solución («Suggestions»), con un enlace a index.jsp. Obtiene esa información de ErrorInterpreter a partir de la petición y deja la traza de la excepción oculta en un comentario HTML. El paquete no registra conexiones salientes ni entrantes, así que no consta quién la invoca."
+     },
+     {
+      "id": "ep:fckeditor",
+      "name": "Conector FCKeditor (/WRResources/CKEditor/filemanager/connectors/*)",
+      "kind": "screen",
+      "language": "jsp",
+      "loc": 207,
+      "file": "WEB-INF/web.xml",
+      "description": "Este nodo de Plataforma no es una pantalla de negocio: es el Conector FCKeditor, el punto de entrada técnico que, a juzgar por la ruta /WRResources/CKEditor/filemanager/connectors/*, da servicio al gestor de archivos del editor de texto enriquecido CKEditor (inferido del nombre; el paquete no lo confirma). En WEB-INF/web.xml se declara como servlet Connector, clase net.fckeditor.connector.ConnectorServlet, cargado al arranque. El paquete no registra conexiones salientes ni entrantes, así que no consta qué lee, escribe o llama ni quién lo invoca; el extracto es demasiado escaso para afirmar más."
+     },
+     {
+      "id": "ep:index",
+      "name": "index.jsp (raíz → page14)",
+      "kind": "screen",
+      "language": "jsp",
+      "loc": 6,
+      "file": "index.jsp"
+     },
+     {
+      "id": "ep:lucene",
+      "name": "Indexador Lucene (/luceneIndexer)",
+      "kind": "screen",
+      "language": "jsp",
+      "loc": 22,
+      "file": "_indexer.jsp"
+     }
+    ]
+   },
+   {
+    "id": "dom:data",
+    "name": "Almacenes de datos",
+    "kind": "domain",
+    "children": [
+     {
+      "id": "ds:AUTHOR",
+      "name": "AUTHOR · Derby (db5)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:BOOK",
+      "name": "BOOK · Derby (db5)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:BOOK_AUTHOR",
+      "name": "BOOK_AUTHOR · Derby (db5)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:BOOK_COMMENTS_VIEW",
+      "name": "BOOK_COMMENTS_VIEW · Derby (db5)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:BOOK_PRICE_VIEW",
+      "name": "BOOK_PRICE_VIEW · Derby (db5)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:BOOK_RELATED_BOOK",
+      "name": "BOOK_RELATED_BOOK · Derby (db5)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:BOOK_REWIEWS_VIEW",
+      "name": "BOOK_REWIEWS_VIEW · Derby (db5)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:BOOK_SAVING_VIEW",
+      "name": "BOOK_SAVING_VIEW · Derby (db5)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:CART",
+      "name": "CART · H2 en memoria de sesión (session_vdb)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:CART_ITEM",
+      "name": "CART_ITEM · H2 en memoria de sesión (session_vdb)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:CART_ITEM_PARTIAL_AMOUNT_VIEW",
+      "name": "CART_ITEM_PARTIAL_AMOUNT_VIEW · H2 en memoria de sesión (session_vdb)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:CART_TOTAL_AMOUNT_VIEW",
+      "name": "CART_TOTAL_AMOUNT_VIEW · H2 en memoria de sesión (session_vdb)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:CATEGORY",
+      "name": "CATEGORY · Derby (db5)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:CATEGORY_BOOKS_VIEW",
+      "name": "CATEGORY_BOOKS_VIEW · Derby (db5)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:CATEGORY_HAS_PARENT_VIEW",
+      "name": "CATEGORY_HAS_PARENT_VIEW · Derby (db5)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:CATEGORY_RELATED_CATEGORY",
+      "name": "CATEGORY_RELATED_CATEGORY · Derby (db5)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:COMMENT",
+      "name": "COMMENT · Derby (db5)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:EDITORIAL_REVIEW",
+      "name": "EDITORIAL_REVIEW · Derby (db5)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:GROUP",
+      "name": "GROUP · Derby (db5)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:GROUP_MODULE",
+      "name": "GROUP_MODULE · Derby (db5)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:HTTP_SESSION",
+      "name": "Sesión HTTP (UserCtxParam, GroupCtxParam)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:MODULE",
+      "name": "MODULE · Derby (db5)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:ORDER",
+      "name": "ORDER · Derby (db5)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:ORDER_FULL_NAME_VIEW",
+      "name": "ORDER_FULL_NAME_VIEW · Derby (db5)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:ORDER_ITEM",
+      "name": "ORDER_ITEM · Derby (db5)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:ORDER_ITEM_PARTIAL_AMOUNT_VIEW",
+      "name": "ORDER_ITEM_PARTIAL_AMOUNT_VIEW · Derby (db5)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:ORDER_TOTAL_AMOUNT_VIEW",
+      "name": "ORDER_TOTAL_AMOUNT_VIEW · Derby (db5)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:UPLOAD",
+      "name": "upload/ · ficheros subidos (portadas)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:USER",
+      "name": "USER · Derby (db5)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:USER_GROUP",
+      "name": "USER_GROUP · Derby (db5)",
+      "kind": "datastore"
+     },
+     {
+      "id": "ds:application_vdb",
+      "name": "application_vdb · H2 en memoria (sin entidades)",
+      "kind": "datastore"
+     }
+    ]
+   }
+  ]
+ },
+ "edges": [
+  {
+   "source": "dlu1",
+   "target": "ds:BOOK",
+   "kind": "write"
+  },
+  {
+   "source": "dlu1",
+   "target": "page1",
+   "kind": "call"
+  },
+  {
+   "source": "dlu14",
+   "target": "ds:CATEGORY",
+   "kind": "write"
+  },
+  {
+   "source": "dlu17",
+   "target": "ds:EDITORIAL_REVIEW",
+   "kind": "write"
+  },
+  {
+   "source": "dlu17",
+   "target": "page69",
+   "kind": "call"
+  },
+  {
+   "source": "ds:BOOK_COMMENTS_VIEW",
+   "target": "ds:BOOK",
+   "kind": "read"
+  },
+  {
+   "source": "ds:BOOK_COMMENTS_VIEW",
+   "target": "ds:COMMENT",
+   "kind": "read"
+  },
+  {
+   "source": "ds:BOOK_PRICE_VIEW",
+   "target": "ds:BOOK",
+   "kind": "read"
+  },
+  {
+   "source": "ds:BOOK_REWIEWS_VIEW",
+   "target": "ds:BOOK",
+   "kind": "read"
+  },
+  {
+   "source": "ds:BOOK_REWIEWS_VIEW",
+   "target": "ds:EDITORIAL_REVIEW",
+   "kind": "read"
+  },
+  {
+   "source": "ds:BOOK_SAVING_VIEW",
+   "target": "ds:BOOK",
+   "kind": "read"
+  },
+  {
+   "source": "ds:BOOK_SAVING_VIEW",
+   "target": "ds:BOOK_PRICE_VIEW",
+   "kind": "read"
+  },
+  {
+   "source": "ds:CATEGORY_BOOKS_VIEW",
+   "target": "ds:BOOK",
+   "kind": "read"
+  },
+  {
+   "source": "ds:CATEGORY_BOOKS_VIEW",
+   "target": "ds:CATEGORY",
+   "kind": "read"
+  },
+  {
+   "source": "ds:CATEGORY_HAS_PARENT_VIEW",
+   "target": "ds:CATEGORY",
+   "kind": "read"
+  },
+  {
+   "source": "ds:ORDER_FULL_NAME_VIEW",
+   "target": "ds:ORDER",
+   "kind": "read"
+  },
+  {
+   "source": "ds:ORDER_FULL_NAME_VIEW",
+   "target": "ds:USER",
+   "kind": "read"
+  },
+  {
+   "source": "ds:ORDER_ITEM_PARTIAL_AMOUNT_VIEW",
+   "target": "ds:BOOK_PRICE_VIEW",
+   "kind": "read"
+  },
+  {
+   "source": "ds:ORDER_ITEM_PARTIAL_AMOUNT_VIEW",
+   "target": "ds:ORDER_ITEM",
+   "kind": "read"
+  },
+  {
+   "source": "ds:ORDER_TOTAL_AMOUNT_VIEW",
+   "target": "ds:ORDER",
+   "kind": "read"
+  },
+  {
+   "source": "ds:ORDER_TOTAL_AMOUNT_VIEW",
+   "target": "ds:ORDER_ITEM",
+   "kind": "read"
+  },
+  {
+   "source": "ds:ORDER_TOTAL_AMOUNT_VIEW",
+   "target": "ds:ORDER_ITEM_PARTIAL_AMOUNT_VIEW",
+   "kind": "read"
+  },
+  {
+   "source": "ep:index",
+   "target": "page14",
+   "kind": "dispatch"
+  },
+  {
+   "source": "ep:login",
+   "target": "lgu3",
+   "kind": "dispatch"
+  },
+  {
+   "source": "groovy:launchSQL",
+   "target": "ds:AUTHOR",
+   "kind": "write"
+  },
+  {
+   "source": "groovy:launchSQL",
+   "target": "ds:BOOK",
+   "kind": "write"
+  },
+  {
+   "source": "groovy:launchSQL",
+   "target": "ds:BOOK_AUTHOR",
+   "kind": "write"
+  },
+  {
+   "source": "groovy:launchSQL",
+   "target": "ds:BOOK_RELATED_BOOK",
+   "kind": "write"
+  },
+  {
+   "source": "groovy:launchSQL",
+   "target": "ds:CATEGORY",
+   "kind": "write"
+  },
+  {
+   "source": "groovy:launchSQL",
+   "target": "ds:CATEGORY_RELATED_CATEGORY",
+   "kind": "write"
+  },
+  {
+   "source": "groovy:launchSQL",
+   "target": "ds:COMMENT",
+   "kind": "write"
+  },
+  {
+   "source": "groovy:launchSQL",
+   "target": "ds:EDITORIAL_REVIEW",
+   "kind": "write"
+  },
+  {
+   "source": "groovy:launchSQL",
+   "target": "ds:GROUP",
+   "kind": "write"
+  },
+  {
+   "source": "groovy:launchSQL",
+   "target": "ds:GROUP_MODULE",
+   "kind": "write"
+  },
+  {
+   "source": "groovy:launchSQL",
+   "target": "ds:MODULE",
+   "kind": "write"
+  },
+  {
+   "source": "groovy:launchSQL",
+   "target": "ds:ORDER",
+   "kind": "write"
+  },
+  {
+   "source": "groovy:launchSQL",
+   "target": "ds:ORDER_ITEM",
+   "kind": "write"
+  },
+  {
+   "source": "groovy:launchSQL",
+   "target": "ds:USER",
+   "kind": "write"
+  },
+  {
+   "source": "groovy:launchSQL",
+   "target": "ds:USER_GROUP",
+   "kind": "write"
+  },
+  {
+   "source": "job2",
+   "target": "ds:USER",
+   "kind": "read"
+  },
+  {
+   "source": "job2",
+   "target": "groovy:launchSQL",
+   "kind": "call"
+  },
+  {
+   "source": "lgu3",
+   "target": "ds:HTTP_SESSION",
+   "kind": "write"
+  },
+  {
+   "source": "lou2",
+   "target": "ds:HTTP_SESSION",
+   "kind": "write"
+  },
+  {
+   "source": "lou4",
+   "target": "ds:HTTP_SESSION",
+   "kind": "write"
+  },
+  {
+   "source": "mfu18",
+   "target": "ds:ORDER",
+   "kind": "write"
+  },
+  {
+   "source": "mfu25",
+   "target": "ds:BOOK",
+   "kind": "write"
+  },
+  {
+   "source": "mfu25",
+   "target": "page1",
+   "kind": "call"
+  },
+  {
+   "source": "mpage1",
+   "target": "ds:HTTP_SESSION",
+   "kind": "read"
+  },
+  {
+   "source": "mpage1",
+   "target": "ds:USER",
+   "kind": "read"
+  },
+  {
+   "source": "mpage1",
+   "target": "lou2",
+   "kind": "call"
+  },
+  {
+   "source": "mpage3",
+   "target": "ds:HTTP_SESSION",
+   "kind": "read"
+  },
+  {
+   "source": "mpage3",
+   "target": "ds:USER",
+   "kind": "read"
+  },
+  {
+   "source": "mpage3",
+   "target": "lgu3",
+   "kind": "call"
+  },
+  {
+   "source": "mpage3",
+   "target": "lou4",
+   "kind": "call"
+  },
+  {
+   "source": "mpage3",
+   "target": "page70",
+   "kind": "dispatch"
+  },
+  {
+   "source": "opg12",
+   "target": "ds:BOOK",
+   "kind": "read"
+  },
+  {
+   "source": "opg12",
+   "target": "ds:COMMENT",
+   "kind": "write"
+  },
+  {
+   "source": "opg13",
+   "target": "ds:GROUP",
+   "kind": "read"
+  },
+  {
+   "source": "opg13",
+   "target": "ds:HTTP_SESSION",
+   "kind": "write"
+  },
+  {
+   "source": "opg13",
+   "target": "ds:ORDER",
+   "kind": "read"
+  },
+  {
+   "source": "opg13",
+   "target": "ds:USER",
+   "kind": "write"
+  },
+  {
+   "source": "opg13",
+   "target": "groovy:Over18user",
+   "kind": "call"
+  },
+  {
+   "source": "opg13",
+   "target": "page70",
+   "kind": "call"
+  },
+  {
+   "source": "opg3",
+   "target": "ds:BOOK",
+   "kind": "read"
+  },
+  {
+   "source": "opg3",
+   "target": "ds:EDITORIAL_REVIEW",
+   "kind": "write"
+  },
+  {
+   "source": "opg6",
+   "target": "ds:BOOK",
+   "kind": "read"
+  },
+  {
+   "source": "opg6",
+   "target": "ds:CART",
+   "kind": "write"
+  },
+  {
+   "source": "opg6",
+   "target": "ds:CART_ITEM",
+   "kind": "write"
+  },
+  {
+   "source": "opg6",
+   "target": "ds:HTTP_SESSION",
+   "kind": "read"
+  },
+  {
+   "source": "opg6",
+   "target": "ds:ORDER",
+   "kind": "write"
+  },
+  {
+   "source": "opg6",
+   "target": "ds:ORDER_ITEM",
+   "kind": "write"
+  },
+  {
+   "source": "opg6",
+   "target": "ds:USER",
+   "kind": "read"
+  },
+  {
+   "source": "opg9",
+   "target": "ds:EDITORIAL_REVIEW",
+   "kind": "write"
+  },
+  {
+   "source": "opm1",
+   "target": "ds:BOOK",
+   "kind": "write"
+  },
+  {
+   "source": "opm1",
+   "target": "groovy:setratings",
+   "kind": "call"
+  },
+  {
+   "source": "opm11",
+   "target": "ds:BOOK",
+   "kind": "write"
+  },
+  {
+   "source": "opm11",
+   "target": "ds:CATEGORY",
+   "kind": "write"
+  },
+  {
+   "source": "opm13",
+   "target": "ds:CART_ITEM",
+   "kind": "write"
+  },
+  {
+   "source": "opm13",
+   "target": "groovy:addORremovefromcart",
+   "kind": "call"
+  },
+  {
+   "source": "opm14",
+   "target": "ds:BOOK",
+   "kind": "read"
+  },
+  {
+   "source": "opm14",
+   "target": "ds:BOOK_PRICE_VIEW",
+   "kind": "read"
+  },
+  {
+   "source": "opm14",
+   "target": "ds:CART",
+   "kind": "write"
+  },
+  {
+   "source": "opm14",
+   "target": "ds:CART_ITEM",
+   "kind": "write"
+  },
+  {
+   "source": "opm2",
+   "target": "ds:AUTHOR",
+   "kind": "write"
+  },
+  {
+   "source": "opm2",
+   "target": "ds:BOOK",
+   "kind": "write"
+  },
+  {
+   "source": "opm2",
+   "target": "ds:BOOK_AUTHOR",
+   "kind": "write"
+  },
+  {
+   "source": "opm2",
+   "target": "ds:CATEGORY",
+   "kind": "read"
+  },
+  {
+   "source": "opm2",
+   "target": "ds:COMMENT",
+   "kind": "read"
+  },
+  {
+   "source": "opm2",
+   "target": "ds:EDITORIAL_REVIEW",
+   "kind": "read"
+  },
+  {
+   "source": "opm2",
+   "target": "ds:ORDER_ITEM",
+   "kind": "read"
+  },
+  {
+   "source": "opm2",
+   "target": "ds:UPLOAD",
+   "kind": "write"
+  },
+  {
+   "source": "opm2",
+   "target": "groovy:manageauthors",
+   "kind": "call"
+  },
+  {
+   "source": "opm3",
+   "target": "ds:BOOK",
+   "kind": "read"
+  },
+  {
+   "source": "opm3",
+   "target": "ds:CATEGORY",
+   "kind": "write"
+  },
+  {
+   "source": "opm4",
+   "target": "ds:CATEGORY",
+   "kind": "read"
+  },
+  {
+   "source": "page1",
+   "target": "dlu1",
+   "kind": "call"
+  },
+  {
+   "source": "page1",
+   "target": "ds:BOOK",
+   "kind": "read"
+  },
+  {
+   "source": "page1",
+   "target": "mfu25",
+   "kind": "call"
+  },
+  {
+   "source": "page1",
+   "target": "page6",
+   "kind": "call"
+  },
+  {
+   "source": "page1",
+   "target": "page60",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page1",
+   "target": "page69",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page14",
+   "target": "ds:BOOK",
+   "kind": "read"
+  },
+  {
+   "source": "page14",
+   "target": "ds:CART_ITEM",
+   "kind": "read"
+  },
+  {
+   "source": "page14",
+   "target": "ds:CATEGORY",
+   "kind": "read"
+  },
+  {
+   "source": "page14",
+   "target": "page16",
+   "kind": "call"
+  },
+  {
+   "source": "page14",
+   "target": "page2",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page14",
+   "target": "page21",
+   "kind": "call"
+  },
+  {
+   "source": "page14",
+   "target": "page72",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page16",
+   "target": "ds:BOOK",
+   "kind": "read"
+  },
+  {
+   "source": "page16",
+   "target": "ds:CATEGORY",
+   "kind": "read"
+  },
+  {
+   "source": "page16",
+   "target": "ds:CATEGORY_RELATED_CATEGORY",
+   "kind": "read"
+  },
+  {
+   "source": "page16",
+   "target": "page21",
+   "kind": "call"
+  },
+  {
+   "source": "page2",
+   "target": "ds:CART",
+   "kind": "read"
+  },
+  {
+   "source": "page2",
+   "target": "ds:CART_ITEM",
+   "kind": "read"
+  },
+  {
+   "source": "page2",
+   "target": "ds:CART_ITEM_PARTIAL_AMOUNT_VIEW",
+   "kind": "read"
+  },
+  {
+   "source": "page2",
+   "target": "ds:CART_TOTAL_AMOUNT_VIEW",
+   "kind": "read"
+  },
+  {
+   "source": "page2",
+   "target": "ds:ORDER",
+   "kind": "read"
+  },
+  {
+   "source": "page2",
+   "target": "ds:ORDER_FULL_NAME_VIEW",
+   "kind": "read"
+  },
+  {
+   "source": "page2",
+   "target": "ds:ORDER_TOTAL_AMOUNT_VIEW",
+   "kind": "read"
+  },
+  {
+   "source": "page2",
+   "target": "opg6",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page2",
+   "target": "opm13",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page21",
+   "target": "ds:AUTHOR",
+   "kind": "read"
+  },
+  {
+   "source": "page21",
+   "target": "ds:BOOK",
+   "kind": "read"
+  },
+  {
+   "source": "page21",
+   "target": "ds:BOOK_AUTHOR",
+   "kind": "read"
+  },
+  {
+   "source": "page21",
+   "target": "ds:BOOK_COMMENTS_VIEW",
+   "kind": "read"
+  },
+  {
+   "source": "page21",
+   "target": "ds:BOOK_PRICE_VIEW",
+   "kind": "read"
+  },
+  {
+   "source": "page21",
+   "target": "ds:BOOK_REWIEWS_VIEW",
+   "kind": "read"
+  },
+  {
+   "source": "page21",
+   "target": "ds:CART_ITEM",
+   "kind": "read"
+  },
+  {
+   "source": "page21",
+   "target": "ds:COMMENT",
+   "kind": "read"
+  },
+  {
+   "source": "page21",
+   "target": "opm1",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page21",
+   "target": "page14",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page21",
+   "target": "page2",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page21",
+   "target": "page4",
+   "kind": "call"
+  },
+  {
+   "source": "page21",
+   "target": "page66",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page21",
+   "target": "page69",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page21",
+   "target": "page72",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page21",
+   "target": "page74",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page3",
+   "target": "ds:AUTHOR",
+   "kind": "read"
+  },
+  {
+   "source": "page4",
+   "target": "ds:CART_ITEM",
+   "kind": "read"
+  },
+  {
+   "source": "page4",
+   "target": "opm14",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page4",
+   "target": "page21",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page42",
+   "target": "ds:ORDER",
+   "kind": "read"
+  },
+  {
+   "source": "page42",
+   "target": "ds:ORDER_FULL_NAME_VIEW",
+   "kind": "read"
+  },
+  {
+   "source": "page42",
+   "target": "ds:ORDER_TOTAL_AMOUNT_VIEW",
+   "kind": "read"
+  },
+  {
+   "source": "page42",
+   "target": "page65",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page42",
+   "target": "page72",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page43",
+   "target": "ds:BOOK",
+   "kind": "read"
+  },
+  {
+   "source": "page43",
+   "target": "opm2",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page43",
+   "target": "opm4",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page43",
+   "target": "opm5",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page43",
+   "target": "page3",
+   "kind": "call"
+  },
+  {
+   "source": "page43",
+   "target": "page58",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page5",
+   "target": "dlu14",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page5",
+   "target": "ds:CATEGORY",
+   "kind": "read"
+  },
+  {
+   "source": "page5",
+   "target": "ds:CATEGORY_BOOKS_VIEW",
+   "kind": "read"
+  },
+  {
+   "source": "page5",
+   "target": "opm3",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page5",
+   "target": "page58",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page5",
+   "target": "page59",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page5",
+   "target": "page9",
+   "kind": "call"
+  },
+  {
+   "source": "page5",
+   "target": "switch6",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page58",
+   "target": "ds:CATEGORY",
+   "kind": "read"
+  },
+  {
+   "source": "page59",
+   "target": "ds:BOOK",
+   "kind": "read"
+  },
+  {
+   "source": "page59",
+   "target": "ds:CATEGORY",
+   "kind": "read"
+  },
+  {
+   "source": "page59",
+   "target": "opm11",
+   "kind": "dispatch"
+  },
+  {
+   "source": "page6",
+   "target": "ds:AUTHOR",
+   "kind": "read"
+  },
+  {
+   "source": "page60",
+   "target": "ds:EDITORIAL_REVIEW",
+   "kind": "read"
+  },
+  {
+   "source": "page60",
+   "target": "opg3",
+   "kind": "call"
+  },
+  {
+   "source": "page65",
+   "target": "ds:BOOK",
+   "kind": "read"
+  },
+  {
+   "source": "page65",
+   "target": "ds:BOOK_PRICE_VIEW",
+   "kind": "read"
+  },
+  {
+   "source": "page65",
+   "target": "ds:ORDER",
+   "kind": "read"
+  },
+  {
+   "source": "page65",
+   "target": "ds:ORDER_FULL_NAME_VIEW",
+   "kind": "read"
+  },
+  {
+   "source": "page65",
+   "target": "ds:ORDER_TOTAL_AMOUNT_VIEW",
+   "kind": "read"
+  },
+  {
+   "source": "page65",
+   "target": "mfu18",
+   "kind": "call"
+  },
+  {
+   "source": "page66",
+   "target": "ds:AUTHOR",
+   "kind": "read"
+  },
+  {
+   "source": "page66",
+   "target": "ds:BOOK",
+   "kind": "read"
+  },
+  {
+   "source": "page66",
+   "target": "ds:BOOK_AUTHOR",
+   "kind": "read"
+  },
+  {
+   "source": "page68",
+   "target": "ds:EDITORIAL_REVIEW",
+   "kind": "read"
+  },
+  {
+   "source": "page68",
+   "target": "opg9",
+   "kind": "call"
+  },
+  {
+   "source": "page68",
+   "target": "page69",
+   "kind": "call"
+  },
+  {
+   "source": "page69",
+   "target": "dlu17",
+   "kind": "call"
+  },
+  {
+   "source": "page69",
+   "target": "ds:EDITORIAL_REVIEW",
+   "kind": "read"
+  },
+  {
+   "source": "page69",
+   "target": "page68",
+   "kind": "call"
+  },
+  {
+   "source": "page70",
+   "target": "ds:USER",
+   "kind": "read"
+  },
+  {
+   "source": "page70",
+   "target": "opg13",
+   "kind": "call"
+  },
+  {
+   "source": "page72",
+   "target": "ds:BOOK",
+   "kind": "read"
+  },
+  {
+   "source": "page72",
+   "target": "ds:BOOK_PRICE_VIEW",
+   "kind": "read"
+  },
+  {
+   "source": "page72",
+   "target": "ds:ORDER",
+   "kind": "read"
+  },
+  {
+   "source": "page72",
+   "target": "ds:ORDER_FULL_NAME_VIEW",
+   "kind": "read"
+  },
+  {
+   "source": "page72",
+   "target": "ds:ORDER_ITEM",
+   "kind": "read"
+  },
+  {
+   "source": "page72",
+   "target": "ds:ORDER_TOTAL_AMOUNT_VIEW",
+   "kind": "read"
+  },
+  {
+   "source": "page74",
+   "target": "ds:COMMENT",
+   "kind": "read"
+  },
+  {
+   "source": "page74",
+   "target": "opg12",
+   "kind": "call"
+  },
+  {
+   "source": "page9",
+   "target": "ds:CATEGORY",
+   "kind": "read"
+  },
+  {
+   "source": "page9",
+   "target": "ds:CATEGORY_BOOKS_VIEW",
+   "kind": "read"
+  },
+  {
+   "source": "switch6",
+   "target": "dlu14",
+   "kind": "call"
+  },
+  {
+   "source": "switch6",
+   "target": "page59",
+   "kind": "call"
+  }
+ ],
+ "entryPoints": [
+  "page14",
+  "page5",
+  "page42",
+  "page1",
+  "page43",
+  "mpage1",
+  "mpage3",
+  "job2",
+  "ep:index",
+  "ep:login",
+  "ep:admin",
+  "ep:fckeditor",
+  "ep:debug",
+  "ep:lucene",
+  "ep:error"
+ ],
+ "deadEnds": [
+  "groovy:computeover18",
+  "groovy:concatenateauthors",
+  "groovy:generateauthors",
+  "ds:application_vdb"
+ ],
+ "observations": [
+  "BOOK es el almacén más acoplado: 6 hojas escriben en él y 19 lo leen. Lo escriben Administración (dlu1, mfu25, opm2, opm11), la valoración pública (opm1) y la carga inicial. EDITORIAL_REVIEW se escribe desde Administración (opg3) y desde las reseñas que también se ven en la parte pública (opg9, dlu17). El módulo Catálogo del destino debe ser el único dueño de estas tablas.",
+  "El carrito vive en otra base (session_vdb, H2 en memoria por sesión). Su única dependencia de Catálogo es leer BOOK y BOOK_PRICE_VIEW al añadir (opm14). Es un buen candidato a extraer, pero opg6 (Save Order) cruza la frontera: escribe ORDER y ORDER_ITEM en Derby y borra CART y CART_ITEM en H2 en el mismo grupo de operaciones.",
+  "La navegación se despacha por configuración: 22 instancias de módulo (miu) y los colectores de entrada y salida enlazan páginas con módulos. Todos los destinos se han resuelto contra los descriptores (ninguno sin resolver). Además, struts-config.xml expone acciones genéricas page_*/form_*, así que toda página es alcanzable por URL y ninguna se da por muerta aunque no tenga enlaces entrantes.",
+  "8 grupos de operaciones están anidados dentro de un módulo de operación y se han fusionado con él (opg1→opm2, opg10→opm1, opg11→opm14, opg14→opm11, opg15→opm5, opg2→opm3, opg5→opm13, opg8→opm4).",
+  "Candidatos a código muerto: computeover18.groovy, concatenateauthors.groovy y generateauthors.groovy (ningún descriptor los cita) y la base application_vdb (declarada, sin entidades).",
+  "Fuera del modelo de negocio hay puntos de entrada técnicos sin ningún flujo: la consola /admin.do, el conector FCKeditor, _debug.jsp y /luceneIndexer. Coinciden con hallazgos de seguridad de ASSESSMENT.md y no se migran."
+ ],
+ "flows": [
+  {
+   "name": "Explorar el catálogo y consultar un libro",
+   "persona": "Visitante de la tienda",
+   "description": "Una persona entra en la tienda, recorre las categorías y abre la ficha de un libro con su precio, autores y reseñas.",
+   "steps": [
+    {
+     "label": "Entra en la página de inicio",
+     "nodes": [
+      "ep:index",
+      "page14"
+     ]
+    },
+    {
+     "label": "Ve categorías y libros destacados",
+     "nodes": [
+      "page14",
+      "ds:CATEGORY",
+      "ds:BOOK"
+     ]
+    },
+    {
+     "label": "Abre una categoría y sus relacionadas",
+     "nodes": [
+      "page16",
+      "ds:CATEGORY_RELATED_CATEGORY"
+     ]
+    },
+    {
+     "label": "Consulta la ficha con precio de venta",
+     "nodes": [
+      "page21",
+      "ds:BOOK_PRICE_VIEW",
+      "ds:BOOK_AUTHOR"
+     ]
+    },
+    {
+     "label": "Lee las reseñas editoriales",
+     "nodes": [
+      "page69",
+      "ds:EDITORIAL_REVIEW"
+     ]
+    },
+    {
+     "label": "Ve la página del autor",
+     "nodes": [
+      "page66",
+      "ds:AUTHOR"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Llenar el carrito y ajustar cantidades",
+   "persona": "Cliente con sesión iniciada",
+   "description": "Una clienta inicia sesión, añade libros al carrito y cambia las cantidades antes de comprar.",
+   "steps": [
+    {
+     "label": "Inicia sesión desde la cabecera",
+     "nodes": [
+      "mpage3",
+      "lgu3",
+      "ds:HTTP_SESSION"
+     ]
+    },
+    {
+     "label": "Pulsa Comprar en la ficha del libro",
+     "nodes": [
+      "page21",
+      "page4"
+     ]
+    },
+    {
+     "label": "Añade el libro con el precio del momento",
+     "nodes": [
+      "opm14",
+      "ds:BOOK_PRICE_VIEW",
+      "ds:CART_ITEM"
+     ]
+    },
+    {
+     "label": "Revisa el carrito con importes y total",
+     "nodes": [
+      "page2",
+      "ds:CART_ITEM_PARTIAL_AMOUNT_VIEW",
+      "ds:CART_TOTAL_AMOUNT_VIEW"
+     ]
+    },
+    {
+     "label": "Suma o resta unidades (a cero se borra la línea)",
+     "nodes": [
+      "opm13",
+      "groovy:addORremovefromcart",
+      "ds:CART_ITEM"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Confirmar el pedido y descargar el resumen",
+   "persona": "Cliente con sesión iniciada",
+   "description": "Un cliente confirma el carrito, el sistema crea el pedido, vacía el carrito y ofrece el resumen en PDF.",
+   "steps": [
+    {
+     "label": "Confirma el carrito",
+     "nodes": [
+      "page2",
+      "opg6"
+     ]
+    },
+    {
+     "label": "Se crea el pedido con sus líneas",
+     "nodes": [
+      "opg6",
+      "ds:ORDER",
+      "ds:ORDER_ITEM"
+     ]
+    },
+    {
+     "label": "Se vacía el carrito",
+     "nodes": [
+      "opg6",
+      "ds:CART",
+      "ds:CART_ITEM"
+     ]
+    },
+    {
+     "label": "Ve la confirmación del pedido",
+     "nodes": [
+      "page2",
+      "ds:ORDER_TOTAL_AMOUNT_VIEW"
+     ]
+    },
+    {
+     "label": "Descarga el resumen del pedido",
+     "nodes": [
+      "page72",
+      "ds:ORDER_ITEM"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Mantener libros y categorías",
+   "persona": "Administradora de la tienda",
+   "description": "La administradora da de alta o edita un libro con su precio y descuento y organiza las categorías.",
+   "steps": [
+    {
+     "label": "Entra en la gestión de libros",
+     "nodes": [
+      "mpage1",
+      "page43"
+     ]
+    },
+    {
+     "label": "Guarda el libro, sus autores y su portada",
+     "nodes": [
+      "opm2",
+      "ds:BOOK",
+      "ds:BOOK_AUTHOR",
+      "ds:UPLOAD"
+     ]
+    },
+    {
+     "label": "Calcula el ahorro del precio",
+     "nodes": [
+      "opm5"
+     ]
+    },
+    {
+     "label": "Organiza las categorías",
+     "nodes": [
+      "page5",
+      "opm3",
+      "ds:CATEGORY"
+     ]
+    },
+    {
+     "label": "Revisa los pedidos recibidos",
+     "nodes": [
+      "page42",
+      "page65",
+      "ds:ORDER"
+     ]
+    }
+   ]
+  }
+ ],
+ "_stats": {
+  "members": {
+   "mpage1": [
+    "dau2a",
+    "gtu2a"
+   ],
+   "mpage3": [
+    "dau1a",
+    "enu4",
+    "gtu1a",
+    "mssu6"
+   ],
+   "page1": [
+    "enu1",
+    "enu16",
+    "mssu46",
+    "pwu3"
+   ],
+   "page14": [
+    "gctu2",
+    "hinu1",
+    "pwu7",
+    "pwu8",
+    "seu15"
+   ],
+   "page16": [
+    "hinu3",
+    "pwu11"
+   ],
+   "page2": [
+    "dau5",
+    "dau6",
+    "mssu4",
+    "pwu10"
+   ],
+   "page21": [
+    "dau3",
+    "enu12",
+    "gctu7",
+    "mssu1",
+    "pwu5",
+    "pwu6",
+    "seu13"
+   ],
+   "page3": [
+    "inu1"
+   ],
+   "page4": [
+    "enu2"
+   ],
+   "page42": [
+    "enu22",
+    "pwu13"
+   ],
+   "page43": [
+    "enu26",
+    "enu3",
+    "gctu4",
+    "mssu45",
+    "pwu15"
+   ],
+   "page5": [
+    "enu7",
+    "gctu3",
+    "mssu48",
+    "pwu4",
+    "seu10",
+    "seu7",
+    "seu9"
+   ],
+   "page58": [
+    "hinu2"
+   ],
+   "page59": [
+    "enu17",
+    "mdu4",
+    "seu57"
+   ],
+   "page6": [
+    "inu2"
+   ],
+   "page60": [
+    "enu18"
+   ],
+   "page65": [
+    "dau4",
+    "mdu5"
+   ],
+   "page66": [
+    "dau2",
+    "pwu14"
+   ],
+   "page68": [
+    "enu19"
+   ],
+   "page69": [
+    "pwu16"
+   ],
+   "page70": [
+    "enu20",
+    "mssu5"
+   ],
+   "page72": [
+    "mdu1",
+    "mdu7",
+    "mdu8"
+   ],
+   "page74": [
+    "enu21"
+   ],
+   "page9": [
+    "dau1"
+   ],
+   "opg3": [
+    "cru16",
+    "tmu6"
+   ],
+   "opg6": [
+    "cru3",
+    "cru5",
+    "dlu4",
+    "dlu5",
+    "gtu1",
+    "seu14",
+    "tmu2"
+   ],
+   "opg12": [
+    "cru8",
+    "pcu2",
+    "tmu5"
+   ],
+   "opg13": [
+    "cru9",
+    "inn12",
+    "lgu2",
+    "scu10"
+   ],
+   "opm1": [
+    "icu2",
+    "inn10",
+    "mfu8",
+    "okcu4",
+    "scu9",
+    "seu17"
+   ],
+   "opm2": [
+    "cnu4",
+    "cru13",
+    "cru15",
+    "icu3",
+    "inn5",
+    "inn6",
+    "kocu2",
+    "lpu4",
+    "mfu3",
+    "okcu10",
+    "scu5",
+    "seu11"
+   ],
+   "opm3": [
+    "cru4",
+    "icu4",
+    "inn4",
+    "kocu1",
+    "mfu4",
+    "okcu5"
+   ],
+   "opm4": [
+    "icu5",
+    "okcu1",
+    "pcu1",
+    "seu2"
+   ],
+   "opm11": [
+    "dcnu1",
+    "dlu6",
+    "icu56",
+    "kocu7",
+    "mfu9",
+    "okcu53",
+    "seu22"
+   ],
+   "opm5": [
+    "icu6",
+    "mathu1",
+    "mathu2",
+    "okcu6"
+   ],
+   "opm13": [
+    "dlu3",
+    "icu66",
+    "inn7",
+    "kocu3",
+    "mfu6",
+    "okcu17",
+    "scu6"
+   ],
+   "opm14": [
+    "cru6",
+    "cru7",
+    "icu68",
+    "inn11",
+    "okcu62",
+    "seu19",
+    "seu20",
+    "tmu4"
+   ],
+   "job2": [
+    "iju1",
+    "scu2",
+    "scu3",
+    "seu3",
+    "switch1"
+   ],
+   "opg9": [
+    "mfu7",
+    "tmu3"
+   ],
+   "dlu1": [],
+   "dlu14": [],
+   "dlu17": [],
+   "lgu3": [],
+   "lou2": [],
+   "lou4": [],
+   "mfu18": [],
+   "mfu25": [],
+   "switch6": [],
+   "groovy:Over18user": [],
+   "groovy:addORremovefromcart": [],
+   "groovy:computeover18": [],
+   "groovy:concatenateauthors": [],
+   "groovy:generateauthors": [],
+   "groovy:launchSQL": [],
+   "groovy:manageauthors": [],
+   "groovy:setratings": [],
+   "ep:index": [],
+   "ep:login": [],
+   "ep:admin": [],
+   "ep:fckeditor": [],
+   "ep:debug": [],
+   "ep:lucene": [],
+   "ep:error": []
+  },
+  "nestedOperationGroups": {
+   "opg1": "opm2",
+   "opg2": "opm3",
+   "opg11": "opm14",
+   "opg14": "opm11",
+   "opg5": "opm13",
+   "opg10": "opm1",
+   "opg15": "opm5",
+   "opg8": "opm4"
+  },
+  "pagesWithoutInbound": [],
+  "unresolvedTargets": [],
+  "duplicateFiles": {}
+ }
+}

@@ -1,0 +1,59 @@
+%% Linaje de datos: qué dominio lee (discontinua) o escribe (continua, «w») cada tabla. Las vistas *_VIEW
+%% se omiten: se derivan de sus tablas base. La carga inicial (job2 → launchSQL.groovy) escribe todas las tablas
+%% de db5 y tampoco se dibuja. Detalle completo en topology.json.
+graph LR
+  administracion["Administración del catálogo"]
+  carrito["Carrito"]
+  catalogo["Catálogo"]
+  identidad["Identidad y acceso"]
+  informes["Informes"]
+  pedidos["Pedidos"]
+  ds_AUTHOR[("AUTHOR · Derby (db5)")]
+  ds_BOOK[("BOOK · Derby (db5)")]
+  ds_BOOK_AUTHOR[("BOOK_AUTHOR · Derby (db5)")]
+  ds_CART[("CART · H2 en memoria de sesión (session_vdb)")]
+  ds_CART_ITEM[("CART_ITEM · H2 en memoria de sesión (session_vdb)")]
+  ds_CATEGORY[("CATEGORY · Derby (db5)")]
+  ds_CATEGORY_RELATED_CATEGORY[("CATEGORY_RELATED_CATEGORY · Derby (db5)")]
+  ds_COMMENT[("COMMENT · Derby (db5)")]
+  ds_EDITORIAL_REVIEW[("EDITORIAL_REVIEW · Derby (db5)")]
+  ds_GROUP[("GROUP · Derby (db5)")]
+  ds_HTTP_SESSION[("Sesión HTTP (UserCtxParam, GroupCtxParam)")]
+  ds_ORDER[("ORDER · Derby (db5)")]
+  ds_ORDER_ITEM[("ORDER_ITEM · Derby (db5)")]
+  ds_UPLOAD[("upload/ · ficheros subidos (portadas)")]
+  ds_USER[("USER · Derby (db5)")]
+  administracion -->|w| ds_AUTHOR
+  administracion -->|w| ds_BOOK
+  administracion -->|w| ds_BOOK_AUTHOR
+  administracion -->|w| ds_CATEGORY
+  administracion -.-> ds_COMMENT
+  administracion -->|w| ds_EDITORIAL_REVIEW
+  administracion -.-> ds_ORDER_ITEM
+  administracion -->|w| ds_UPLOAD
+  carrito -.-> ds_BOOK
+  carrito -->|w| ds_CART
+  carrito -->|w| ds_CART_ITEM
+  carrito -.-> ds_ORDER
+  catalogo -.-> ds_AUTHOR
+  catalogo -->|w| ds_BOOK
+  catalogo -.-> ds_BOOK_AUTHOR
+  catalogo -.-> ds_CART_ITEM
+  catalogo -.-> ds_CATEGORY
+  catalogo -.-> ds_CATEGORY_RELATED_CATEGORY
+  catalogo -->|w| ds_COMMENT
+  catalogo -->|w| ds_EDITORIAL_REVIEW
+  identidad -.-> ds_GROUP
+  identidad -->|w| ds_HTTP_SESSION
+  identidad -.-> ds_ORDER
+  identidad -->|w| ds_USER
+  informes -.-> ds_BOOK
+  informes -.-> ds_ORDER
+  informes -.-> ds_ORDER_ITEM
+  pedidos -.-> ds_BOOK
+  pedidos -->|w| ds_CART
+  pedidos -->|w| ds_CART_ITEM
+  pedidos -.-> ds_HTTP_SESSION
+  pedidos -->|w| ds_ORDER
+  pedidos -->|w| ds_ORDER_ITEM
+  pedidos -.-> ds_USER

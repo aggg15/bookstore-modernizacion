@@ -1,0 +1,20 @@
+%% Grafo de llamadas por dominio (modernize-map). Flecha continua: enlace directo; discontinua: despacho por
+%% instancia de módulo. Los dominios con puntos de entrada van resaltados y los enumeran.
+graph TD
+  catalogo["Catálogo<br/>entradas: page14"]
+  carrito["Carrito"]
+  pedidos["Pedidos<br/>entradas: page42"]
+  identidad["Identidad y acceso<br/>entradas: mpage1, mpage3, login"]
+  administracion["Administración del catálogo<br/>entradas: page5, page1, page43"]
+  informes["Informes"]
+  inicializacion["Inicialización de datos<br/>entradas: job2"]
+  plataforma["Plataforma<br/>entradas: index, admin, fckeditor, debug, lucene, error"]
+  administracion -.-> catalogo
+  carrito -.-> catalogo
+  carrito -.-> pedidos
+  catalogo --> carrito
+  catalogo -.-> informes
+  pedidos -.-> informes
+  plataforma -.-> catalogo
+  classDef entrada fill:#cc785c,stroke:#8a4a33,color:#fff
+  class catalogo,administracion,pedidos,identidad,inicializacion,plataforma entrada
