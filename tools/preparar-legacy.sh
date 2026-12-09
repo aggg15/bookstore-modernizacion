@@ -20,8 +20,11 @@ else
     sumar() { shasum -a 256 "$@"; }
 fi
 
+# El sha256sum de Git for Windows escribe en modo binario («hash *./ruta»); se normaliza al
+# modo texto del manifiesto («hash  ./ruta») para que la salida sea la misma en todos los sistemas.
 calcular() {
-    (cd "$destino" && find . -type f ! -name '.DS_Store' | LC_ALL=C sort | while IFS= read -r f; do sumar "$f"; done)
+    (cd "$destino" && find . -type f ! -name '.DS_Store' | LC_ALL=C sort | while IFS= read -r f; do sumar "$f"; done) \
+        | sed 's/^\([0-9a-f]\{64\}\) \*/\1  /'
 }
 
 if [ ! -d "$destino" ]; then
@@ -31,8 +34,15 @@ if [ ! -d "$destino" ]; then
         exit 1
     fi
     mkdir -p "$raiz/legacy"
-    # Copia sin .DS_Store; rsync conserva fechas y no sigue enlaces fuera del árbol.
-    rsync -a --exclude '.DS_Store' "$origen/" "$destino/"
+    # Copia sin .DS_Store, conservando fechas y sin seguir enlaces fuera del árbol.
+    if command -v rsync >/dev/null 2>&1; then
+        rsync -a --exclude '.DS_Store' "$origen/" "$destino/"
+    else
+        # Git Bash (Windows) no trae rsync.
+        mkdir -p "$destino"
+        cp -a "$origen/." "$destino/"
+        find "$destino" -type f -name '.DS_Store' -delete
+    fi
     echo "Copiado: $origen -> legacy/BookStore"
 fi
 
