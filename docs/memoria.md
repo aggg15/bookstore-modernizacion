@@ -66,6 +66,8 @@ Otras comprobaciones:
   - Coinciden con lo observado: O01, O03, O06 (y su elusión directa por `page4.do`, que O06 no menciona),
     O07 y O09.
   - O09 es más precisa que la tarjeta RULE-022.
+- **Tarjetas corregidas:** RULE-019 y RULE-022 se han corregido en `analysis/BookStore/BUSINESS_RULES.md`
+  (y `WROWNERID` en `DATA_OBJECTS.md`), con una nota «Revisión humana» que deja constancia del texto original.
   - No se ha encontrado texto con forma de instrucción en los ficheros leídos para esta revisión.
 - **Consecuencias para las especificaciones:**
   - 004 debe marcar como «Cambio intencionado» que el carrito se asocie al usuario y sobreviva a la

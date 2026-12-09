@@ -86,9 +86,9 @@ Ubicación: `WEB-INF/classes/datamodel.xml:82-89`, `WEB-INF/classes/com/webratio
 
 | Campo | Tipo legacy | Notas | Reglas |
 |---|---|---|---|
-| `oid` | integer, PK | uno por sesión, sin restricción de unicidad | RULE-019 |
+| `oid` | integer, PK | uno por sesión, sin restricción de unicidad; `IncrementGenerator` común a todas las sesiones | RULE-019 |
 | `date` | timestamp | instante de creación | RULE-019 |
-| `WROWNERID` | integer | existe, pero ningún selector filtra por él | RULE-022 |
+| `WROWNERID` | integer | propietario = la sesión (no el usuario); el filtro Hibernate `ownerFilter` (`Cart.hbm.xml:5-7,23`) lo aplica a todas las consultas y aísla los carritos de sesiones distintas | RULE-019, RULE-022 |
 | `totalAmount` | double, **derivado** | `CART_TOTAL_AMOUNT_VIEW`: suma de líneas; NULL si no hay líneas | RULE-005 |
 | (usuario) | — | **no existe**: el carrito no pertenece al usuario | RULE-022 |
 
@@ -102,7 +102,7 @@ Ubicación: `WEB-INF/classes/com/webratio/webapp/cart/CartItem.hbm.xml:8-34`.
 | `unitaryAmount` | double | copia del precio de venta al añadir (no se recalcula) | RULE-020, RULE-004 |
 | `product` | varchar | OID del libro como texto (no es FK) | RULE-020 |
 | `title`, `coverThumbnail` | varchar | copiados del libro al añadir | RULE-020 |
-| `WROWNERID` | integer | igual que en Cart | RULE-022 |
+| `WROWNERID` | integer | igual que en Cart (`CartItem.hbm.xml:5-7,24`) | RULE-022 |
 | `partialAmount` | double, **derivado** | `CART_ITEM_PARTIAL_AMOUNT_VIEW`: cantidad × importe unitario | RULE-004 |
 | → `cart` | FK `CART_OID` | | RULE-019 |
 

@@ -53,7 +53,7 @@ Rutas relativas a `legacy/BookStore`. Ninguna credencial aparece en este documen
 | RULE-019 | El carrito se crea al añadir el primer libro, uno por sesión | Lifecycle | P0 | `WEB-INF/descr/inn11.descr:16-23` | High |
 | RULE-020 | Añadir un libro crea siempre una línea nueva con el precio del momento | Lifecycle | P0 | `WEB-INF/descr/oln103.descr:17-17` | High |
 | RULE-021 | Botones «+» y «−»: ±1 y la línea se borra al llegar a 0 | Lifecycle | P0 | `WEB-INF/descr/groovy/addORremovefromcart.groovy:9-22` | High |
-| RULE-022 | El carrito vive en la sesión HTTP, no en el usuario | Lifecycle | P0 | `WEB-INF/classes/datamodel.xml:82-89` | Medium |
+| RULE-022 | El carrito vive en la sesión HTTP, no en el usuario | Lifecycle | P0 | `WEB-INF/classes/datamodel.xml:82-89` | High |
 | RULE-023 | Reseña editorial: la fecha se reescribe al editar y el alta no la asocia al libro | Lifecycle | P1 | `WEB-INF/descr/cru16.descr:11-14` | Medium |
 | RULE-024 | Guardar categoría: modificar si llega la clave, crear si no | Lifecycle | P1 | `WEB-INF/descr/inn4.descr:16-22` | Medium |
 | RULE-025 | Baja de categoría: directa sin libros; con libros, reasignarlos antes | Lifecycle | P0 | `WEB-INF/descr/switch6.descr:4-23` | Medium |
@@ -359,10 +359,11 @@ Rutas relativas a `legacy/BookStore`. Ninguna credencial aparece en este documen
   Given una sesión que ya tiene carrito
   When se añade el libro 15
   Then no se crea otro carrito y la línea nueva se asocia al existente («Cart Exists?» = sí → `ln27`)
-**Parameters:** «Cart Exists?» es un IsNotNull sobre los OID que devuelve «Select Cart» (`seu19`), que lee todos los carritos sin filtro porque la base es privada de la sesión.
+**Parameters:** «Cart Exists?» es un IsNotNull sobre los OID que devuelve «Select Cart» (`seu19`, HQL `select a_cart.oid from Cart a_cart`). La HQL no tiene `where`, pero no lee todos los carritos: `session_vdb` es una única H2 en memoria para toda la JVM (`jdbc:h2:mem:session_vdb`, `session_vdb.hibernate.cfg.xml:11`) y Hibernate le aplica de forma implícita el filtro `ownerFilter` (`WROWNERID = :ownerId`, `Cart.hbm.xml:5-7,23`), que deja solo el carrito de la sesión. El OID sale de un `IncrementGenerator` común a todas las sesiones (`Cart.hbm.xml:10`).
 **Edge cases handled:** sin carrito, se crea; con carrito, se reutiliza.
 **Suspected defect:** dos altas simultáneas (doble clic) podrían crear dos carritos: no hay unicidad. El carrito no tiene atributo de estado.
 **Confidence:** High.
+**Revisión humana (2026-12-08, `abcb5-ua`):** comportamiento confirmado en la aplicación; se ha corregido el mecanismo de *Parameters*: antes decía «sin filtro porque la base es privada de la sesión». En la prueba, sesiones distintas recibieron los carritos 5, 7 y 8. Detalle en `docs/memoria.md` §2.3.
 
 ### RULE-020: Añadir un libro crea siempre una línea nueva con el precio del momento
 **Category:** Lifecycle
@@ -412,10 +413,11 @@ Rutas relativas a `legacy/BookStore`. Ninguna credencial aparece en este documen
   Given cualquier carrito
   When caduca la sesión
   Then el carrito se pierde
-**Parameters:** `duration="volatileSession"`, base `session_vdb`; ninguna relación carrito–usuario (la columna `WROWNERID` existe, pero ningún selector filtra por ella). La caducidad de la sesión no está configurada en `web.xml` (valor por defecto del contenedor).
+**Parameters:** `duration="volatileSession"`, base `session_vdb`: una sola H2 en memoria compartida por toda la JVM (`session_vdb.hibernate.cfg.xml:11`), no una base por sesión. Cada carrito y cada línea llevan en `WROWNERID` el propietario, que es la sesión y no el usuario, y el filtro Hibernate `ownerFilter` (`WROWNERID = :ownerId`, `Cart.hbm.xml:5-7,23` y `CartItem.hbm.xml:5-7,24`) aísla los carritos de sesiones distintas. No hay ninguna relación carrito–usuario. La caducidad de la sesión no está configurada en `web.xml` (valor por defecto del contenedor).
 **Edge cases handled:** visitante anónimo con carrito (posible si se llama a `page4` directamente, RULE-010).
 **Suspected defect:** tras el Logout, la siguiente persona que use el navegador ve el carrito anterior.
-**Confidence:** Medium — el efecto del Logout se deduce del runtime de WebRatio. Preguntas para el experto: «En la aplicación, tras añadir un libro y pulsar Logout, ¿sigue visible el carrito?» y «¿El carrito debe asociarse al usuario?» (decisión de 004, que debe marcarse «Cambio intencionado»).
+**Confidence:** High (era Medium, cuando el efecto del Logout se deducía del runtime de WebRatio). Queda abierta la pregunta «¿El carrito debe asociarse al usuario?», que es una decisión de 004 y debe marcarse «Cambio intencionado».
+**Revisión humana (2026-12-08, `abcb5-ua`):** comportamiento confirmado en la aplicación. Tras el Logout, el carrito y «My Cart» siguen visibles en ese navegador; el carrito de un visitante se conserva al iniciar sesión en la misma sesión HTTP, y una sesión nueva no ve los carritos de otras. Se ha corregido *Parameters*, que antes decía «la columna `WROWNERID` existe, pero ningún selector filtra por ella»; O09 de `docs/decisiones.md` ya lo describía bien. Detalle en `docs/memoria.md` §2.3.
 
 ### RULE-023: Reseña editorial: la fecha se reescribe al editar y el alta no la asocia al libro
 **Category:** Lifecycle
@@ -586,7 +588,7 @@ Reglas con confianza Medium o Low y su pregunta. Las P0 se comprueban además en
 | RULE-011 | P1 | ¿El servidor debe rechazar valoraciones fuera de 1–5? |
 | RULE-016 | P0 | ¿Hay que impedir ciclos en la jerarquía y limitarla a dos niveles? |
 | RULE-018 | P0 | ¿Quién puede crear, editar y borrar reseñas, y qué campos son obligatorios? |
-| RULE-022 | P0 | Tras añadir un libro y pulsar Logout, ¿sigue visible el carrito? ¿Debe asociarse al usuario (004)? |
+| RULE-022 | P0 | ¿Debe asociarse el carrito al usuario (004)? (Que sigue visible tras el Logout está comprobado en la aplicación, 2026-12-08.) |
 | RULE-023 | P1 | ¿Una reseña creada desde la administración aparece en la ficha del libro? ¿«added on» debe conservar la fecha de alta? |
 | RULE-024 | P1 | Tras renombrar una categoría, ¿conserva sus libros y subcategorías? ¿Dejar el padre vacío la convierte en raíz? |
 | RULE-025 | P0 | ¿Qué ocurre al borrar una categoría raíz sin libros pero con subcategorías? ¿Debe impedirse? |
