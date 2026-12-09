@@ -78,9 +78,8 @@ Otras comprobaciones:
 
 #### Reglas P0 de 001 y 003 · revisa `aggg15`
 
-> **Pendiente de confirmar por `aggg15`.** Las comprobaciones de este apartado las hizo Claude Code el
-> 2026-12-09 a petición de `aggg15`, que debe revisar los veredictos antes de dar por cerrada la
-> revisión humana (y quitar esta nota).
+> Las comprobaciones de este apartado las hizo Claude Code el 2026-12-09 a petición de `aggg15`, que
+> revisó y confirmó los veredictos ese mismo día.
 
 Revisión del 2026-12-09:
 
