@@ -1,0 +1,70 @@
+# Ejecución: 2026-12-09 12:58 CET · instancia desechable http://localhost:8089 con base recién creada
+== RULE-004, RULE-005, RULE-020 · libro 1 (26.67) ×2, libro 2 (63.075) ×1 y otra vez libro 1 ×1
+  libro 1 ×2: total=€ 53.34 | líneas (oid, cantidad)=[(1, 2)] | importes mostrados=['€ 26.67', '€ 53.34']
+  + libro 2 ×1: total=€ 116.42 | líneas (oid, cantidad)=[(1, 2), (2, 1)] | importes mostrados=['€ 26.67', '€ 53.34', '€ 63.08', '€ 63.08']
+  + libro 1 ×1 otra vez: total=€ 143.09 | líneas (oid, cantidad)=[(1, 2), (2, 1), (3, 1)] | importes mostrados=['€ 26.67', '€ 53.34', '€ 63.08', '€ 63.08', '€ 26.67', '€ 26.67']
+== RULE-005 · dos líneas del libro 2: cada una se muestra redondeada, el total no
+  libro 2 ×1 + libro 2 ×1: total=€ 126.15 | líneas (oid, cantidad)=[(4, 1), (5, 1)] | importes mostrados=['€ 63.08', '€ 63.08', '€ 63.08', '€ 63.08']
+== RULE-009 · cantidad al añadir el libro 4 (precio 11.6865)
+  cantidad '': errores=['mandatory field'] | «My Cart» visible=False  : total=None | líneas (oid, cantidad)=[] | importes mostrados=[]
+  cantidad '0': errores=[] | «My Cart» visible=True  : total=€ 0.00 | líneas (oid, cantidad)=[(6, 0)] | importes mostrados=['€ 11.69', '€ 0.00']
+  cantidad '-3': errores=[] | «My Cart» visible=True  : total=-€ 35.06 | líneas (oid, cantidad)=[(7, -3)] | importes mostrados=['€ 11.69', '-€ 35.06']
+  cantidad 'abc': errores=['the entered value must be an integer'] | «My Cart» visible=False  : total=None | líneas (oid, cantidad)=[] | importes mostrados=[]
+  cantidad '1.5': errores=['the entered value must be an integer'] | «My Cart» visible=False  : total=None | líneas (oid, cantidad)=[] | importes mostrados=[]
+== RULE-021 · botones + y −
+  libro 1 ×3: total=€ 80.01 | líneas (oid, cantidad)=[(8, 3)] | importes mostrados=['€ 26.67', '€ 80.01']
+  «+» sobre 3: total=€ 106.68 | líneas (oid, cantidad)=[(8, 4)] | importes mostrados=['€ 26.67', '€ 106.68']
+  «−» sobre 4: total=€ 80.01 | líneas (oid, cantidad)=[(8, 3)] | importes mostrados=['€ 26.67', '€ 80.01']
+  + libro 2 ×1: total=€ 143.09 | líneas (oid, cantidad)=[(8, 3), (9, 1)] | importes mostrados=['€ 26.67', '€ 80.01', '€ 63.08', '€ 63.08']
+  «−» sobre la línea de cantidad 1: total=€ 80.01 | líneas (oid, cantidad)=[(8, 3)] | importes mostrados=['€ 26.67', '€ 80.01']
+  «−» hasta vaciar el carrito: total=(vacío) | líneas (oid, cantidad)=[] | importes mostrados=[]
+  «My Cart» visible con el carrito vacío: False
+== RULE-021 · la cantidad de partida es la que se mostraba, no la guardada
+  libro 1 ×5: total=€ 133.35 | líneas (oid, cantidad)=[(10, 5)] | importes mostrados=['€ 26.67', '€ 133.35']
+  «+» enviando 2 como cantidad mostrada (otra pestaña): total=€ 80.01 | líneas (oid, cantidad)=[(10, 3)] | importes mostrados=['€ 26.67', '€ 80.01']
+== RULE-021 con cantidad negativa (RULE-009) · «+» sobre −3
+  libro 1 ×−3: total=-€ 80.01 | líneas (oid, cantidad)=[(11, -3)] | importes mostrados=['€ 26.67', '-€ 80.01']
+  «+» sobre −3: total=(vacío) | líneas (oid, cantidad)=[] | importes mostrados=[]
+== Comprobación cruzada (P0 de 002 y 004)
+  RULE-001, RULE-026 · libro 1 (lista, descuento, precio): ('€ 30.00', '€ 11.10', '€ 26.67')
+  RULE-001, RULE-026 · libro 2 (lista, descuento, precio): ('€ 145.00', '€ 56.50', '€ 63.08')
+  RULE-010 · visitante en la ficha: enlace a page4 («Buy»)=False | «To buy our books please»=True
+  RULE-010 · visitante llama directamente a page4.do (errores=[]): total=€ 26.67 | líneas (oid, cantidad)=[(12, 1)] | importes mostrados=['€ 26.67', '€ 26.67']
+  RULE-022 · cliente antes del Logout: total=€ 53.34 | líneas (oid, cantidad)=[(13, 2)] | importes mostrados=['€ 26.67', '€ 53.34']
+  RULE-022 · tras el Logout: formulario de login=True | «My Cart» visible=True
+  RULE-022 · carrito tras el Logout: total=€ 53.34 | líneas (oid, cantidad)=[(13, 2)] | importes mostrados=['€ 26.67', '€ 53.34']
+== RULE-017 · páginas de la vista Administration (sv3)
+  visitante: page5 → Login Required; page1 → Login Required; page43 → Login Required; page42 → Login Required
+  cliente, OID 1 (grupo 1): page5 → Login Required; page1 → Login Required; page43 → Login Required; page42 → Login Required
+  administrador, OID 2 (grupo 2): page5 → Category Management; page1 → Book Management; page43 → Book; page42 → Order Management
+== RULE-016 · «Edit Parent» de 9 «Art» (hija de 1)
+  ofrece 13 categorías, ¿la propia 9?: False | orden: ['Architecture', 'Arts & Entertainment', 'Business & Investing', 'Business & Technology', 'Computers & Internet', 'Fiction', 'Graphic Design', 'History', 'Literature & Fiction', 'Mystery & Thrillers', 'Nonfiction', 'Politics', 'Romance ']
+== RULE-016 · ciclo: padre de 1 «Arts & Entertainment» = 9 «Art»
+  antes: 1 Arts & Entertainment → padre '' | 9 Art → padre 'Arts & Entertainment'
+  guardar: errores=[] | página de error=False
+  después: 1 Arts & Entertainment → padre 'Art' | 9 Art → padre 'Arts & Entertainment'
+  portada pública: página de error=False | lista «Art» y «Arts & Entertainment»=True
+== RULE-025 · baja de categorías
+  antes: [1, 2, 4, 7, 8, 9, 10, 11, 12, 15, 16, 17, 23, 24] | libros: 9 Art=6, 8 Architecture=6, 10 Graphic Design=6
+  -- 10 «Graphic Design» (6 libros) con destino 8 «Architecture»
+  pantalla=page59.do | destinos ofrecidos=['', '1', '2', '4', '7', '8', '9', '11', '12', '15', '16', '17', '23', '24'] | ¿incluye 10?=False | errores=[] | página de error=False
+  después: [1, 2, 4, 7, 8, 9, 11, 12, 15, 16, 17, 23, 24] | libros 8 = 12
+  -- 9 «Art» (6 libros) sin elegir destino («No selection»)
+  pantalla=page59.do | errores=[] | página de error=False
+  después: [1, 2, 4, 7, 8, 11, 12, 15, 16, 17, 23, 24] | 1 Arts & Entertainment → padre ''
+  libro 3: categoría en la ficha pública = ''
+  libro 4: categoría en la ficha pública = ''
+  libro 22: categoría en la ficha pública = ''
+  libro 23: categoría en la ficha pública = ''
+  libro 24: categoría en la ficha pública = ''
+  libro 25: categoría en la ficha pública = ''
+  -- 7 «Nonfiction» (raíz, 0 libros, hijas 23 y 24)
+  pantalla=page5.do | errores=[] | página de error=False
+  después: [1, 2, 4, 8, 11, 12, 15, 16, 17, 23, 24] | 23 History → padre '' | 24 Politics → padre ''
+== RULE-020 · la línea conserva el precio del momento (libro 6: lista 25, descuento 2.6)
+  cliente añade libro 6 ×1: total=€ 24.35 | líneas (oid, cantidad)=[(14, 1)] | importes mostrados=['€ 24.35', '€ 24.35']
+  el formulario de edición precarga «authors list»: ''
+  administrador guarda descuento 50: errores=[]
+  ficha pública del libro 6: ('€ 25.00', '€ 50.00', '€ 12.50')
+  carrito del cliente tras el cambio: total=€ 24.35 | líneas (oid, cantidad)=[(14, 1)] | importes mostrados=['€ 24.35', '€ 24.35']
+  cliente vuelve a añadir libro 6 ×1: total=€ 36.85 | líneas (oid, cantidad)=[(14, 1), (15, 1)] | importes mostrados=['€ 24.35', '€ 24.35', '€ 12.50', '€ 12.50']
