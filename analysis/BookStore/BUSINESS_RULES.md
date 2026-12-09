@@ -461,7 +461,7 @@ Rutas relativas a `legacy/BookStore`. Ninguna credencial aparece en este documen
 **Specification:**
   Given la categoría 10 «Graphic Design» con 6 libros
   When el administrador la borra y elige la categoría 8 como destino
-  Then los 6 libros pasan a la categoría 8 (`opm11`: `seu22` → `mfu9`), se desconectan sus subcategorías (`dcnu1`, «Delete Subcategories») y se borra (`dlu6`)
+  Then los 6 libros pasan a la categoría 8 (`opm11`: `seu22` → `mfu9`), se desconecta la 10 de su padre (`dcnu1`) y se borra (`dlu6`)
   Given la categoría 9 «Art» con 6 libros
   When el administrador la borra dejando el destino en «No selection»
   Then se borra sin ningún aviso y sus 6 libros quedan sin categoría
@@ -472,7 +472,7 @@ Rutas relativas a `legacy/BookStore`. Ninguna credencial aparece en este documen
 **Edge cases handled:** el destino puede ser cualquier otra categoría, también una subcategoría de la que se borra.
 **Suspected defect:** borrar sin destino deja libros sin categoría, que ya no aparecen en ningún listado por categoría; borrar una categoría con subcategorías no falla, pero las convierte en raíces sin avisar. Las relaciones de `CATEGORY_RELATED_CATEGORY` tampoco impiden el borrado (la 9 tenía cuatro).
 **Confidence:** High (era Medium; comprobado en la aplicación). Pregunta para el experto: «¿Debe exigirse el destino y debe impedirse borrar una categoría con subcategorías?».
-**Revisión humana (2026-12-09, `aggg15`; comprobaciones hechas con Claude Code):** corregida. La tarjeta decía que el administrador «elige otra categoría de destino» y suponía que borrar una raíz con subcategorías fallaría por la clave foránea. En la aplicación, el destino es opcional, el borrado sin destino deja los 6 libros de «Art» sin categoría y borrar la raíz 7 deja 23 y 24 como raíces. También se corrige el ejemplo: `dcnu1` no separa la categoría de su padre, sino que desconecta sus subcategorías. Detalle en `docs/memoria.md` §2.3.
+**Revisión humana (2026-12-09, `aggg15`; comprobaciones hechas con Claude Code):** corregida. La tarjeta decía que el administrador «elige otra categoría de destino» y suponía que borrar una raíz con subcategorías fallaría por la clave foránea. En la aplicación, el destino es opcional, el borrado sin destino deja los 6 libros de «Art» sin categoría y borrar la raíz 7 deja 23 y 24 como raíces. Detalle en `docs/memoria.md` §2.3.
 
 ## Políticas
 

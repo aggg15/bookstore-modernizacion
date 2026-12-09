@@ -102,7 +102,7 @@ Revisión del 2026-12-09:
 | RULE-021 | **Confirmada** (también los defectos) | `addORremovefromcart.groovy:9-22`; los botones envían la cantidad mostrada (`miu12.icp188`) | «+» sobre 3 → 4; «−» sobre 4 → 3; «−» sobre 1 borra la línea; al vaciar el carrito desaparece «My Cart». **Defecto comprobado:** con la línea en 5, un «+» que envía 2 como cantidad mostrada (otra pestaña) la deja en 3. **Con −3** (RULE-009), «+» borra la línea. |
 | RULE-016 | **Confirmada** (también el defecto) | `hinu2.descr:11-15` (`oid not in (?)`, `order by category`) | «Edit Parent» de 9 «Art» ofrece las otras 13 categorías ordenadas por nombre, sin la 9. **Ciclo comprobado:** poner la 9 como padre de la 1 (que es su padre) se guarda sin error, y queda 1 → 9 → 1. La portada sigue cargando porque lista las categorías en plano (O04). |
 | RULE-017 | **Confirmada** | `_model.descr:12-17` (`sv3` «Administration», `protected="true"`) | `page5`, `page1`, `page43` y `page42`: el visitante y el cliente reciben «Login Required»; el administrador entra en las cuatro. |
-| RULE-025 | **Corregida** | `switch6.descr:4-23`; destino `sfld12` en `enu17.descr:12-19`, con la validación declarada pero sin reglas | Borrar 10 «Graphic Design» con destino 8: sus 6 libros pasan a la 8 (12 en total); el desplegable no ofrece la propia 10. **Corrección 1:** el destino no es obligatorio. Con «No selection», la 9 «Art» se borra sin aviso y sus 6 libros (OID 3, 4, 22, 23, 24 y 25) quedan sin categoría en la ficha pública. **Corrección 2:** la tarjeta suponía que borrar una raíz sin libros fallaría por la clave foránea; borrar la raíz 7 funciona y deja sus hijas 23 y 24 como raíces. **Corrección 3:** `dcnu1` («Delete Subcategories») no separa la categoría de su padre: desconecta sus hijas (al borrar la 9, la 1, que era hija suya por el ciclo, quedó sin padre). |
+| RULE-025 | **Corregida** | `switch6.descr:4-23`; destino `sfld12` en `enu17.descr:12-19`, con la validación declarada pero sin reglas | Borrar 10 «Graphic Design» con destino 8: sus 6 libros pasan a la 8 (12 en total); el desplegable no ofrece la propia 10. **Corrección 1:** el destino no es obligatorio. Con «No selection», la 9 «Art» se borra sin aviso y sus 6 libros (OID 3, 4, 22, 23, 24 y 25) quedan sin categoría en la ficha pública. **Corrección 2:** la tarjeta suponía que borrar una raíz sin libros fallaría por la clave foránea; borrar la raíz 7 funciona y deja sus hijas 23 y 24 como raíces. Las subcategorías pasan a raíz por el propio borrado, en los dos casos: `dcnu1` («Delete Subcategories») solo separa la categoría borrada de su padre (rol `rel10`, `dcnu1.descr:4,11` y `Category.hbm.xml:64-66`), y la raíz 7 se borra por `oln205` → `dlu14`, sin pasar por él. |
 
 Otras comprobaciones:
 
@@ -124,7 +124,7 @@ Otras comprobaciones:
   - O08 se queda corta: no menciona que se aceptan 0 y negativos, ni que «+» parte de la cantidad
     mostrada.
   - O05 (búsqueda solo en administración) no es P0 y no se ha comprobado aquí.
-- **Tarjetas corregidas:** RULE-025 en `analysis/BookStore/BUSINESS_RULES.md`, con una nota «Revisión»
+- **Tarjetas corregidas:** RULE-025 en `analysis/BookStore/BUSINESS_RULES.md`, con una nota «Revisión humana»
   que deja constancia del texto original. RULE-009 y RULE-016 pasan a confianza High, con lo comprobado.
 - **Texto con forma de instrucción:** no se ha encontrado en los ficheros leídos para esta revisión.
 - **Consecuencias para las especificaciones:**
