@@ -35,8 +35,25 @@ Los nombres de las carpetas son orientativos: los fija `/speckit-specify` al cre
 | Constitución (`/speckit-constitution`) | Redacta `aggg15`, revisa `abcb5-ua` en PR |
 | `docs/memoria.md` | Cada uno los apartados de sus especificaciones; el resto, a medias |
 
-**Estado: propuesta pendiente de confirmar por ambos integrantes.** Hasta que conste el acuerdo aquí
-(con fecha), no se da por aceptada.
+**Estado: acordado el 2026-12-03.** `aggg15` comunica la aceptación del reparto por parte del grupo;
+`abcb5-ua` lo ratifica al aprobar la PR que introduce este cambio.
+
+## Seguimiento en GitHub
+
+Un hito por fase del [plan de trabajo](plan-de-trabajo.pdf) y una issue por fase o especificación,
+asignada a su responsable:
+
+| Fase | Issue | Responsable |
+|---|---|---|
+| F0 · Preparación del equipo | #8 | ambos |
+| F1 · Análisis del legacy | #1 (PR #7) | ambos (assess `aggg15`, map `abcb5-ua`) |
+| F2 · Constitución | #9 | `aggg15` (revisa `abcb5-ua`) |
+| F3–F5 · 001 | #2 | `aggg15` |
+| F3–F5 · 002 | #3 | `abcb5-ua` |
+| F3–F5 · 003 | #4 | `aggg15` |
+| F3–F5 · 004 | #5 | `abcb5-ua` |
+| F6 · Despliegue y verificación integrada | #10 | ambos |
+| F7 · Memoria, demo y entrega | #11 | ambos |
 
 ## Orden y dependencias
 
