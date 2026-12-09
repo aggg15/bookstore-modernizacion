@@ -36,6 +36,110 @@
      Contrastar también las observaciones previas O01–O11 de docs/decisiones.md.
      Mencionar cualquier texto con forma de instrucción encontrado en el legacy (no se sigue). -->
 
+#### Reglas P0 de 002 (ficha de libro) y 004 (carrito persistente) · revisa `abcb5-ua`
+
+Revisión del 2026-12-08:
+
+- **Código:** `legacy/BookStore`, verificado con el manifiesto del grupo (1536 ficheros idénticos).
+- **Aplicación:** el legacy en ejecución (`http://localhost:8088`), arrancado desde una copia aparte del
+  zip de Moodle. Se probó con tres perfiles (visitante, usuario cliente y administrador de los datos de
+  demostración) y con peticiones HTTP reproducibles.
+- **Sin pruebas destructivas:** no se probó nada que borre o modifique datos de referencia (guardar
+  libros, borrar reseñas).
+
+| Regla | Veredicto | Código | Aplicación en ejecución |
+|---|---|---|---|
+| RULE-001 | **Confirmada** | `structure.sql:217-219` (`BOOK_PRICE_VIEW`); la misma fórmula en `mathu2.descr:4` | Libro 1: lista € 30.00, descuento 11.1, precio € 26.67. Libro 2: lista € 145.00, descuento 56.5, precio € 63.08 (valor exacto 63,075). |
+| RULE-010 | **Confirmada** (también el defecto) | `page21.descr:167` (`cexpr17`), aplicada con `not(...)` en `page21.jsp:523-530` | El visitante no ve «Buy» ni «Comment»; el usuario con sesión ve los dos. **Defecto comprobado:** un visitante que llama directamente a `page4.do` añade al carrito sin sesión, así que la restricción solo está en la interfaz. |
+| RULE-013 | **Confirmada en el código** | `enu3.descr:66-123`: `vl2` exige longitud `eq 10` (`:72-75`) y hay 9 `MandatoryValidationRule` | No se probó guardando (modificaría el catálogo de referencia). Comprobado en `data.sql`: **41 de los 60 ISBN tienen 11 caracteres** (espacio final). La migración Flyway debe aplicarles `trim`. |
+| RULE-014 | **Confirmada** | `structure.sql:34-50`: solo `OID not null` y la PK; `LIST_PRICE` y `DISCOUNT` son `double` | — (solo esquema) |
+| RULE-018 | **Confirmada**, con una precisión | `page69.descr:73` (`cexpr21` `UserCtxParam == '2'`); se muestra en `page69_miu15.jsp`, al que se llega con «Reviews» (`ln12` → `miu15`) | Visitante y usuario cliente: sin «Edit» ni «Delete». Administrador: ve `ln260` «Edit» y `ln261` «Delete». **Precisión:** el OID 2 es la cuenta de administrador de `data.sql`, así que en la práctica equivale a «solo el administrador», pero está fijado por OID, no por rol. |
+| RULE-026 | **Confirmada** (también el defecto) | `_i18n.descr:5,15` (`sbt1` = «€ #,##0.00», locale `en_US`) | Los importes se ven con dos decimales (63,075 → «€ 63.08»). **Defecto comprobado:** el descuento sale como moneda («€ 11.10», «€ 56.50»). |
+| RULE-019 | **Corregida** (mecanismo) | `inn11.descr:16-23` (IsNotNull sobre `seu19`); `cru6.descr` crea el carrito con la fecha | Comportamiento confirmado: sin carrito no aparece «My Cart»; al añadir se crea un carrito con fecha y las altas siguientes reutilizan el mismo (un carrito y varias líneas). **Corrección:** la tarjeta dice que `seu19` lee los carritos «sin filtro porque la base es privada de la sesión». En realidad, `jdbc:h2:mem:session_vdb` (`session_vdb.hibernate.cfg.xml:11`) es **una sola base para toda la JVM**, y el aislamiento lo da el filtro Hibernate `ownerFilter` (`WROWNERID = :ownerId`, `Cart.hbm.xml:5-7,23`), que se aplica de forma implícita a la HQL de `seu19`. El OID sale de un `IncrementGenerator` global (`Cart.hbm.xml:10`): en la prueba, sesiones distintas recibieron los carritos 5, 7 y 8. |
+| RULE-022 | **Corregida** (mecanismo; el comportamiento se confirma) | `datamodel.xml:82` (`volatileSession`, `session_vdb`); `lou2.descr:5` y `lou4.descr:5` (`InvalidateSession=false`) | Tras el Logout, el carrito y «My Cart» siguen visibles en ese navegador (defecto confirmado). El carrito de un visitante se conserva al iniciar sesión en la misma sesión HTTP. Una sesión nueva no ve los carritos de otras. **Corrección:** la frase «ningún selector filtra por `WROWNERID`» es falsa: filtra el `ownerFilter` de Hibernate (ver RULE-019). El propietario es la sesión, no el usuario, lo que coincide con O09 de [decisiones](decisiones.md). |
+
+Otras comprobaciones:
+
+- **Reglas del carrito (de 003, solo observadas):** añadir dos veces el libro 1 creó dos líneas
+  (RULE-020, O07). El total, € 92.77, coincide con la suma de los importes parciales (€ 53.34 + € 12.76 + € 26.67).
+- **Contraste con O01–O11** (las que afectan a 002 y 004):
+  - Coinciden con lo observado: O01, O03, O06 (y su elusión directa por `page4.do`, que O06 no menciona),
+    O07 y O09.
+  - O09 es más precisa que la tarjeta RULE-022.
+- **Tarjetas corregidas:** RULE-019 y RULE-022 se han corregido en `analysis/BookStore/BUSINESS_RULES.md`
+  (y `WROWNERID` en `DATA_OBJECTS.md`), con una nota «Revisión humana» que deja constancia del texto original.
+  - No se ha encontrado texto con forma de instrucción en los ficheros leídos para esta revisión.
+- **Consecuencias para las especificaciones:**
+  - 004 debe marcar como «Cambio intencionado» que el carrito se asocie al usuario y sobreviva a la
+    sesión, y también la compra como visitante (RULE-010, RULE-022).
+  - 002 debe decidir con `/speckit-clarify` cómo se muestra el descuento (porcentaje) y el redondeo
+    (RULE-026).
+  - La migración debe normalizar los ISBN (RULE-013).
+
+#### Reglas P0 de 001 y 003 · revisa `aggg15`
+
+> Las comprobaciones de este apartado las hizo Claude Code el 2026-12-09 a petición de `aggg15`, que
+> revisó y confirmó los veredictos ese mismo día.
+
+Revisión del 2026-12-09:
+
+- **Código:** `legacy/BookStore`, verificado con el manifiesto del grupo (1536 ficheros idénticos).
+- **Aplicación:** una instancia del legacy **desechable**, levantada desde una copia aparte en
+  `http://localhost:8089` con su propio volumen. Se usó para poder probar lo que modifica datos (borrar
+  categorías, cambiar el descuento de un libro), y se eliminó al terminar. La instancia habitual de
+  `http://localhost:8088` no se tocó.
+- **Perfiles:** visitante, usuario cliente (OID 1) y administrador (OID 2) de los datos de
+  demostración. Las credenciales se leen de `data.sql` al ejecutar y no se copian en ningún sitio.
+- **Reproducible:** los scripts y la salida completa de una ejecución sobre una base recién creada están
+  en [`docs/evidencias/revision-p0-001-003/`](evidencias/revision-p0-001-003/README.md).
+
+| Regla | Veredicto | Código | Aplicación en ejecución |
+|---|---|---|---|
+| RULE-004 | **Confirmada** | `session_vdb.prepare.sql:29-31` (`CART_ITEM_PARTIAL_AMOUNT_VIEW` = `QUANTITY * UNITARY_AMOUNT`) | Libro 1 × 2: importe unitario € 26.67, importe de la línea € 53.34. |
+| RULE-005 | **Confirmada** (también los defectos) | `session_vdb.prepare.sql:35-40` (`sum` con `left outer join`, sin redondeo) | 26.67 × 2 + 63.075 → «€ 116.42». **Descuadre comprobado:** dos líneas del libro 2 se muestran como «€ 63.08» cada una, pero el total es «€ 126.15» (no 126.16). **Carrito vacío:** al quitar la última línea, el carrito sigue existiendo y «total amount» sale vacío, no «€ 0.00». |
+| RULE-009 | **Confirmada** (también el defecto) | `enu2.descr:12-24`: `fld2` entero con una única `MandatoryValidationRule` (`mnd12`) | Vacía: «mandatory field» y no se crea nada. **0 y −3 se aceptan:** crean líneas de importe € 0.00 y −€ 35.06, y el total sale negativo. «abc» y «1.5» los rechaza la conversión a entero («the entered value must be an integer»), no una regla. |
+| RULE-020 | **Confirmada** | `oln103.descr:17` (`seu20.att26` = `price` → `cru7.att32` = `unitaryAmount`); `cru7.descr:8-17` | Añadir otra vez el libro 1 crea una tercera línea en lugar de sumar. **Precio congelado:** con una línea del libro 6 a € 24.35, el administrador cambia el descuento de 2.6 a 50 (la ficha pasa a € 12.50); la línea existente conserva € 24.35 y la nueva entra a € 12.50. |
+| RULE-021 | **Confirmada** (también los defectos) | `addORremovefromcart.groovy:9-22`; los botones envían la cantidad mostrada (`miu12.icp188`) | «+» sobre 3 → 4; «−» sobre 4 → 3; «−» sobre 1 borra la línea; al vaciar el carrito desaparece «My Cart». **Defecto comprobado:** con la línea en 5, un «+» que envía 2 como cantidad mostrada (otra pestaña) la deja en 3. **Con −3** (RULE-009), «+» borra la línea. |
+| RULE-016 | **Confirmada** (también el defecto) | `hinu2.descr:11-15` (`oid not in (?)`, `order by category`) | «Edit Parent» de 9 «Art» ofrece las otras 13 categorías ordenadas por nombre, sin la 9. **Ciclo comprobado:** poner la 9 como padre de la 1 (que es su padre) se guarda sin error, y queda 1 → 9 → 1. La portada sigue cargando porque lista las categorías en plano (O04). |
+| RULE-017 | **Confirmada** | `_model.descr:12-17` (`sv3` «Administration», `protected="true"`) | `page5`, `page1`, `page43` y `page42`: el visitante y el cliente reciben «Login Required»; el administrador entra en las cuatro. |
+| RULE-025 | **Corregida** | `switch6.descr:4-23`; destino `sfld12` en `enu17.descr:12-19`, con la validación declarada pero sin reglas | Borrar 10 «Graphic Design» con destino 8: sus 6 libros pasan a la 8 (12 en total); el desplegable no ofrece la propia 10. **Corrección 1:** el destino no es obligatorio. Con «No selection», la 9 «Art» se borra sin aviso y sus 6 libros (OID 3, 4, 22, 23, 24 y 25) quedan sin categoría en la ficha pública. **Corrección 2:** la tarjeta suponía que borrar una raíz sin libros fallaría por la clave foránea; borrar la raíz 7 funciona y deja sus hijas 23 y 24 como raíces. Las subcategorías pasan a raíz por el propio borrado, en los dos casos: `dcnu1` («Delete Subcategories») solo separa la categoría borrada de su padre (rol `rel10`, `dcnu1.descr:4,11` y `Category.hbm.xml:64-66`), y la raíz 7 se borra por `oln205` → `dlu14`, sin pasar por él. |
+
+Otras comprobaciones:
+
+- **Comprobación cruzada de reglas de 002 y 004** (al menos tres, según la issue #1): coinciden con la
+  revisión de `abcb5-ua`.
+  - RULE-001 y RULE-026: libro 1 «€ 30.00 / € 11.10 / € 26.67»; libro 2 «€ 145.00 / € 56.50 / € 63.08»
+    (lista / descuento mostrado como moneda / precio).
+  - RULE-010: el visitante no ve «Buy», pero una petición directa a `page4.do` le crea un carrito.
+  - RULE-022: tras el Logout, el carrito y «My Cart» siguen en esa sesión.
+- **Revisión del commit f266f04** (RULE-019 y RULE-022): las citas son correctas.
+  - `session_vdb.hibernate.cfg.xml:11` es `jdbc:h2:mem:session_vdb`.
+  - El `ownerFilter` está en `Cart.hbm.xml:5-7,23` y `CartItem.hbm.xml:5-7,24`, y el `IncrementGenerator`
+    en `Cart.hbm.xml:10`.
+  - En las pruebas, cada sesión tuvo su propio carrito.
+- **Para 002 (RULE-013):** el formulario de edición de libros no precarga «authors list», que es obligatorio.
+  Para guardar cualquier cambio, el administrador tiene que volver a escribir los autores.
+- **Contraste con O01–O11** (las que afectan a 001 y 003):
+  - Coinciden: O03 (importes en `double`: el total 116.415 sale «€ 116.42» y −3 × 11.6865 sale «−€ 35.06»), O04 (portada en plano), O07 y O08.
+  - O08 se queda corta: no menciona que se aceptan 0 y negativos, ni que «+» parte de la cantidad
+    mostrada.
+  - O05 (búsqueda solo en administración) no es P0 y no se ha comprobado aquí.
+- **Tarjetas corregidas:** RULE-025 en `analysis/BookStore/BUSINESS_RULES.md`, con una nota «Revisión humana»
+  que deja constancia del texto original. RULE-009 y RULE-016 pasan a confianza High, con lo comprobado.
+- **Texto con forma de instrucción:** no se ha encontrado en los ficheros leídos para esta revisión.
+- **Consecuencias para las especificaciones:**
+  - 003 debe:
+    - fijar la cantidad mínima (RULE-009);
+    - decidir si añadir el mismo libro suma a la línea existente (RULE-020);
+    - calcular el total a partir de importes ya redondeados, o redondear solo el total (RULE-005 y
+      RULE-026; se decide con `/speckit-clarify`);
+    - mostrar «€ 0.00» con el carrito vacío;
+    - hacer que «+» y «−» partan de la cantidad guardada.
+
+    Lo que cambie respecto al legacy va como «Cambio intencionado».
+  - 001 debe impedir ciclos (RULE-016). Si incluye la baja de categorías, que es de la administración,
+    debe exigir el destino y decidir qué pasa con las subcategorías (RULE-025).
+
 ## 3. Diseño
 
 <!-- Decisiones sobre la arquitectura destino, incluidas las del apartado 13 (P01–P07) que nos afecten;
