@@ -40,14 +40,14 @@ Rutas relativas a `legacy/BookStore`. Ninguna credencial aparece en este documen
 | RULE-006 | Valoración del libro: semisuma con la nota anterior | Calculation | P1 | `WEB-INF/descr/groovy/setratings.groovy:6-11` | Medium |
 | RULE-007 | Número de libros de una categoría e indicador «tiene padre» | Calculation | P1 | `WEB-INF/descr/sql/structure.sql:253-257` | High |
 | RULE-008 | Número de comentarios y de reseñas de un libro | Calculation | P2 | `WEB-INF/descr/sql/structure.sql:201-205` | High |
-| RULE-009 | Cantidad obligatoria al añadir al carrito, sin mínimo ni máximo | Validation | P0 | `WEB-INF/descr/enu2.descr:12-24` | Medium |
+| RULE-009 | Cantidad obligatoria al añadir al carrito, sin mínimo ni máximo | Validation | P0 | `WEB-INF/descr/enu2.descr:12-24` | High |
 | RULE-010 | «Buy» y «Comment» solo se muestran con sesión iniciada | Validation | P0 | `WEB-INF/descr/page21.descr:167-167` | Medium |
 | RULE-011 | Valoración obligatoria entre 1 y 5 | Validation | P1 | `WEB-INF/descr/enu12.descr:12-24` | Medium |
 | RULE-012 | Alta de comentario: texto obligatorio, fecha del servidor, sin autor | Validation | P1 | `WEB-INF/descr/enu21.descr:12-24` | High |
 | RULE-013 | Ficha de libro: campos obligatorios e ISBN de 10 caracteres | Validation | P0 | `WEB-INF/descr/enu3.descr:66-123` | High |
 | RULE-014 | El esquema no exige ningún campo de negocio del libro | Validation | P0 | `WEB-INF/descr/sql/structure.sql:34-50` | High |
 | RULE-015 | Nombre de categoría obligatorio | Validation | P1 | `WEB-INF/descr/enu7.descr:28-33` | High |
-| RULE-016 | Categoría padre: no puede ser ella misma, pero sí un descendiente | Validation | P0 | `WEB-INF/descr/hinu2.descr:11-15` | Medium |
+| RULE-016 | Categoría padre: no puede ser ella misma, pero sí un descendiente | Validation | P0 | `WEB-INF/descr/hinu2.descr:11-15` | High |
 | RULE-017 | Administración del catálogo solo para grupos con la vista sv3 | Validation | P0 | `WEB-INF/descr/_model.descr:12-17` | High |
 | RULE-018 | Editar o borrar reseñas editoriales: solo el usuario con OID 2 | Validation | P0 | `WEB-INF/descr/page69.descr:73-73` | Medium |
 | RULE-019 | El carrito se crea al añadir el primer libro, uno por sesión | Lifecycle | P0 | `WEB-INF/descr/inn11.descr:16-23` | High |
@@ -56,7 +56,7 @@ Rutas relativas a `legacy/BookStore`. Ninguna credencial aparece en este documen
 | RULE-022 | El carrito vive en la sesión HTTP, no en el usuario | Lifecycle | P0 | `WEB-INF/classes/datamodel.xml:82-89` | High |
 | RULE-023 | Reseña editorial: la fecha se reescribe al editar y el alta no la asocia al libro | Lifecycle | P1 | `WEB-INF/descr/cru16.descr:11-14` | Medium |
 | RULE-024 | Guardar categoría: modificar si llega la clave, crear si no | Lifecycle | P1 | `WEB-INF/descr/inn4.descr:16-22` | Medium |
-| RULE-025 | Baja de categoría: directa sin libros; con libros, reasignarlos antes | Lifecycle | P0 | `WEB-INF/descr/switch6.descr:4-23` | Medium |
+| RULE-025 | Baja de categoría: directa sin libros; con libros, reasignarlos antes | Lifecycle | P0 | `WEB-INF/descr/switch6.descr:4-23` | High |
 | RULE-026 | Formato y redondeo de los importes mostrados | Policy | P0 | `WEB-INF/descr/_i18n.descr:5-15` | Medium |
 | RULE-027 | Búsqueda de libros por título, ISBN y autores | Policy | P1 | `WEB-INF/descr/pwu3.descr:9-19` | High |
 | RULE-028 | Libros destacados en la portada | Policy | P2 | `WEB-INF/descr/pwu7.descr:9-19` | High |
@@ -202,7 +202,7 @@ Rutas relativas a `legacy/BookStore`. Ninguna credencial aparece en este documen
 **Parameters:** campo `quantity` (`fld2`, entero), obligatorio; `bookid` (`fld3`) es `serverOnly`.
 **Edge cases handled:** cantidad vacía rechazada; un valor no numérico lo rechaza presumiblemente la conversión a entero, no una regla explícita.
 **Suspected defect:** se aceptan 0 y negativos; `CART_ITEM.QUANTITY` admite NULL en el esquema.
-**Confidence:** Medium. Pregunta para el experto: «¿La cantidad mínima es 1, y hay un máximo por línea?». Comprobar en la aplicación que 0 y −3 se aceptan.
+**Confidence:** High (era Medium; comprobado en la aplicación el 2026-12-09: 0 y −3 se aceptan y crean una línea de importe € 0.00 y −€ 35.06; «abc» y «1.5» los rechaza la conversión con «the entered value must be an integer»). Pregunta para el experto: «¿La cantidad mínima es 1, y hay un máximo por línea?».
 
 ### RULE-010: «Buy» y «Comment» solo se muestran con sesión iniciada
 **Category:** Validation
@@ -312,7 +312,7 @@ Rutas relativas a `legacy/BookStore`. Ninguna credencial aparece en este documen
 **Parameters:** se excluye la propia (`kcond19`); un único padre (columna `CATEGORY_OID`); las «similar categories» también excluyen la propia (`seu7`).
 **Edge cases handled:** autopadre (no se ofrece); padre NULL (raíz). En la semilla hay 4 raíces (1, 2, 4, 7) y 10 subcategorías, y todos los libros están en subcategorías.
 **Suspected defect:** se pueden crear ciclos; la portada (`hinu1`) lista las categorías en plano, sin usar la jerarquía.
-**Confidence:** Medium. Pregunta para el experto: «¿Hay que impedir ciclos y limitar la profundidad a dos niveles?».
+**Confidence:** High (era Medium; comprobado en la aplicación el 2026-12-09: «Edit Parent» de la 9 ofrece las otras 13 categorías por nombre, y poner la 9 como padre de la 1 se guarda sin error y forma el ciclo 1 → 9 → 1). Pregunta para el experto: «¿Hay que impedir ciclos y limitar la profundidad a dos niveles?».
 
 ### RULE-017: Administración del catálogo solo para grupos con la vista sv3
 **Category:** Validation
@@ -457,18 +457,22 @@ Rutas relativas a `legacy/BookStore`. Ninguna credencial aparece en este documen
 **Category:** Lifecycle
 **Priority:** P0
 **Source:** `WEB-INF/descr/switch6.descr:4-23`
-**Plain English:** Una categoría sin libros propios se borra directamente; si tiene libros, el administrador elige otra categoría de destino, todos los libros pasan a ella, la categoría se separa de su padre y se borra.
+**Plain English:** Una categoría sin libros propios se borra directamente; si tiene libros, se pide una categoría de destino y sus libros pasan a ella, pero el destino no es obligatorio: si no se elige ninguno, la categoría se borra igual y sus libros quedan sin categoría. En los dos casos, las subcategorías de la que se borra quedan sin padre (pasan a raíz).
 **Specification:**
-  Given la categoría 9 «Art» con 6 libros
+  Given la categoría 10 «Graphic Design» con 6 libros
   When el administrador la borra y elige la categoría 8 como destino
-  Then los 6 libros pasan a la categoría 8 (`opm11`: `seu22` → `mfu9`), se desconecta la 9 de su padre (`dcnu1`) y se borra (`dlu6`)
-  Given una categoría con 0 libros
+  Then los 6 libros pasan a la categoría 8 (`opm11`: `seu22` → `mfu9`), se desconectan sus subcategorías (`dcnu1`, «Delete Subcategories») y se borra (`dlu6`)
+  Given la categoría 9 «Art» con 6 libros
+  When el administrador la borra dejando el destino en «No selection»
+  Then se borra sin ningún aviso y sus 6 libros quedan sin categoría
+  Given la categoría raíz 7 «Nonfiction», con 0 libros y las subcategorías 23 y 24
   When el administrador la borra
-  Then se borra directamente (caso «0» → `oln205` → `dlu14`)
-**Parameters:** el caso «0» usa el número de libros de RULE-007; el destino excluye la categoría que se borra.
+  Then se borra directamente (caso «0» → `oln205` → `dlu14`) y 23 y 24 quedan sin padre
+**Parameters:** el caso «0» usa el número de libros de RULE-007; el desplegable de destino (`sfld12`) ofrece todas las categorías menos la que se borra, más «No selection»; el formulario `enu17` declara la validación (`enu17.descr:17-19`), pero sin ninguna regla, así que el destino es opcional.
 **Edge cases handled:** el destino puede ser cualquier otra categoría, también una subcategoría de la que se borra.
-**Suspected defect:** en la semilla, las únicas categorías con 0 libros son las cuatro raíces (1, 2, 4, 7), que tienen subcategorías: van por el borrado directo y la clave foránea de la categoría padre probablemente lo hará fallar, o dejará hijas huérfanas. Lo mismo puede pasar con `CATEGORY_RELATED_CATEGORY`.
-**Confidence:** Medium. Pregunta para el experto (o prueba en la aplicación): «¿Qué ocurre al borrar una categoría raíz sin libros pero con subcategorías? ¿Debe impedirse?».
+**Suspected defect:** borrar sin destino deja libros sin categoría, que ya no aparecen en ningún listado por categoría; borrar una categoría con subcategorías no falla, pero las convierte en raíces sin avisar. Las relaciones de `CATEGORY_RELATED_CATEGORY` tampoco impiden el borrado (la 9 tenía cuatro).
+**Confidence:** High (era Medium; comprobado en la aplicación). Pregunta para el experto: «¿Debe exigirse el destino y debe impedirse borrar una categoría con subcategorías?».
+**Revisión (2026-12-09, `aggg15`, pendiente de su confirmación):** corregida. La tarjeta decía que el administrador «elige otra categoría de destino» y suponía que borrar una raíz con subcategorías fallaría por la clave foránea. En la aplicación, el destino es opcional, el borrado sin destino deja los 6 libros de «Art» sin categoría y borrar la raíz 7 deja 23 y 24 como raíces. También se corrige el ejemplo: `dcnu1` no separa la categoría de su padre, sino que desconecta sus subcategorías. Detalle en `docs/memoria.md` §2.3.
 
 ## Políticas
 
@@ -583,15 +587,15 @@ Reglas con confianza Medium o Low y su pregunta. Las P0 se comprueban además en
 |---|---|---|
 | RULE-003 | P1 | Con lista 30 y descuento 11.1, ¿qué muestra «saving» al pulsar Compute Saving: 3.33, 26.67, vacío o un error? |
 | RULE-006 | P1 | Con valoración 4 y voto 1, ¿qué guarda el legacy: 2, 3 o error? ¿La regla deseada es la media de todos los votos, con un voto por usuario? |
-| RULE-009 | P0 | ¿La cantidad mínima es 1 y hay un máximo por línea? (Comprobar que hoy se aceptan 0 y −3.) |
+| RULE-009 | P0 | ¿La cantidad mínima es 1 y hay un máximo por línea? (Que hoy se aceptan 0 y −3 está comprobado en la aplicación, 2026-12-09.) |
 | RULE-010 | P0 | ¿Hay que exigir sesión en el servidor para añadir al carrito, comentar y valorar? ¿Un visitante recibe `UserCtxParam = '0'`? |
 | RULE-011 | P1 | ¿El servidor debe rechazar valoraciones fuera de 1–5? |
-| RULE-016 | P0 | ¿Hay que impedir ciclos en la jerarquía y limitarla a dos niveles? |
+| RULE-016 | P0 | ¿Hay que impedir ciclos en la jerarquía y limitarla a dos niveles? (Que hoy se pueden crear está comprobado en la aplicación, 2026-12-09.) |
 | RULE-018 | P0 | ¿Quién puede crear, editar y borrar reseñas, y qué campos son obligatorios? |
 | RULE-022 | P0 | ¿Debe asociarse el carrito al usuario (004)? (Que sigue visible tras el Logout está comprobado en la aplicación, 2026-12-08.) |
 | RULE-023 | P1 | ¿Una reseña creada desde la administración aparece en la ficha del libro? ¿«added on» debe conservar la fecha de alta? |
 | RULE-024 | P1 | Tras renombrar una categoría, ¿conserva sus libros y subcategorías? ¿Dejar el padre vacío la convierte en raíz? |
-| RULE-025 | P0 | ¿Qué ocurre al borrar una categoría raíz sin libros pero con subcategorías? ¿Debe impedirse? |
+| RULE-025 | P0 | ¿Debe exigirse la categoría de destino y debe impedirse borrar una categoría con subcategorías? (Comprobado en la aplicación, 2026-12-09: hoy el destino es opcional y las subcategorías pasan a raíz.) |
 | RULE-026 | P0 | ¿Se redondea cada línea a 2 decimales (HALF_UP) y se suman ya redondeadas, o solo el total? ¿El descuento se muestra como porcentaje? |
 | RULE-030 | P2 | ¿Qué listado de libros por categoría es el público y con qué tamaño de página? |
 | RULE-031 | P2 | En la búsqueda, ¿el orden por defecto es el ISBN o el título? |
