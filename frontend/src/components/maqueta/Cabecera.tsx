@@ -1,9 +1,9 @@
 import Link from "next/link";
+import { IndicadorCarrito } from "@/components/carrito/IndicadorCarrito";
 
 const enlaces = [
   { href: "/", texto: "Inicio" },
   { href: "/buscar", texto: "Buscar" },
-  { href: "/carrito", texto: "Mi carrito" },
 ] as const;
 
 export function Cabecera() {
@@ -22,6 +22,7 @@ export function Cabecera() {
                 </Link>
               </li>
             ))}
+            <IndicadorCarrito />
           </ul>
         </nav>
       </div>

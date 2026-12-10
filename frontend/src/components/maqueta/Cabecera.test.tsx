@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from "vitest";
 import { Cabecera } from "./Cabecera";
 
 // El indicador del carrito se prueba aparte (IndicadorCarrito.test.tsx): aquí no pide nada.
-vi.mock("@/components/carrito/IndicadorCarrito", () => ({ IndicadorCarrito: () => <span>indicador</span> }));
+vi.mock("@/components/carrito/IndicadorCarrito", () => ({ IndicadorCarrito: () => <li>indicador</li> }));
 
 describe("Cabecera", () => {
   test("tiene una navegación principal etiquetada con sus enlaces y el indicador del carrito", () => {
