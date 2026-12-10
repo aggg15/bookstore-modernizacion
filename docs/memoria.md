@@ -139,21 +139,81 @@ Otras comprobaciones:
     Lo que cambie respecto al legacy va como «Cambio intencionado».
   - 001 debe impedir ciclos (RULE-016). Si incluye la baja de categorías, que es de la administración,
     debe exigir el destino y decidir qué pasa con las subcategorías (RULE-025).
+  - En 001, RULE-025 queda **Descartada (fuera de alcance: Administración)** (FR-016,
+    `docs/trazabilidad.md`). Los defectos comprobados arriba (destino opcional, libros sin categoría,
+    subcategorías que pasan a raíz) son la entrada de una futura especificación de Administración.
 
 ## 3. Diseño
 
 <!-- Decisiones sobre la arquitectura destino, incluidas las del apartado 13 (P01–P07) que nos afecten;
      modelo de datos y API (OpenAPI); cambios intencionados de comportamiento. -->
 
+### 3.1. 001 · Catálogo: navegación, categorías y búsqueda
+
+- **Decisiones:** D06 (euros, 2 decimales, HALF_UP), D07 (la migración de 001 crea también las tablas
+  de 002), D08 (CSRF por cookie y errores `problem+json`), D09 a D12 (integración, App Router, compose y
+  versiones). Todas en `docs/decisiones.md`.
+- **Arquitectura:** monolito modular con dos módulos, `bookstore.catalogo` y `bookstore.comun`
+  (abierto: errores y seguridad). Spring Modulith comprueba los límites (`ModulosTest`). El catálogo
+  publica solo `api` (objetos del contrato) y `precio` (`CalculadoraPrecios`, que usará 003).
+- **Modelo de datos:** `specs/001-catalogo-navegacion/data-model.md`. Las dos reglas P0 de datos están
+  en la base de datos, no solo en el código:
+  - RULE-014: ISBN único, precio ≥ 0 y descuento 0–100;
+  - RULE-016: el disparador `categoria_dos_niveles` y un `CHECK`.
+- **API:** `contracts/catalogo.openapi.yaml`, cinco lecturas públicas bajo `/api/catalogo`. Los importes
+  viajan como cadenas con dos decimales calculadas en el servidor (constitución IV). El orden usa
+  `COLLATE "C"` para reproducir el de Derby.
+- **Cambios intencionados** (detalle en `spec.md`):
+  - árbol de dos niveles en lugar de la lista plana;
+  - una raíz muestra los libros de sus subcategorías (RULE-007);
+  - búsqueda pública con un solo texto, por autores asociados, con `%` y `_` literales y ordenada por
+    título (RULE-027, RULE-031);
+  - jerarquía sin ciclos (RULE-016);
+  - catálogo de solo lectura para todos (RULE-017).
+
 ## 4. Implementación
 
 <!-- Recorrido por el ciclo Spec Kit de cada especificación (001–004), citando los commits relevantes
      por su identificador. -->
 
+### 4.1. 001 · Catálogo
+
+| Paso | Commits | Notas |
+|---|---|---|
+| `/speckit-specify` | `4011c74` | 19 FR, cada uno con su RULE o marcado sin regla (FR-006) |
+| `/speckit-clarify` | `c7ff9f0` (etiqueta `001-clarify`) | 4 preguntas; la búsqueda por autor sale de comprobar que `AUTHORS_LIST` está vacía en `data.sql` |
+| `/speckit-plan` | `640c53b` | R1–R13, modelo de datos, contrato OpenAPI y guía de validación |
+| `/speckit-tasks` | `dd42d0e` | 49 tareas con responsable; las pruebas de cada regla antes de su implementación |
+| `/speckit-analyze` | `38268d9` | 1 CRITICAL (C1: la simulación del frontend repite reglas) que bloquea la integración, no el desarrollo |
+| Frontend (`abcb5-ua`) | `176b0d9`…`a6b2f8a` (#19, #21) | Pantallas contra el contrato con datos simulados |
+| Backend (`aggg15`) | `5311134`, `b0f3ed9`, `b5bf2fb`, `cd08dec`, `c178061`, `f684f6d`, `dc43665`, `7be432f` | Las pruebas (`test(001)`) van en commits anteriores a la implementación que las satisface |
+
+- `V2__catalogo_datos.sql` no se escribe a mano: lo genera `tools/generar-datos-catalogo.py` a partir
+  de `data.sql`, sin escribir en `legacy/`. Las normalizaciones van en la cabecera del fichero.
+- Incidencia: la primera versión de la prueba de D07 encadenaba tres inserciones fallidas en una misma
+  transacción. PostgreSQL aborta la transacción tras el primer error, así que se separó en tres pruebas.
+
 ## 5. Pruebas
 
 <!-- Estrategia (JUnit, Testcontainers, Playwright), cobertura de las reglas P0 (resumen de
      docs/trazabilidad.md) y comparación con el legacy en ejecución. -->
+
+### 5.1. 001 · Catálogo
+
+- **Backend:** 40 pruebas en `./mvnw verify`.
+  - 6 unitarias: módulos y RULE-001.
+  - 34 de integración con Testcontainers y `postgres:18.7-alpine3.25`: migración, RULE-016, API,
+    RULE-017 y contrato OpenAPI.
+- **Reglas P0 de 001:** RULE-016 y RULE-017 tienen prueba; RULE-025 está descartada. La tabla completa
+  está en `docs/trazabilidad.md`.
+- **Comparación con el legacy:** los valores esperados de las pruebas salen del legacy en ejecución y de
+  `data.sql`: los 6 libros de «Art» y su orden, los 6 destacados, 25.22 y 26.67, y los recuentos
+  60/14/23/69/70/88/60.
+- **Ejecución real:** `docs/evidencias/001-quickstart.txt` recoge la imagen del backend contra una base
+  de datos desechable. Todas las respuestas tardan menos de 10 ms (SC-005 pide menos de 1 s).
+  - Las pantallas de `abcb5-ua` se probaron contra esa API sin simulación: portada, «Art», raíz 1,
+    búsqueda y 404.
+  - El recorrido Playwright contra la pila completa es T040.
 
 ## 6. Despliegue
 

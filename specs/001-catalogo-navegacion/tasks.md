@@ -37,7 +37,7 @@ US3 (P2): relacionadas · US4 (P2): búsqueda.
 
 **Purpose**: proyectos de backend y frontend que compilan y pasan el CI.
 
-- [ ] T001 (aggg15) Crear el proyecto Maven del backend en `backend/pom.xml`.
+- [x] T001 (aggg15) Crear el proyecto Maven del backend en `backend/pom.xml`.
   - Padre `spring-boot-starter-parent` **4.2.0** y `java.version` 25.
   - Dependencias: `spring-boot-starter-webmvc`, `-data-jpa`, `-security`, `-validation`, `-actuator`,
     `flyway-core` + `flyway-database-postgresql` (versión gestionada, 12.11.0), `postgresql`
@@ -46,7 +46,7 @@ US3 (P2): relacionadas · US4 (P2): búsqueda.
   - Pruebas: `spring-boot-starter-test`, `spring-boot-testcontainers`,
     `testcontainers-postgresql` (2.0.5) y `spring-modulith-starter-test`.
   - Sin rangos de versión (R1, D12). Añadir el *wrapper* `backend/mvnw` y `backend/.mvn/`.
-- [ ] T002 (aggg15) Crear `backend/src/main/java/bookstore/BookstoreApplication.java` y
+- [x] T002 (aggg15) Crear `backend/src/main/java/bookstore/BookstoreApplication.java` y
   `backend/src/main/resources/application.yaml`.
   - `spring.datasource.url/username/password` desde `SPRING_DATASOURCE_*` (sin valores por defecto
     con secretos).
@@ -55,14 +55,14 @@ US3 (P2): relacionadas · US4 (P2): búsqueda.
   - `management.endpoints.web.exposure.include=health`.
   - springdoc en `/v3/api-docs`.
   - `server.port=8080`.
-- [ ] T003 [P] (aggg15) Crear `backend/Dockerfile` por etapas:
+- [x] T003 [P] (aggg15) Crear `backend/Dockerfile` por etapas:
   - compilar con `eclipse-temurin:25.0.5_8-jdk-alpine` y `./mvnw -B -ntp package -DskipTests`;
   - ejecutar con `eclipse-temurin:25.0.5_8-jre-alpine` como usuario sin privilegios;
   - `HEALTHCHECK` con `wget -qO- http://127.0.0.1:8080/actuator/health`;
   - añadir `backend/.dockerignore`.
 
   Al terminar, avisar a `abcb5-ua` en #2 (tarea T039).
-- [ ] T004 [P] (aggg15) Añadir `backend/target/` y `backend/.mvn/wrapper/maven-wrapper.jar` (si no se
+- [x] T004 [P] (aggg15) Añadir `backend/target/` y `backend/.mvn/wrapper/maven-wrapper.jar` (si no se
   versiona) a `.gitignore`, y comprobar que el job «Backend» del CI detecta Maven y ejecuta
   `./mvnw -B -ntp verify`.
 - [x] T005 [P] (abcb5-ua) Frontend base: Next.js 16.5.1, maquetación accesible, cliente `src/lib/api.ts`
@@ -78,29 +78,29 @@ historia puede empezar sin esta fase.
 
 ### Pruebas (antes de la implementación)
 
-- [ ] T006 [P] (aggg15) Prueba `backend/src/test/java/bookstore/ModulosTest.java`:
+- [x] T006 [P] (aggg15) Prueba `backend/src/test/java/bookstore/ModulosTest.java`:
   `ApplicationModules.of(BookstoreApplication.class).verify()` (principio II, R2).
-- [ ] T007 [P] (aggg15) Configuración común de Testcontainers en
+- [x] T007 [P] (aggg15) Configuración común de Testcontainers en
   `backend/src/test/java/bookstore/ContenedoresPrueba.java`: `@TestConfiguration` con
   `PostgreSQLContainer` de `postgres:18.7-alpine3.25` y `@ServiceConnection`.
-- [ ] T008 (aggg15) Prueba `backend/src/test/java/bookstore/catalogo/MigracionCatalogoIT.java`:
+- [x] T008 (aggg15) Prueba `backend/src/test/java/bookstore/catalogo/MigracionCatalogoIT.java`:
   - `@DisplayName("FR-012 la migración carga el catálogo del legacy")`: 60 libros, 14 categorías (4
     raíces), 23 relaciones entre categorías, 69 autores, 70 libro–autor, 88 comentarios y 60 reseñas;
   - `@DisplayName("RULE-013 la migración quita los espacios de ISBN, títulos y nombres")`: 0 filas con
     `isbn <> trim(isbn)`, ni en `titulo`, `autor.nombre` o `categoria.nombre`; todos los ISBN miden 10;
   - `@DisplayName("RULE-028 la marca de destacado se migra")`: destacados = {11, 15, 18, 22, 26, 30}.
-- [ ] T009 (aggg15) En `MigracionCatalogoIT`, `@DisplayName("D07 el esquema rechaza ISBN repetido,
+- [x] T009 (aggg15) En `MigracionCatalogoIT`, `@DisplayName("D07 el esquema rechaza ISBN repetido,
   precio negativo y descuento fuera de 0–100")`: inserciones con un ISBN existente, con
   `precio_lista = -5` y con `descuento = 101` fallan con `DataIntegrityViolationException`. Es una
   comprobación de D07; la prueba P0 de RULE-014 es la de 002 (analyze D1).
-- [ ] T010 [P] (aggg15) Prueba `backend/src/test/java/bookstore/catalogo/precio/CalculadoraPreciosTest.java`
+- [x] T010 [P] (aggg15) Prueba `backend/src/test/java/bookstore/catalogo/precio/CalculadoraPreciosTest.java`
   con `@DisplayName("RULE-001 precio de venta con 2 decimales HALF_UP (D06)")`:
   - 30 / 11.1 → `26.67`;
   - 145 / 56.5 → `63.08` (63.075);
   - 70.35 / 21.6 → `55.15` (55.1544);
   - 29.88 / 15.6 → `25.22`;
   - descuento 0 → precio de lista.
-- [ ] T011 (aggg15) Prueba P0 `backend/src/test/java/bookstore/catalogo/JerarquiaCategoriasIT.java` con
+- [x] T011 (aggg15) Prueba P0 `backend/src/test/java/bookstore/catalogo/JerarquiaCategoriasIT.java` con
   `@DisplayName("RULE-016 la base de datos impide un tercer nivel, una categoría padre de sí misma y
   los ciclos")`. Sobre los datos migrados, fallan:
   - `insert` de una hija de la subcategoría 9 (tercer nivel);
@@ -113,7 +113,7 @@ historia puede empezar sin esta fase.
 
 ### Implementación
 
-- [ ] T012 (aggg15) Escribir `backend/src/main/resources/db/migration/V1__catalogo_esquema.sql` según
+- [x] T012 (aggg15) Escribir `backend/src/main/resources/db/migration/V1__catalogo_esquema.sql` según
   [data-model.md](data-model.md):
   - `categoria(id bigint PK generated by default as identity, nombre varchar(255) NOT NULL, padre_id
     bigint NULL FK categoria)` con `CHECK (padre_id IS NULL OR padre_id <> id)` y el disparador
@@ -136,7 +136,7 @@ historia puede empezar sin esta fase.
   - `comentario(id, libro_id NOT NULL FK, texto text NOT NULL, creado_en timestamptz NOT NULL)`;
   - `resena_editorial(id, libro_id NOT NULL FK, revisor varchar(255) NULL, texto text NOT NULL,
     creada_en timestamptz NULL)`.
-- [ ] T013 (aggg15) Escribir `tools/generar-datos-catalogo.py`. Lee
+- [x] T013 (aggg15) Escribir `tools/generar-datos-catalogo.py`. Lee
   `legacy/BookStore/WEB-INF/descr/sql/data.sql`, sin escribir en `legacy/`, y genera
   `backend/src/main/resources/db/migration/V2__catalogo_datos.sql`:
   - `trim` de ISBN, títulos, nombres de autor y de categoría;
@@ -146,14 +146,14 @@ historia puede empezar sin esta fase.
   - `CATEGORY_RELATED_CATEGORY (CATEGORY_OID, CATEGORY_OID_2)` → `(categoria_id, relacionada_id)`;
   - sin `AUTHORS_LIST`, `RATING`, `BOOK_RELATED_BOOK` ni usuarios, grupos o pedidos;
   - una cabecera SQL que enumera estas normalizaciones (R9).
-- [ ] T014 (aggg15) Generar y versionar `V2__catalogo_datos.sql` con T013, y escribir
+- [x] T014 (aggg15) Generar y versionar `V2__catalogo_datos.sql` con T013, y escribir
   `V3__catalogo_secuencias.sql`, que reinicia cada identidad en `max(id) + 1`. Con esto pasan T008,
   T009 y T011.
-- [ ] T015 [P] (aggg15) Escribir `tools/copiar-portadas.sh`: copia las 60 portadas y las 60 miniaturas
+- [x] T015 [P] (aggg15) Escribir `tools/copiar-portadas.sh`: copia las 60 portadas y las 60 miniaturas
   de `legacy/BookStore/upload/…` (las rutas de `COVER` y `COVER_THUMBNAIL`) a
   `frontend/public/imagenes/libros/{id}.jpg` y `{id}-mini.jpg`, sin escribir en `legacy/`. Ejecutarlo
   y versionar las 120 imágenes (unos 560 KB, R10).
-- [ ] T016 [P] (aggg15) Escribir `backend/src/main/java/bookstore/comun/errores/ManejadorErrores.java`
+- [x] T016 [P] (aggg15) Escribir `backend/src/main/java/bookstore/comun/errores/ManejadorErrores.java`
   (`@RestControllerAdvice`): respuestas `ProblemDetail` con `title` y `detail` en español y sin trazas:
   - 404 «Categoría no encontrada»;
   - 400 «Parámetros no válidos», con la propiedad `errores[{campo, mensaje}]`, para `pagina < 0`, un
@@ -163,16 +163,16 @@ historia puede empezar sin esta fase.
 
   Crear `backend/src/main/java/bookstore/comun/package-info.java` con
   `@ApplicationModule(type = Type.OPEN)`.
-- [ ] T017 [P] (aggg15) Escribir `backend/src/main/java/bookstore/comun/seguridad/ConfiguracionSeguridad.java`:
+- [x] T017 [P] (aggg15) Escribir `backend/src/main/java/bookstore/comun/seguridad/ConfiguracionSeguridad.java`:
   - abre solo `GET /api/catalogo/**`, `GET /actuator/health`, `/v3/api-docs/**` y `/swagger-ui/**`;
   - deniega todo lo demás (`anyRequest().denyAll()`), con denegación por defecto (R7);
   - CSRF con `CookieCsrfTokenRepository.withHttpOnlyFalse()` y `CsrfTokenRequestAttributeHandler`
     (D08);
   - sin formulario de inicio de sesión ni `httpBasic` (la identidad llega con 004).
-- [ ] T018 (aggg15) Entidades JPA de solo lectura (`@Immutable`) y repositorios en
+- [x] T018 (aggg15) Entidades JPA de solo lectura (`@Immutable`) y repositorios en
   `backend/src/main/java/bookstore/catalogo/categorias/` (`Categoria`, `CategoriaRepositorio`),
   `…/libros/` (`Libro`, `LibroRepositorio`) y `…/autores/` (`Autor`), según data-model.md.
-- [ ] T019 (aggg15) Escribir `backend/src/main/java/bookstore/catalogo/precio/CalculadoraPrecios.java`:
+- [x] T019 (aggg15) Escribir `backend/src/main/java/bookstore/catalogo/precio/CalculadoraPrecios.java`:
   - `precioVenta(precioLista, descuento) = precioLista − precioLista × descuento / 100`;
   - `BigDecimal`, con `ESCALA = 2` y `RoundingMode.HALF_UP` declarados como constantes públicas en
     esta clase (D06, R3);
@@ -194,7 +194,7 @@ sin sesión.
 
 ### Tests for User Story 1
 
-- [ ] T020 [P] [US1] (aggg15) Prueba `backend/src/test/java/bookstore/catalogo/CategoriasApiIT.java`
+- [x] T020 [P] [US1] (aggg15) Prueba `backend/src/test/java/bookstore/catalogo/CategoriasApiIT.java`
   (MockMvc + Testcontainers):
   - `@DisplayName("RULE-031 árbol de categorías por nombre en cada nivel")`: 4 raíces en orden y la 1
     con Architecture, Art y Graphic Design (FR-001);
@@ -208,13 +208,13 @@ sin sesión.
   - 404 `application/problem+json` para la categoría 99 y 400 para `pagina=-1` y para un id `abc`;
   - con una raíz de prueba sin subcategorías ni libros, `totalElementos = 0` (caso límite; analyze
     G3).
-- [ ] T021 [P] [US1] (aggg15) En `CategoriasApiIT`, `@DisplayName("RULE-030 libros de una categoría en
+- [x] T021 [P] [US1] (aggg15) En `CategoriasApiIT`, `@DisplayName("RULE-030 libros de una categoría en
   páginas de 20")`: con una subcategoría de prueba de 25 libros creada en la prueba (R13), la página 0
   tiene 20, la 1 tiene 5, `totalPaginas = 2`, y la página 5 devuelve `elementos` vacío.
-- [ ] T022 [P] [US1] (aggg15) Prueba `backend/src/test/java/bookstore/catalogo/ContratoOpenApiIT.java`:
+- [x] T022 [P] [US1] (aggg15) Prueba `backend/src/test/java/bookstore/catalogo/ContratoOpenApiIT.java`:
   `/v3/api-docs` expone las 5 operaciones del contrato con sus `operationId` (`listarCategorias`,
   `obtenerCategoria`, `listarLibrosDeCategoria`, `listarDestacados` y `buscarLibros`).
-- [ ] T023 [P] [US1] (aggg15) Prueba P0 `backend/src/test/java/bookstore/catalogo/CatalogoSoloLecturaIT.java`
+- [x] T023 [P] [US1] (aggg15) Prueba P0 `backend/src/test/java/bookstore/catalogo/CatalogoSoloLecturaIT.java`
   con `@DisplayName("RULE-017 el catálogo es de solo lectura para cualquiera")`:
   - `POST`, `PUT`, `PATCH` y `DELETE` sobre `/api/catalogo/categorias`, `/api/catalogo/categorias/9`,
     `/api/catalogo/categorias/9/libros`, `/api/catalogo/destacados` y `/api/catalogo/libros`, con y
@@ -223,7 +223,7 @@ sin sesión.
 
 ### Implementation for User Story 1
 
-- [ ] T024 [P] [US1] (aggg15) DTO publicados (records) en `backend/src/main/java/bookstore/catalogo/api/`:
+- [x] T024 [P] [US1] (aggg15) DTO publicados (records) en `backend/src/main/java/bookstore/catalogo/api/`:
   - `Referencia(id, nombre)`;
   - `CategoriaRaiz(id, nombre, subcategorias)`;
   - `DetalleCategoria(id, nombre, padre, subcategorias, relacionadas)`;
@@ -232,7 +232,7 @@ sin sesión.
   - `PaginaLibros(pagina, tamano, totalElementos, totalPaginas, elementos)`.
 
   Deben coincidir con los esquemas del contrato.
-- [ ] T025 [US1] (aggg15) `backend/src/main/java/bookstore/catalogo/categorias/CategoriaServicio.java`:
+- [x] T025 [US1] (aggg15) `backend/src/main/java/bookstore/catalogo/categorias/CategoriaServicio.java`:
   - árbol: raíces y subcategorías por `nombre COLLATE "C"`;
   - detalle con padre y subcategorías; 404 si no existe;
   - libros de una categoría: los suyos y, si es raíz, los de sus subcategorías; orden
@@ -241,7 +241,7 @@ sin sesión.
   - precio con `CalculadoraPrecios`.
 
   Pasan T020 y T021.
-- [ ] T026 [US1] (aggg15) `backend/src/main/java/bookstore/catalogo/CatalogoControlador.java`, con solo
+- [x] T026 [US1] (aggg15) `backend/src/main/java/bookstore/catalogo/CatalogoControlador.java`, con solo
   `@GetMapping` (`/api/catalogo/categorias`, `/{categoriaId}` y `/{categoriaId}/libros?pagina`) y los
   `operationId` del contrato. Validación de `pagina >= 0` con `@Min(0)`. Pasan T022 y T023.
 - [x] T027 [US1] (abcb5-ua) Pantallas `/` (árbol) y `/categorias/[id]?pagina=N` (subcategorías,
@@ -264,7 +264,7 @@ en orden.
 
 ### Tests for User Story 2
 
-- [ ] T029 [P] [US2] (aggg15) Prueba `backend/src/test/java/bookstore/catalogo/DestacadosApiIT.java`:
+- [x] T029 [P] [US2] (aggg15) Prueba `backend/src/test/java/bookstore/catalogo/DestacadosApiIT.java`:
   - `@DisplayName("RULE-028 destacados por título")`: los 6 títulos exactos («Agile Web Development
     with Rails : A Pragmatic Guide» … «The Adsense Code: …»), en ese orden, cada uno con su precio y
     su miniatura;
@@ -273,7 +273,7 @@ en orden.
 
 ### Implementation for User Story 2
 
-- [ ] T030 [US2] (aggg15) Añadir `GET /api/catalogo/destacados` (`listarDestacados`) a
+- [x] T030 [US2] (aggg15) Añadir `GET /api/catalogo/destacados` (`listarDestacados`) a
   `CatalogoControlador` y a `backend/src/main/java/bookstore/catalogo/libros/LibroServicio.java`:
   `destacado = true`, por `titulo COLLATE "C", id`, sin paginar. Pasa T029.
 - [x] T031 [US2] (abcb5-ua) Bloque «Libros destacados» en `frontend/src/app/page.tsx`, que no se
@@ -291,7 +291,7 @@ e History.
 
 ### Tests for User Story 3
 
-- [ ] T032 [P] [US3] (aggg15) Prueba `backend/src/test/java/bookstore/catalogo/RelacionadasApiIT.java`
+- [x] T032 [P] [US3] (aggg15) Prueba `backend/src/test/java/bookstore/catalogo/RelacionadasApiIT.java`
   con `@DisplayName("FR-006 categorías relacionadas, dirigidas y por nombre")` (comportamiento de
   `hinu3`, sin RULE):
   - la 9 → Architecture, Graphic Design e History;
@@ -300,7 +300,7 @@ e History.
 
 ### Implementation for User Story 3
 
-- [ ] T033 [US3] (aggg15) En `CategoriaServicio.detalle`, cargar `relacionadas` desde
+- [x] T033 [US3] (aggg15) En `CategoriaServicio.detalle`, cargar `relacionadas` desde
   `categoria_relacionada` (`categoria_id` = la categoría pedida), por `nombre COLLATE "C"`. Pasa T032.
 - [x] T034 [US3] (abcb5-ua) Bloque «Categorías relacionadas» en
   `frontend/src/app/categorias/[id]/page.tsx`, solo si hay. **Hecho en #21.**
@@ -317,7 +317,7 @@ Caravaggio Masterpiece».
 
 ### Tests for User Story 4
 
-- [ ] T035 [P] [US4] (aggg15) Prueba `backend/src/test/java/bookstore/catalogo/BusquedaApiIT.java`:
+- [x] T035 [P] [US4] (aggg15) Prueba `backend/src/test/java/bookstore/catalogo/BusquedaApiIT.java`:
   - `@DisplayName("RULE-027 busca en el título sin distinguir mayúsculas")`: `CARAVAGGIO` → 1 libro;
   - `@DisplayName("RULE-027 busca en el ISBN")`: `0471` → «Architectural Graphic Standards for
     Residential Construction»;
@@ -335,13 +335,13 @@ Caravaggio Masterpiece».
 
 ### Implementation for User Story 4
 
-- [ ] T036 [US4] (aggg15) `backend/src/main/java/bookstore/catalogo/libros/BusquedaServicio.java`:
+- [x] T036 [US4] (aggg15) `backend/src/main/java/bookstore/catalogo/libros/BusquedaServicio.java`:
   - `trim` de `q`; vacío → todos;
   - escapar `\`, `%` y `_`; patrón `%texto%`;
   - `lower(titulo) like lower(:p) escape '\' or lower(isbn) like … or exists (select 1 from libro_autor
     la join autor a … where lower(a.nombre) like …)`;
   - orden `titulo COLLATE "C", id`; 10 por página (R4).
-- [ ] T037 [US4] (aggg15) Añadir `GET /api/catalogo/libros?q&pagina` (`buscarLibros`) a
+- [x] T037 [US4] (aggg15) Añadir `GET /api/catalogo/libros?q&pagina` (`buscarLibros`) a
   `CatalogoControlador`, con `@Size(max = 100)` sobre `q`. Pasa T035.
 - [x] T038 [US4] (abcb5-ua) Pantalla `/buscar?q=…&pagina=N` con `maxlength=100`, recorte de espacios,
   mensaje sin resultados y página más allá de la última sin error, y sus pruebas `RULE-027` y
@@ -376,10 +376,11 @@ Caravaggio Masterpiece».
 
 ### Validación y documentación (aggg15)
 
-- [ ] T044 (aggg15) Ejecutar [quickstart.md](quickstart.md) contra la pila (secciones 3 y 5) y guardar la
+- [ ] T044 (aggg15) **Hecho contra la imagen del backend y PostgreSQL (2026-12-10,
+  `docs/evidencias/001-quickstart.txt`); falta repetirlo con compose cuando exista T039.** Ejecutar [quickstart.md](quickstart.md) contra la pila (secciones 3 y 5) y guardar la
   salida real en `docs/evidencias/001-quickstart.txt`. Medir que la búsqueda y los listados responden
   en menos de 1 s (SC-005).
-- [ ] T045 (aggg15) Rellenar las filas de 001 en `docs/trazabilidad.md` con el nombre real de cada
+- [x] T045 (aggg15) Rellenar las filas de 001 en `docs/trazabilidad.md` con el nombre real de cada
   prueba y su estado:
   - RULE-016 (Cambio intencionado, T011);
   - RULE-017 (Conservada sin administración, T023);
@@ -392,13 +393,13 @@ Caravaggio Masterpiece».
   - RULE-030 (T021, T035);
   - RULE-031 (T020, T035);
   - FR-006 sin RULE (T032).
-- [ ] T046 (aggg15) Escribir en `docs/memoria.md` los apartados de 001:
+- [x] T046 (aggg15) Escribir en `docs/memoria.md` los apartados de 001:
   - Diseño: decisiones D06–D12, modelo y API;
   - Implementación: ciclo Spec Kit con los commits citados;
   - Pruebas: cobertura de las P0 y comparación con el legacy.
 - [ ] T047 (aggg15) Pasar `/speckit-analyze` y guardar el informe en
   `specs/001-catalogo-navegacion/analysis/`. Sin hallazgos CRITICAL abiertos.
-- [ ] T048 (aggg15) Dejar constancia de RULE-025 como **Descartada (fuera de alcance:
+- [x] T048 (aggg15) Dejar constancia de RULE-025 como **Descartada (fuera de alcance:
   Administración)** en `docs/trazabilidad.md` y `docs/memoria.md` §2.3, con sus defectos comprobados
   para una futura especificación de Administración (FR-016).
 - [ ] T049 (abcb5-ua) Revisar y aprobar la PR #20. Integrarla en `main` y poner la etiqueta

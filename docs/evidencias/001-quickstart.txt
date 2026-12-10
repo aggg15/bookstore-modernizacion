@@ -1,0 +1,63 @@
+# 001 · quickstart contra la imagen del backend (bookstore-backend:prueba-001) y postgres:18.7-alpine3.25
+# Ejecutado el 2026-12-10 13:47 CET en una instancia desechable (puerto 18080).
+
+$ GET /api/catalogo/categorias | raíces y subcategorías
+{"nombre":"Arts & Entertainment","subcategorias":["Architecture","Art","Graphic Design"]}
+{"nombre":"Business & Technology","subcategorias":["Business & Investing","Computers & Internet"]}
+{"nombre":"Fiction","subcategorias":["Literature & Fiction","Mystery & Thrillers","Romance"]}
+{"nombre":"Nonfiction","subcategorias":["History","Politics"]}
+
+$ GET /api/catalogo/categorias/9
+{"nombre":"Art","padre":"Arts & Entertainment","subcategorias":[],"relacionadas":["Architecture","Graphic Design","History"]}
+
+$ GET /api/catalogo/categorias/9/libros
+{"totalElementos":6,"elementos":[["Collage Unleashed","25.22"],["Graphic Artists Guild Handbook : Pricing & Ethical Guidelines","9.44"],["Persepolis 2: The Story of a Return","17.66"],["Picasso & Lump: A Dachshund's Odyssey","33.06"],["The Creative License : Giving Yourself Permission to be the Artist You Truly Are","11.69"],["The Lost Painting: The Quest for a Caravaggio Masterpiece","66.10"]]}
+
+$ GET /api/catalogo/categorias/1/libros | totalElementos
+18
+
+$ GET /api/catalogo/destacados
+["Agile Web Development with Rails : A Pragmatic Guide","An Affair with a House","Angels Fall","Collage Unleashed","In the Pink: Dorothy Draper: Americas Most Fabulous Decorator","The Adsense Code: What Google Never Told You About Making Money With Adsense"]
+
+$ GET /api/catalogo/libros?q=mcmorrough
+{"id":1,"titulo":"Materials, Structures, and Standards : All the Details Architects Need to Know But Can Never Find","autores":["Julia McMorrough"],"precioVenta":"26.67","moneda":"EUR","miniatura":"/imagenes/libros/1-mini.jpg"}
+
+$ GET /api/catalogo/libros?q=0471
+["Architectural Graphic Standards for Residential Construction"]
+
+$ GET /api/catalogo/libros?q=%25 | totalElementos
+0
+
+$ GET /api/catalogo/libros | totalElementos, totalPaginas
+[60,6]
+
+$ GET /api/catalogo/categorias/99
+HTTP/1.1 404 
+Content-Type: application/problem+json
+{"detail":"No existe la categoría 99.","status":404,"title":"Categoría no encontrada"}
+
+$ GET /api/catalogo/libros?pagina=-1
+{"detail":"Revisa los parámetros indicados en «errores».","status":400,"title":"Parámetros no válidos","errores":[{"campo":"pagina","mensaje":"Debe ser 0 o mayor."}]}
+
+$ DELETE /api/catalogo/categorias/9
+403
+$ POST /api/catalogo/libros
+403
+
+$ Tiempos (SC-005, < 1 s): búsqueda vacía, búsqueda por autor, raíz 1
+0.007398 s  /api/catalogo/libros
+0.005067 s  /api/catalogo/libros?q=mcmorrough
+0.007137 s  /api/catalogo/categorias/1/libros
+
+$ Cabecera Set-Cookie del token CSRF
+Set-Cookie: XSRF-TOKEN=<valor>; Path=/
+
+$ Recuentos en la base de datos (FR-012)
+libro|60
+categoria|14
+categoria_relacionada|23
+autor|69
+libro_autor|70
+comentario|88
+resena_editorial|60
+flyway (versiones)|3
