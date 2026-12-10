@@ -36,8 +36,8 @@ export function obtenerSesion(): Promise<EstadoSesion> {
   return pedirApi<EstadoSesion>("/sesion", { cache: "no-store" });
 }
 
-/** POST y DELETE necesitan el token CSRF (D08): si aún no está la cookie, la deja GET /api/sesion. */
-async function asegurarTokenCsrf() {
+/** POST, PUT y DELETE necesitan el token CSRF (D08): si aún no está la cookie, la deja GET /api/sesion. */
+export async function asegurarTokenCsrf() {
   if (!document.cookie.split("; ").some((c) => c.startsWith("XSRF-TOKEN="))) {
     await obtenerSesion();
   }
