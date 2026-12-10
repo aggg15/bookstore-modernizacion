@@ -1,0 +1,51 @@
+# F6 · arranque en máquina limpia (issue #10), 2026-12-10T19:02Z, por abcb5-ua
+# Docker 29.8.0, Compose 5.5.1, Windows 11 + Git Bash
+# Sin imágenes del proyecto en caché: se construyen desde cero (--no-cache no hace falta: el proyecto Compose es nuevo).
+$ git clone --branch f6-verificacion https://github.com/aggg15/bookstore-modernizacion.git bookstore-limpio
+HEAD 6bf969b test(F6): recorrido cruzado 001 → 002 → 003 → 004 contra la pila (#10)
+$ cp .env.example .env
+$ time docker compose up -d --build --wait
+Container bookstore-db-1 Started 
+Container bookstore-db-1 Healthy 
+Container bookstore-backend-1 Started 
+Container bookstore-backend-1 Healthy 
+Container bookstore-frontend-1 Started 
+Container bookstore-backend-1 Healthy 
+Container bookstore-frontend-1 Healthy 
+Container bookstore-proxy-1 Started 
+Container bookstore-db-1 Healthy 
+Container bookstore-frontend-1 Healthy 
+Container bookstore-backend-1 Healthy 
+Container bookstore-proxy-1 Healthy 
+codigo de salida: 0 · 51 s
+$ docker compose ps --format "{{.Service}} {{.Status}} {{.Ports}}"
+backend Up 27 seconds (healthy) 8080/tcp
+db Up 33 seconds (healthy) 5432/tcp
+frontend Up 12 seconds (healthy) 3000/tcp
+proxy Up 6 seconds (healthy) 0.0.0.0:8000->8080/tcp, [::]:8000->8080/tcp
+$ curl -s -w ' -> %{http_code}' http://localhost:8000/salud   (frontend; el backend: /actuator/health dentro de la red)
+{"estado":"ok"} -> 200
+$ curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/salud-proxy
+200
+$ curl -s -o /dev/null -w "%{http_code}" http://localhost:8000/   (portada)
+200
+$ curl -s http://localhost:8000/api/catalogo/libros/2 | jq .importes
+{'precioLista': '145.00', 'descuento': '56.50', 'precioVenta': '63.08', 'ahorro': '81.92', 'moneda': 'EUR'}
+$ docker compose exec -T db psql -U bookstore -tAc "select count(*) from libro; select count(*) from categoria; select count(*) from autor; select count(*) from usuario"
+libros|60
+categorias|14
+autores|69
+cuentas de prueba|9
+# Inicio de sesión con cliente1 y la contraseña de .env.example (no se muestra):
+usuario cliente1 -> 200
+$ cd frontend && npm ci && npx playwright install chromium && E2E_BASE_URL=http://localhost:8000 npx playwright test
+added 430 packages in 45s
+npm notice run playwright install chromium
+  6 skipped
+  87 passed (1.0m)
+$ docker compose down -v
+contenedores, red y volumen eliminados: 6
+
+# Resultado: el clon nuevo arranca con «cp .env.example .env» y «docker compose up -d --build --wait», sin pasos manuales.
+# Rama f6-verificacion: contiene 002 (historias 1–3), 003 con T042 y 004, aún sin integrar en main (#29, #30, #31).
+# Se repetirá sobre main cuando esas PR estén integradas; la salida se añadirá debajo.
