@@ -64,11 +64,11 @@ class BusquedaApiIT extends ApiCatalogoIT {
     @Test
     @DisplayName("RULE-031 resultados por título")
     void porOrdenDeTitulo() throws Exception {
-        String primeros = jdbc.queryForList(
+        String[] primeros = jdbc.queryForList(
                 "select titulo from libro order by titulo collate \"C\", id limit 10", String.class)
-                .toString();
+                .toArray(String[]::new);
         mvc.perform(get("/api/catalogo/libros"))
-                .andExpect(jsonPath("$.elementos[*].titulo").value(org.hamcrest.Matchers.hasToString(primeros)));
+                .andExpect(jsonPath("$.elementos[*].titulo").value(contains(primeros)));
         mvc.perform(get("/api/catalogo/libros"))
                 .andExpect(jsonPath("$.elementos[0].titulo").value("1001 Books You Must Read Before You Die"));
     }
