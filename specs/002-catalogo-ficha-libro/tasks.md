@@ -87,7 +87,10 @@ de la tarea que la satisface y lleva `RULE-xxx` en su nombre visible.
   sobre `/api/catalogo/libros/1/resenas` y `/resenas/1` nunca devuelven 2xx, como visitante, cliente
   y administrador, y la reseña sigue igual; lo mismo para PUT y DELETE sobre
   `/api/catalogo/libros/1/comentarios/1` (FR-021)
-- [ ] T019 [P] [US2] Prueba de listados en `FichaLibroApiIT`: con 12 comentarios de prueba, la página 0
+- [ ] T019 [P] [US2] Prueba de listados en `FichaLibroApiIT`, con datos de prueba propios porque la
+  semilla no cubre estos escenarios (todos los libros tienen una reseña y ninguno más de 5
+  comentarios): un libro de prueba con 3 comentarios y sin reseñas da 3 y 0 (escenario 2.1); con 12
+  comentarios de prueba, la página 0
   trae 10 del más antiguo al más reciente y la 1 trae 2; reseñas de la más reciente a la más antigua,
   5 por página; recuentos `numComentarios`/`numResenas`, que suman 88 y 60 en los 60 libros migrados
   (RULE-008, RULE-030, RULE-031, SC-003)

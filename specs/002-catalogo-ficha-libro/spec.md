@@ -257,7 +257,7 @@ comprobar que suben el recuento y la media; repetir sin sesión y comprobar el r
 
 ## Supuestos
 
-- 001 aporta el esqueleto común (backend, frontend, compose), la migración del catálogo (V1–V9) con
+- 001 aporta el esqueleto común (backend y frontend; `compose.yaml` lo hace `abcb5-ua` dentro de 001, #17), la migración del catálogo (V1–V9) con
   libros, autores, categorías, comentarios y reseñas, y la normalización de los ISBN. Si 002 necesita
   más datos o restricciones, los añade en su rango V10–V19.
 - La pieza mínima de identidad (inicio de sesión y usuario) llega con 004. Hasta entonces, la
