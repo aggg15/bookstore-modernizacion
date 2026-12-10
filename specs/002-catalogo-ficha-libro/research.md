@@ -5,7 +5,9 @@ Cada punto: decisión, motivo y alternativas descartadas.
 ## R1 · Cálculo y redondeo de importes (P04, RULE-001, RULE-002, RULE-026)
 
 - **Decisión**: `precioVenta = (listPrice − listPrice × discount / 100).setScale(2, HALF_UP)` con
-  `BigDecimal` en un único componente (`CalculadoraPrecios`); `ahorro = listPrice − precioVenta`. El
+  `BigDecimal` en un único componente, `CalculadoraPrecios`, que crea 001 en
+  `bookstore.catalogo.precio` porque sus listados también muestran el precio (D06); 002 le añade
+  `ahorro = listPrice − precioVenta`. El
   descuento nulo cuenta como 0. Moneda fija: EUR.
 - **Motivo**: el cliente ve el mismo precio que luego se usará en el carrito (propuesta a 003), y las
   líneas y el total cuadran. Comprobado con la semilla: 30 × (1 − 0,111) = 26,67; 145 × (1 − 0,565) =
@@ -35,11 +37,9 @@ Cada punto: decisión, motivo y alternativas descartadas.
 
 ## R4 · Restricciones de datos del libro (RULE-013, RULE-014)
 
-- **Decisión**: la migración de 001 (V1–V9) normaliza el ISBN con `trim` y debería declarar
-  `NOT NULL` en título e ISBN, `UNIQUE` en ISBN, `CHECK (list_price >= 0)` y
-  `CHECK (discount BETWEEN 0 AND 100)`, con `discount` `DEFAULT 0`. Si al implementar 002 alguna falta,
-  `V11__catalogo_restricciones_libro.sql` la añade (con `IF NOT EXISTS`/nombres de restricción
-  propios) y se avisa en la PR, porque toca una tabla de 001.
+- **Decisión** (actualizada con D07): la migración V1 de 001 normaliza el ISBN con `trim` y declara
+  ISBN único, precio de lista ≥ 0 y descuento entre 0 y 100. 002 no añade ninguna migración para
+  esto (sin `V11`); solo lo prueba, porque RULE-014 es una P0 de 002.
 - **Comprobado en la semilla**: los 60 ISBN son distintos tras el `trim`, todos los descuentos están
   entre 1,25 y 56,5 y ningún precio es negativo, así que las restricciones no rompen la migración.
 - **Prueba**: `RestriccionesLibroIT` intenta insertar un ISBN duplicado, un precio −5 y un descuento

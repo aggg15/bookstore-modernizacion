@@ -12,11 +12,12 @@ ahorro), valoración media, comentarios y reseñas editoriales; y, con sesión, 
 Enfoque técnico:
 
 - El backend añade al módulo `catalogo` (que crea 001) un **submódulo `ficha`**: una consulta de
-  lectura del libro con sus autores, el cálculo de importes en un único componente con `BigDecimal`
-  (RULE-001/002/026), dos listados paginados (comentarios y reseñas) y dos operaciones de escritura
+  lectura del libro con sus autores, el ahorro añadido a la `CalculadoraPrecios` que crea 001 en
+  `bookstore.catalogo.precio` (RULE-001/002/026, D06), dos listados paginados (comentarios y reseñas) y dos operaciones de escritura
   protegidas (comentar y valorar).
-- La migración `V10` añade las valoraciones y el autor del comentario; `V11` solo se aplica si la
-  migración de 001 no deja ya las restricciones de RULE-014 (ISBN único, precio ≥ 0, descuento 0–100).
+- La migración `V10` añade las valoraciones y el autor del comentario. Las tablas que lee la ficha
+  (libro, autor, comentario y reseña) y las restricciones de RULE-014 las trae la migración de 001
+  (D07), así que 002 no necesita `V11`.
 - El frontend añade la ruta `/libros/[id]` en Next.js, con componentes accesibles y el formato de
   importes en español.
 - Las reglas P0 tienen pruebas con su `RULE-xxx` en el nombre: JUnit para los cálculos, Testcontainers
@@ -29,7 +30,7 @@ Enfoque técnico:
 **Dependencias principales**: Spring Boot 4.2 (Web MVC, Data JPA, Security, Validation), Flyway,
 springdoc-openapi; Next.js 16, React, Tailwind CSS. Versiones exactas: las del plan de 001 (P07).
 
-**Almacenamiento**: PostgreSQL 18. Importes `numeric`; tablas del catálogo de 001 (V1–V9) más V10–V11.
+**Almacenamiento**: PostgreSQL 18. Importes `numeric`; tablas del catálogo de 001 (V1–V9, D07) más V10.
 
 **Pruebas**: JUnit 5, Spring Boot Test con Testcontainers (PostgreSQL 18), Playwright con
 `@axe-core/playwright`.
@@ -55,7 +56,7 @@ defecto, solo las lecturas del catálogo son públicas; WCAG 2.2 AA.
 | I. Legacy de solo lectura | Solo se lee `legacy/BookStore` para citar reglas; las pruebas comparan con valores ya registrados en `BUSINESS_RULES.md` y `docs/memoria.md`. | ✅ |
 | II. Pila fijada y monolito modular | Todo el backend va en `catalogo` (submódulo `ficha`), que solo publica DTO. El usuario que comenta o vota se referencia por identificador, sin acceder a entidades de `identidad`. La prueba de límites de 001 cubre el submódulo. | ✅ |
 | III. RULE → FR → prueba | Cada P0 (001, 010, 013, 014, 018, 026) tiene una prueba nombrada en `tasks.md`, antes de su implementación; filas en `docs/trazabilidad.md`. | ✅ |
-| IV. Importes exactos en el servidor | `CalculadoraPrecios` con `BigDecimal`, escala 2 y `HALF_UP` (P04, research R1); `numeric` en el esquema; la API no acepta importes. | ✅ |
+| IV. Importes exactos en el servidor | `CalculadoraPrecios` de 001 (`bookstore.catalogo.precio`, D06) ampliada con el ahorro, con `BigDecimal`, escala 2 y `HALF_UP` (P04, research R1); `numeric` en el esquema; la API no acepta importes. | ✅ |
 | V. Seguridad en el backend | GET públicos explícitos; POST/PUT exigen sesión (401) y CSRF; las reseñas no tienen operaciones de escritura (405, o 401/403 antes); errores sin trazas. | ✅ |
 | VI. Calidad comprobable | JUnit, Testcontainers, Playwright con axe y tres anchos; migraciones solo en V10–V19. | ✅ |
 | VII. Especificar antes de construir | spec aclarada (`002-clarify`); informe de `/speckit-analyze` en `analysis/` antes de implementar. | ✅ |
@@ -83,21 +84,21 @@ specs/002-catalogo-ficha-libro/
 ### Código fuente (raíz del repositorio)
 
 El paquete base y la estructura común (`backend/`, `frontend/`, `compose.yaml`) los crea 001. 002 solo
-añade lo siguiente (`<base>` es el paquete raíz que fije 001):
+añade lo siguiente (paquete base `bookstore`, módulo `bookstore.catalogo`, según el plan de 001):
 
 ```text
 backend/
-├── src/main/java/<base>/catalogo/ficha/
+├── src/main/java/bookstore/catalogo/ficha/
 │   ├── FichaLibroController.java        # GET ficha, comentarios y reseñas; POST comentario; PUT valoración
 │   ├── FichaLibroService.java           # API pública del submódulo
-│   ├── CalculadoraPrecios.java          # RULE-001, RULE-002, RULE-026 (P04)
 │   ├── dto/                             # FichaLibroDto, ImportesDto, ComentarioDto, ResenaDto, ValoracionDto, Pagina<T>
 │   └── persistencia/                    # entidades y repositorios propios: Comentario (autor), Valoracion, ResenaEditorial
 ├── src/main/resources/db/migration/
-│   ├── V10__ficha_valoraciones_y_autor_comentario.sql
-│   └── V11__catalogo_restricciones_libro.sql   # solo si 001 no las trae (research R4)
-└── src/test/java/<base>/catalogo/ficha/
-    ├── CalculadoraPreciosTest.java      # RULE-001, RULE-002, RULE-026
+│   └── V10__ficha_valoraciones_y_autor_comentario.sql
+├── src/main/java/bookstore/catalogo/precio/
+│   └── CalculadoraPrecios.java          # la crea 001; 002 añade el ahorro (RULE-002)
+└── src/test/java/bookstore/catalogo/ficha/
+    ├── ../precio/CalculadoraPreciosTest.java  # 002 añade los casos RULE-002 y RULE-026
     ├── FichaLibroApiIT.java             # RULE-013, ficha, 404
     ├── RestriccionesLibroIT.java        # RULE-014
     ├── PermisosFichaIT.java             # RULE-010, RULE-018

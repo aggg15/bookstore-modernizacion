@@ -22,8 +22,8 @@ O03, O06; P04), `docs/memoria.md` §2.3 y la ficha del legacy (`page21`: unidade
 
 ### Session 2026-12-10
 
-Decisiones de `abcb5-ua` como responsable de 002. La de P04 es común con 003 y queda pendiente de que
-`aggg15` la confirme en la revisión de la PR; si 003 decide otra cosa, se enmienda aquí.
+Decisiones de `abcb5-ua` como responsable de 002. La de P04 es común con 003: `aggg15` la
+confirmó el 2026-12-10 y consta como D06 en `docs/decisiones.md`.
 
 - Q: ¿Moneda, escala y redondeo del precio de venta y del ahorro (P04)? → A: euros; el precio de venta
   se redondea a 2 decimales con redondeo «mitad hacia arriba» (HALF_UP) en el momento de calcularlo,

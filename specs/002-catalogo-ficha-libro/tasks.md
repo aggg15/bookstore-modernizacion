@@ -9,7 +9,7 @@ de la tarea que la satisface y lleva `RULE-xxx` en su nombre visible.
 ## Formato: `[ID] [P?] [Historia] Descripción`
 
 - **[P]**: se puede hacer en paralelo (ficheros distintos, sin dependencias pendientes).
-- `<base>` es el paquete raíz que fija 001. Rutas relativas a la raíz del repositorio.
+- Paquete base `bookstore` (plan de 001). Rutas relativas a la raíz del repositorio.
 
 ---
 
@@ -17,24 +17,26 @@ de la tarea que la satisface y lleva `RULE-xxx` en su nombre visible.
 
 - [ ] T001 Comprobar que `001-catalogo-navegacion` deja en `backend/` y `frontend/` el esqueleto,
   Spring Security, el tratamiento de errores (`problem+json`) y la migración V1–V9 con libro, autor,
-  libro_autor, comentario y reseña; anotar en la PR de 002 los nombres reales de tablas y paquetes y
-  ajustar `data-model.md` si cambian
-- [ ] T002 Rebasar `002-catalogo-ficha-libro` sobre `main` cuando se integren #15 y 001
+  libro_autor, comentario y reseña (D07), y `CalculadoraPrecios` en `bookstore.catalogo.precio`
+- [x] T002 Rebasar `002-catalogo-ficha-libro` sobre `main` tras integrar #15 (2026-12-10); se vuelve a
+  rebasar cuando se integre 001
 
 ## Fase 2: Base (bloquea las historias)
 
 - [ ] T003 [P] Prueba `RestriccionesLibroIT` con `@DisplayName("RULE-014 …")`: ISBN duplicado, precio
   −5 y descuento 120 se rechazan en la base de datos, en
-  `backend/src/test/java/<base>/catalogo/ficha/RestriccionesLibroIT.java`
-- [ ] T004 Migración `V11__catalogo_restricciones_libro.sql` con las restricciones de RULE-014 que no
-  traiga 001 (o anotar en la PR que no hace falta), en `backend/src/main/resources/db/migration/`
+  `backend/src/test/java/bookstore/catalogo/ficha/RestriccionesLibroIT.java`
+- [ ] T004 Comprobar que T003 pasa con la V1 de 001 (D07). Si falta alguna restricción, se pide en
+  #20: 002 no añade `V11`
 - [ ] T005 Migración `V10__ficha_valoraciones_y_autor_comentario.sql`: tabla `valoracion` y columna
   `comentario.autor_id` (data-model.md)
-- [ ] T006 [P] Prueba `CalculadoraPreciosTest` con `@DisplayName("RULE-001 …")`,
+- [ ] T006 [P] Ampliar la prueba `CalculadoraPreciosTest` de 001
+  (`backend/src/test/java/bookstore/catalogo/precio/`) con `@DisplayName("RULE-001 …")`,
   `("RULE-002 …")` y `("RULE-026 …")`: 30/11.1 → 26.67 y ahorro 3.33; 145/56.5 → 63.08; 70.35/21.6 →
   55.15; descuento nulo → precio de lista; escala 2 en todos los resultados
-- [ ] T007 `CalculadoraPrecios` con `BigDecimal`, escala 2 y `HALF_UP` (research R1), en
-  `backend/src/main/java/<base>/catalogo/ficha/CalculadoraPrecios.java`
+- [ ] T007 Añadir el ahorro a la `CalculadoraPrecios` de 001 (`BigDecimal`, escala 2, `HALF_UP`,
+  research R1) en `backend/src/main/java/bookstore/catalogo/precio/CalculadoraPrecios.java`; avisar
+  en la PR porque es una pieza de 001
 
 **Punto de control**: base de datos y cálculo listos.
 
@@ -56,11 +58,11 @@ de la tarea que la satisface y lleva `RULE-xxx` en su nombre visible.
 ### Implementación
 
 - [ ] T011 [P] [US1] DTO `FichaLibroDto`, `ImportesDto`, `AutorDto`, `CategoriaResumenDto` en
-  `backend/src/main/java/<base>/catalogo/ficha/dto/`
+  `backend/src/main/java/bookstore/catalogo/ficha/dto/`
 - [ ] T012 [US1] Consulta de lectura del libro con autores y categoría, y recuentos de comentarios y
-  reseñas, en `backend/src/main/java/<base>/catalogo/ficha/persistencia/`
+  reseñas, en `backend/src/main/java/bookstore/catalogo/ficha/persistencia/`
 - [ ] T013 [US1] `FichaLibroService.obtenerFicha(id)` (usa T007 y T012) en
-  `backend/src/main/java/<base>/catalogo/ficha/FichaLibroService.java`
+  `backend/src/main/java/bookstore/catalogo/ficha/FichaLibroService.java`
 - [ ] T014 [US1] `GET /api/catalogo/libros/{id}` en `FichaLibroController`, público y documentado en
   OpenAPI según el contrato
 - [ ] T015 [P] [US1] `frontend/src/lib/formato.ts` (research R2)
@@ -120,7 +122,7 @@ de la tarea que la satisface y lleva `RULE-xxx` en su nombre visible.
 ### Implementación
 
 - [ ] T026 [P] [US3] Entidades y repositorios `Valoracion` y autor de `Comentario` en
-  `backend/src/main/java/<base>/catalogo/ficha/persistencia/`
+  `backend/src/main/java/bookstore/catalogo/ficha/persistencia/`
 - [ ] T027 [US3] `FichaLibroService.comentar(...)` y `valorar(...)` con validación en el servidor y
   *upsert* del voto; `POST .../comentarios` y `PUT .../valoracion` autenticados en
   `FichaLibroController`; reglas de seguridad añadidas a la configuración de 001 (aviso en la PR)
@@ -136,8 +138,8 @@ de la tarea que la satisface y lleva `RULE-xxx` en su nombre visible.
 - [ ] T030 Completar en `docs/trazabilidad.md` el nombre real de cada prueba de 002 y el resumen P0
 - [ ] T031 Ejecutar quickstart §1–§3 y guardar la salida real en `docs/evidencias/002-pruebas.txt`
 - [ ] T032 Redactar los apartados de 002 en `docs/memoria.md` (diseño, implementación y pruebas)
-- [ ] T033 Abrir la PR de 002 hacia `main` lista para revisión, con el aviso de piezas comunes (V11 si
-  existe, configuración de seguridad)
+- [ ] T033 Abrir la PR de 002 hacia `main` lista para revisión, con el aviso de piezas comunes
+  (`CalculadoraPrecios` y configuración de seguridad)
 
 ## Dependencias
 

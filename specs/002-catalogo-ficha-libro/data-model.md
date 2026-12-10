@@ -1,7 +1,8 @@
 # Modelo de datos (fase 1): Catálogo · Ficha de libro
 
-Los nombres de tablas y columnas de 001 son orientativos hasta que se integre su migración V1–V9; si
-cambian, se ajustan aquí y en las consultas, sin cambiar el comportamiento.
+Los nombres de tablas y columnas son los del `data-model.md` de 001, que crea y carga en V1–V9 todas
+las tablas que lee la ficha, con las restricciones de RULE-014 (D07). Las fechas del legacy se
+interpretan en `Europe/Madrid` (R9 de 001), lo que a 002 le sirve tal cual.
 
 ## Entidades que lee 002 (las crea 001, V1–V9)
 
@@ -59,8 +60,6 @@ una por libro.
 ## Migraciones de 002 (rango V10–V19)
 
 - `V10__ficha_valoraciones_y_autor_comentario.sql`: crea `valoracion`; añade `comentario.autor_id`.
-- `V11__catalogo_restricciones_libro.sql`: solo si 001 no deja las restricciones de RULE-014; se avisa
-  en la PR porque toca la tabla `libro` de 001.
 
 ## Objetos de la API
 
