@@ -1,14 +1,18 @@
 package bookstore.carrito;
 
 import bookstore.carrito.api.CarritoVista;
+import bookstore.carrito.api.NuevaCantidad;
 import bookstore.carrito.api.NuevaLinea;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -39,6 +43,30 @@ class CarritoControlador {
     ResponseEntity<CarritoVista> anadirAlCarrito(@Valid @RequestBody NuevaLinea nueva,
             HttpServletRequest peticion, HttpServletResponse respuesta) {
         return sinCache(servicio.anadir(propietario(peticion, respuesta), nueva.libroId(), nueva.cantidad()));
+    }
+
+    @PostMapping("/lineas/{lineaId}/incremento")
+    ResponseEntity<CarritoVista> incrementarLinea(@PathVariable long lineaId,
+            HttpServletRequest peticion, HttpServletResponse respuesta) {
+        return sinCache(servicio.incrementar(propietario(peticion, respuesta), lineaId));
+    }
+
+    @PostMapping("/lineas/{lineaId}/decremento")
+    ResponseEntity<CarritoVista> decrementarLinea(@PathVariable long lineaId,
+            HttpServletRequest peticion, HttpServletResponse respuesta) {
+        return sinCache(servicio.decrementar(propietario(peticion, respuesta), lineaId));
+    }
+
+    @PutMapping("/lineas/{lineaId}/cantidad")
+    ResponseEntity<CarritoVista> cambiarCantidad(@PathVariable long lineaId, @Valid @RequestBody NuevaCantidad nueva,
+            HttpServletRequest peticion, HttpServletResponse respuesta) {
+        return sinCache(servicio.cambiarCantidad(propietario(peticion, respuesta), lineaId, nueva.cantidad()));
+    }
+
+    @DeleteMapping("/lineas/{lineaId}")
+    ResponseEntity<CarritoVista> quitarLinea(@PathVariable long lineaId,
+            HttpServletRequest peticion, HttpServletResponse respuesta) {
+        return sinCache(servicio.quitar(propietario(peticion, respuesta), lineaId));
     }
 
     /** Hash del propietario; si la petición no trae una cookie válida, se emite una nueva. */
