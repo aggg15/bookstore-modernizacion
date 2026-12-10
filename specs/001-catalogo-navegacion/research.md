@@ -112,7 +112,7 @@ copia verificada por `tools/preparar-legacy.sh`.
 
 - **Decisión:**
   - Los errores salen como `application/problem+json` (`ProblemDetail` de Spring), con `title` y
-    `detail` en español, sin trazas y con la lista `errores` de Ana (`campo`, `mensaje`) cuando hay
+    `detail` en español, sin trazas y con la lista `errores` (`campo`, `mensaje`) del contrato de 002 cuando hay
     parámetros no válidos.
   - 404 si la categoría no existe; 400 si `pagina` es negativa, si un identificador no es numérico o
     si `q` es demasiado largo.
