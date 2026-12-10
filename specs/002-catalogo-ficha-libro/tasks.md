@@ -120,29 +120,30 @@ de la tarea que la satisface y lleva `RULE-xxx` en su nombre visible.
 
 ## Fase 5: Historia 3 · Comentar y valorar (P3)
 
-**Depende de la pieza mínima de identidad de 004** (inicio de sesión y usuario de prueba). **Pendiente:**
-la historia 3 se implementa cuando exista; mientras tanto, la configuración de 001 rechaza toda
-escritura (403), así que no se puede comentar ni valorar.
+**Depende de la pieza mínima de identidad de 004** (inicio de sesión y cuentas de prueba), PR #30. Hecha
+por `abcb5-ua` en la rama `002-historia-3`. Las FK de `valoracion` y `comentario` a `usuario` van en V30
+de 004 (D19), así que esta historia no añade migraciones. Escrituras con SQL directo
+(`FichaEscrituras`), como las lecturas de `FichaConsultas`, en lugar de entidades JPA (T026).
 
 ### Pruebas (antes de implementar)
 
-- [ ] T024 [P] [US3] En `PermisosFichaIT`, `@DisplayName("RULE-010 …")`: `POST .../comentarios` y
+- [x] T024 [P] [US3] En `PermisosFichaIT`, `@DisplayName("RULE-010 …")`: `POST .../comentarios` y
   `PUT .../valoracion` sin sesión → 401 y no se guarda nada; con sesión y sin CSRF → 403
-- [ ] T025 [P] [US3] Prueba `ComentariosValoracionesIT`: comentario vacío o de más de 10.000
+- [x] T025 [P] [US3] Prueba `ComentariosValoracionesIT`: comentario vacío o de más de 10.000
   caracteres → 400; «Muy útil» → 201 con fecha del servidor, autor guardado y recuento +1 (RULE-012);
   valor 0 o 9 → 400 (RULE-011); votos 4 y 1 de dos usuarios → media `2.5` y 2 votos; el mismo usuario
   vota 4 y luego 2 → 1 voto y media `2.0` (RULE-006)
 
 ### Implementación
 
-- [ ] T026 [P] [US3] Entidades y repositorios `Valoracion` y autor de `Comentario` en
+- [x] T026 [P] [US3] Entidades y repositorios `Valoracion` y autor de `Comentario` en
   `backend/src/main/java/bookstore/catalogo/ficha/persistencia/`
-- [ ] T027 [US3] `FichaLibroService.comentar(...)` y `valorar(...)` con validación en el servidor y
+- [x] T027 [US3] `FichaLibroService.comentar(...)` y `valorar(...)` con validación en el servidor y
   *upsert* del voto; `POST .../comentarios` y `PUT .../valoracion` autenticados en
   `FichaLibroController`; reglas de seguridad añadidas a la configuración de 001 (aviso en la PR)
-- [ ] T028 [US3] `FormularioComentario` y `FormularioValoracion` con etiquetas, errores anunciados y,
+- [x] T028 [US3] `FormularioComentario` y `FormularioValoracion` con etiquetas, errores anunciados y,
   sin sesión, enlace para iniciar sesión, en `frontend/src/components/ficha/`
-- [ ] T029 [US3] Ampliar `frontend/e2e/ficha-libro.spec.ts`: un usuario comenta y valora; un visitante
+- [x] T029 [US3] Ampliar `frontend/e2e/ficha-libro.spec.ts`: un usuario comenta y valora; un visitante
   ve la invitación a iniciar sesión
 
 ---
