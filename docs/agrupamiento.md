@@ -29,14 +29,86 @@ Los nombres de las carpetas son orientativos: los fija `/speckit-specify` al cre
 | Tarea | Propuesta |
 |---|---|
 | `/code-modernization:modernize-assess BookStore` | `aggg15` |
-| `/code-modernization:modernize-map BookStore` | `abcb5-ua` |
+| `/code-modernization:modernize-map BookStore` | `abcb5-ua` (lo ejecutó `aggg15`, ver #1) |
 | `/code-modernization:modernize-extract-rules BookStore "<patrón>"` | Se lanza una sola vez, juntos, con el patrón de Catálogo + Carrito |
 | Revisión humana de las reglas P0 | Cada persona, las reglas de sus dos especificaciones |
 | Constitución (`/speckit-constitution`) | Redacta `aggg15`, revisa `abcb5-ua` en PR |
-| `docs/memoria.md` | Cada uno los apartados de sus especificaciones; el resto, a medias |
+| `docs/memoria.md` | Cada uno los apartados de sus especificaciones; el resto, a medias (ver la propuesta de reequilibrio) |
 
 **Estado: acordado el 2026-12-03.** `aggg15` comunica la aceptación del reparto por parte del grupo;
 `abcb5-ua` lo ratifica al aprobar la PR que introduce este cambio.
+
+## Propuesta de reequilibrio del trabajo (2026-12-10)
+
+**Estado: propuesta de `aggg15`, pendiente de que `abcb5-ua` la apruebe.** Queda acordada cuando
+`abcb5-ua` apruebe la PR que la introduce. Hasta entonces sigue en vigor el reparto anterior.
+
+**Motivo.** Antes de F3, el trabajo hecho en el repositorio está muy descompensado. A 2026-12-10, en
+las ramas remotas y sin contar merges:
+
+| Integrante | Commits | Líneas añadidas | PR abiertas |
+|---|---|---|---|
+| `aggg15` | 16 | 17.932 (unas 9.400 de análisis y evidencias generados) | 6 |
+| `abcb5-ua` | 2 | 54 | 0 |
+
+El reparto de especificaciones (dos por persona) es equilibrado. La diferencia viene de tres cosas:
+
+- Casi todo el trabajo común lo ha hecho `aggg15`: preparación del repositorio, CI, análisis,
+  revisión de las P0 de 001 y 003 y constitución. También ejecutó el `map`, asignado a `abcb5-ua`.
+- El esqueleto común (backend, frontend, compose y migración), que es el bloque de código más
+  grande, está asignado entero a 001.
+- 002 y 004 aún no han podido empezar.
+
+`abcb5-ua` también desarrolla, no solo revisa. Para equilibrar el código y las tareas comunes que
+quedan, se propone lo siguiente.
+
+### 1. El esqueleto común de 001 se divide
+
+001 sigue siendo de `aggg15`, pero las tareas de su `tasks.md` se marcan con su responsable:
+
+| Parte del esqueleto | Responsable | Revisor |
+|---|---|---|
+| Backend base: monolito modular, límites por módulo, Spring Security, OpenAPI y tratamiento de errores | `aggg15` | `abcb5-ua` |
+| Migraciones Flyway del catálogo (V1–V9): esquema, datos del legacy y normalización de ISBN | `aggg15` | `abcb5-ua` |
+| Frontend base: aplicación Next.js + TypeScript + Tailwind, maquetación y navegación comunes, cliente de la API, estados de carga, error y vacío, y base accesible (WCAG 2.2 AA, axe, 375/768/1280 px) | `abcb5-ua` | `aggg15` |
+| `compose.yaml` (proxy, frontend, backend y PostgreSQL 18 con volumen y comprobaciones de salud), `.env.example` y su paso en el CI | `abcb5-ua` | `aggg15` |
+| Configuración de Playwright y el primer recorrido de Catálogo | `abcb5-ua` | `aggg15` |
+| Funcionalidad de 001 (portada, categorías, relacionadas y búsqueda), en backend y frontend, sobre esa base | `aggg15` | `abcb5-ua` |
+
+Para que cada parte la revise la otra persona:
+
+- `abcb5-ua` trabaja en una rama `001-base-frontend`, que sale de `001-catalogo-navegacion` y vuelve a
+  ella mediante una PR revisada por `aggg15`.
+- La PR final de 001 hacia `main` la revisa `abcb5-ua`, como estaba previsto, y cubre lo que hizo
+  `aggg15`.
+- Es la única excepción a «una rama por especificación», y queda anotada aquí.
+
+### 2. F6 (despliegue y verificación integrada, #10) pasa a liderarla `abcb5-ua`
+
+- **`abcb5-ua`:**
+  - `compose.yaml` definitivo y `README.md` (arranque, usuarios de prueba y pruebas);
+  - prueba en máquina limpia;
+  - comparación con el legacy (3 libros y el flujo del carrito).
+- **`aggg15`:**
+  - comprobar los recuentos de la migración (60 libros, 14 categorías, 69 autores);
+  - revisar lo anterior.
+- **Ambos:** los recorridos Playwright en CI y el recorrido cruzado 001 → 002 → 003 → 004.
+
+### 3. Memoria y entrega (F7, #11)
+
+- Cada uno redacta los apartados de sus especificaciones.
+- `aggg15` ya ha redactado los de análisis, revisión de las P0 y constitución. Los apartados comunes
+  que faltan los redacta `abcb5-ua` y los revisa `aggg15`: despliegue, verificación integrada,
+  conclusiones y guion de la demo.
+- La página HTML de la demo y la comprobación de los zip siguen siendo de `abcb5-ua`, y el
+  empaquetado, de `aggg15`.
+
+### 4. Cada uno hace su parte desde su cuenta
+
+- Cada integrante hace sus tareas desde su propia cuenta y con su propio entorno.
+- Ninguno ejecuta ni sube trabajo asignado al otro, tampoco a través de su agente de IA.
+- No se atribuyen commits a quien no ha hecho el trabajo.
+- Si alguien se bloquea, lo dice en su issue y se reasigna por escrito.
 
 ## Seguimiento en GitHub
 
