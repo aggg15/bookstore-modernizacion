@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { ErrorApi } from "@/lib/api";
 import type { Carrito } from "@/lib/carrito";
@@ -18,7 +18,10 @@ const carrito: Carrito = {
   limites: { cantidadMaxima: 99, lineasMaximas: 50 },
 };
 
-afterEach(() => anadir.mockReset());
+afterEach(() => {
+  cleanup();
+  anadir.mockReset();
+});
 
 function pintar() {
   render(<AnadirAlCarrito libroId={1} titulo="Materials" />);
