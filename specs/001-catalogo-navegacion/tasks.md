@@ -386,8 +386,7 @@ Caravaggio Masterpiece».
 
 ### Validación y documentación (aggg15)
 
-- [ ] T044 (aggg15) **Hecho contra la imagen del backend y PostgreSQL (2026-12-10,
-  `docs/evidencias/001-quickstart.txt`); falta repetirlo con compose cuando exista T039.** Ejecutar [quickstart.md](quickstart.md) contra la pila (secciones 3 y 5) y guardar la
+- [x] T044 (aggg15) **Hecho contra la pila de compose (2026-12-10, `docs/evidencias/001-quickstart.txt`).** Ejecutar [quickstart.md](quickstart.md) contra la pila (secciones 3 y 5) y guardar la
   salida real en `docs/evidencias/001-quickstart.txt`. Medir que la búsqueda y los listados responden
   en menos de 1 s (SC-005).
 - [x] T045 (aggg15) Rellenar las filas de 001 en `docs/trazabilidad.md` con el nombre real de cada

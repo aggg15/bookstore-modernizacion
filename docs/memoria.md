@@ -209,8 +209,9 @@ Otras comprobaciones:
 - **Comparación con el legacy:** los valores esperados de las pruebas salen del legacy en ejecución y de
   `data.sql`: los 6 libros de «Art» y su orden, los 6 destacados, 25.22 y 26.67, y los recuentos
   60/14/23/69/70/88/60.
-- **Ejecución real:** `docs/evidencias/001-quickstart.txt` recoge la imagen del backend contra una base
-  de datos desechable. Todas las respuestas tardan menos de 10 ms (SC-005 pide menos de 1 s).
+- **Ejecución real:** `docs/evidencias/001-quickstart.txt` recoge el quickstart contra la pila de
+  `compose.yaml` (proxy, frontend, backend y PostgreSQL). Las respuestas de la API tardan menos de 10 ms
+  y las páginas menos de 0,1 s (SC-005 pide menos de 1 s).
   - Las pantallas de `abcb5-ua` se probaron contra esa API sin simulación: portada, «Art», raíz 1,
     búsqueda y 404.
   - El recorrido Playwright contra la pila completa es T040.
