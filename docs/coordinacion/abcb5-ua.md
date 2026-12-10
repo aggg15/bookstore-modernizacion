@@ -4,8 +4,9 @@ Documento de traspaso de `aggg15` para `abcb5-ua` y para el agente de IA con el 
 objetivo es que los dos sigamos el mismo proceso. Si eres un agente de IA, lee primero `CLAUDE.md`
 (manda sobre este documento), luego `.specify/memory/constitution.md` y después este fichero.
 
-- **Estado a fecha de:** 2026-12-10, con la constitución 1.0.0 ratificada e integrada (#15), el
-  reparto de #17 acordado y 001 planificada en la rama `001-catalogo-navegacion`.
+- **Estado a fecha de:** 2026-12-10 (tarde). La constitución 1.0.0 está ratificada e integrada (#15),
+  junto con #16 (Node 24) y #17 (reparto). 001 tiene spec, plan, tareas e informe de analyze en la
+  rama `001-catalogo-navegacion` (PR #20, borrador).
 - **Actualización:** este fichero no es una fuente de verdad. Cuando cambie el estado, se actualiza
   en una PR o se borra. Si contradice `CLAUDE.md`, la constitución o lo que diga GitHub (issues y
   PR), se sigue a estos y se avisa a `aggg15`.
@@ -14,92 +15,35 @@ objetivo es que los dos sigamos el mismo proceso. Si eres un agente de IA, lee p
 
 - **F0 · Preparación (#8).** Hecha, salvo los nombres académicos, el número de grupo y las fechas.
 - **F1 · Análisis (#1).** Cerrada (`v0-analisis`).
-- **F2 · Constitución (#9).** Ratificada el 2026-12-10 e integrada en `main`, junto con #16 (Node 24)
-  y #17 (reparto).
-- **001** (`aggg15`, #2):
-  - spec aclarada (etiqueta `001-clarify`);
-  - plan, investigación, modelo de datos, **contrato OpenAPI** y guía de validación en
-    `specs/001-catalogo-navegacion/`.
-  - Decisiones nuevas en `docs/decisiones.md`: D06 (redondeo), D07 (migración), D08 (CSRF y
-    errores), D09 (integrar el mismo día), D10 (Next.js), D11 (compose) y D12 (versiones).
-- **002** (tuya, #18): hasta `/speckit-analyze`, pendiente de que `aggg15` la revise.
-- **Frontend base** (tuyo, #19): CI en verde. Hay que cambiar su base (ver tarea A).
+- **F2 · Constitución (#9).** Ratificada e integrada.
+- **001** (`aggg15`, #2, PR #20):
+  - spec aclarada (`001-clarify`), plan, contrato, `tasks.md` (T001–T049, cada tarea con su
+    responsable) e informe de analyze;
+  - tu frontend base (#19) y tus pantallas (#21), revisados, aprobados e integrados en la rama de
+    001.
+- **002** (tuya, #18): spec y plan aprobados por `aggg15`. Puedes implementar en cuanto exista el
+  esqueleto del backend de 001 (T001–T019).
 
 ## Tus tareas ahora (001)
 
-El reparto detallado está en la sección «Reparto de 001» de
-`specs/001-catalogo-navegacion/plan.md`.
+Los identificadores son los de `specs/001-catalogo-navegacion/tasks.md`. Marca `[x]` en ese fichero
+cada tarea que cierres.
 
-### A. Cambiar la base de #19
-
-`000-constitucion` ya está integrada, así que la base de #19 tiene que ser `001-catalogo-navegacion`:
-
-1. `git fetch`;
-2. rebasa `001-base-frontend` sobre `origin/001-catalogo-navegacion`;
-3. `gh pr edit 19 --base 001-catalogo-navegacion`.
-
-`aggg15` la revisa e integra en la rama de 001.
-
-### B. Pantallas de 001 contra el contrato
-
-Lo propusiste en #17 y queda asignado a ti. Trabaja en `001-base-frontend` o en otra rama que salga
-de ella, siempre con PR hacia `001-catalogo-navegacion`.
-
-- **Contrato:** `specs/001-catalogo-navegacion/contracts/catalogo.openapi.yaml`. Cinco `GET` bajo
-  `/api/catalogo`, con estos formatos:
-  - `LibroResumen`: `id`, `titulo`, `autores[{id, nombre}]`, `precioVenta` (cadena con 2
-    decimales), `moneda` y `miniatura`;
-  - `Pagina` / `Problema`: los mismos esquemas que en tu contrato de 002.
-- **Rutas** (FR-019 y R11 de `research.md`):
-  - `/`: portada con el árbol de categorías y los destacados;
-  - `/categorias/[id]?pagina=N`: categoría con sus libros y relacionadas;
-  - `/buscar?q=…&pagina=N`: búsqueda.
-
-  En la dirección la página empieza en 1; en la API, en 0.
-- **Qué cubrir:**
-  - FR-001 a FR-011 y FR-017 a FR-019 de la spec;
-  - estados de carga, error y vacío;
-  - «Categoría no encontrada» con 404.
-- **Datos simulados:** usa los valores reales de los ejemplos del contrato y de `quickstart.md`, por
-  ejemplo «Art» con 6 libros y 3 relacionadas, «Collage Unleashed» a 25.22 o
-  `q=mcmorrough` → 26.67.
-- **Imágenes:** las 120 imágenes llegan a `frontend/public/imagenes/libros/` con
-  `tools/copiar-portadas.sh`, que hace `aggg15`. Mientras tanto, usa un marcador; el caso «libro sin
-  miniatura» ya lo pide la spec.
-
-### C. `compose.yaml`, `.env.example` y proxy
-
-En cuanto `aggg15` suba `backend/Dockerfile`; te avisará en #2.
-
-- **Proxy:** `/api` → backend:8080 y `/` → frontend:3000.
-- **Base de datos:** `postgres:18.7-alpine3.25` con volumen.
-- **Salud:** comprobaciones con `GET /actuator/health` (backend) y la de tu `Dockerfile` (frontend).
-- **Variables del backend:** `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` y
-  `SPRING_DATASOURCE_PASSWORD`. Solo `.env.example` va en Git.
-- **CI:** el paso que arranca compose para los recorridos Playwright.
-
-### D. Recorrido Playwright de Catálogo
-
-Portada → «Arts & Entertainment» → «Art» → ficha (002), y búsqueda «caravaggio».
-
-- axe y los tres anchos.
-- Cada prueba de regla lleva su `RULE-xxx` en el nombre (por ejemplo `test('RULE-028 …')`).
-
-### E. Ajustar 002 (#18) a lo que fija 001
-
-- **Paquete base:** `bookstore`. El módulo es `bookstore.catalogo`.
-- **`CalculadoraPrecios`:** la crea 001 en `bookstore.catalogo.precio`, con el precio de venta
-  (RULE-001, D06). 002 la amplía con el ahorro (RULE-002) y no crea otra (R3 de `research.md`).
-- **V11 no hace falta:** V1 de 001 ya trae las restricciones de RULE-014 (D07).
-- **Tablas:** `comentario` y `resena_editorial` las crea y carga 001 con tus nombres de columna.
-  - Las fechas del legacy se interpretan en `Europe/Madrid`. Si 002 necesita otra cosa, dilo antes
-    de que se integre V2.
-- **`BOOK_RELATED_BOOK`** (libros relacionados) no se migra. Si 002 lo necesita, avisa.
-
-### F. Revisar el plan de 001
-
-Comenta `plan.md`, `research.md`, `data-model.md` y el contrato en la PR de 001 (borrador).
-Si algo del contrato no te sirve para las pantallas, dilo antes de que `aggg15` implemente el backend.
+- **Hechas:** A (base de #19), B (pantallas, T027, T028, T031, T034 y T038), E (ajustes de 002) y F
+  (revisión del plan).
+- **T039 · `compose.yaml`, `.env.example` y proxy nginx.** Empieza cuando `aggg15` suba
+  `backend/Dockerfile` (T003); te avisará en #2.
+- **T040 · Playwright contra la pila real**, con evidencias en `docs/evidencias/`. Incluye:
+  - un recorrido con la API fallando (`MensajeError` y «Reintentar», FR-017);
+  - conservar siempre las capturas de los tres anchos como artefacto.
+- **T041 · Retirar la simulación de la imagen.** El informe de analyze la marca **CRITICAL (C1)**: la
+  simulación repite reglas de negocio en la interfaz, y la constitución (II) lo prohíbe. Es
+  **condición para integrar #20**. Si prefieres cerrarla antes (por ejemplo, con una compilación de
+  pruebas que la excluya), dilo en #20.
+- **T042 · Ruta de salud del frontend** que no dependa de la API (revisión de #19).
+- **T043 · Texto de «Categoría no encontrada» en el HTML inicial** (revisión de #21).
+- **T049 · Revisión final de #20.** La apruebas e integras tú, el mismo día (D09), y pones la
+  etiqueta `001-implementada`.
 
 ## Después
 
