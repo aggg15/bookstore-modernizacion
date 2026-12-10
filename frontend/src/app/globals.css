@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+:root {
+  --fondo: #ffffff;
+  --texto: #1a1a1a;
+  --texto-suave: #4a4a4a; /* contraste 8,9:1 sobre blanco */
+  --marca: #0b5394;       /* contraste 7,4:1 sobre blanco */
+  --marca-fondo: #e8f0f9;
+  --error: #a4161a;
+  --borde: #c4c4c4;
+  --foco: #f2a900;
+}
+
+@theme inline {
+  --color-fondo: var(--fondo);
+  --color-texto: var(--texto);
+  --color-texto-suave: var(--texto-suave);
+  --color-marca: var(--marca);
+  --color-marca-fondo: var(--marca-fondo);
+  --color-error: var(--error);
+  --color-borde: var(--borde);
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+body {
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--font-sans);
+}
+
+/* Foco siempre visible con teclado (WCAG 2.2: 2.4.7 y 2.4.11) */
+:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.contenedor {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+.enlace-saltar {
+  position: absolute;
+  left: 0.5rem;
+  top: -3rem;
+  z-index: 50;
+  background: var(--marca);
+  color: #fff;
+  padding: 0.5rem 1rem;
+  border-radius: 0.25rem;
+}
+.enlace-saltar:focus {
+  top: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

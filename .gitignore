@@ -55,3 +55,7 @@ node_modules/
 /entrega/
 *.zip
 *.mp4
+
+# Python (scripts de tools/ y evidencias)
+__pycache__/
+*.pyc
