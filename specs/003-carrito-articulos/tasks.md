@@ -372,7 +372,7 @@ vaciarlo desaparece, y `/carrito` dice «Tu carrito está vacío» con total 0,0
   `specs/003-carrito-articulos/analysis/`. Sin hallazgos CRITICAL abiertos.
 - [ ] T041 (aggg15) Abrir la PR de 003 hacia `main` con la plantilla, cuando la PR de
   `003-frontend-carrito` esté integrada en la rama de 003.
-- [ ] T042 (abcb5-ua) Colocar `AnadirAlCarrito` en la ficha de 002 (su FR-011), con `libroId` del libro
+- [x] T042 (abcb5-ua) Colocar `AnadirAlCarrito` en la ficha de 002 (su FR-011), con `libroId` del libro
   mostrado. Añadir a su recorrido de la ficha `test('RULE-019 añadir desde la ficha')`. Depende de T024
   y de que 002 esté integrada.
 - [ ] T043 (abcb5-ua) Revisar y aprobar la PR de 003, integrarla con merge commit y poner la etiqueta
