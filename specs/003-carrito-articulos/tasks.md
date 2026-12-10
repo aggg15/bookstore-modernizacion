@@ -354,10 +354,10 @@ vaciarlo desaparece, y `/carrito` dice «Tu carrito está vacío» con total 0,0
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T036 (aggg15) Ejecutar [quickstart.md](quickstart.md) contra la pila, incluido el reinicio del
+- [x] T036 (aggg15) Ejecutar [quickstart.md](quickstart.md) contra la pila, incluido el reinicio del
   backend (§4, SC-004), y medir que cada operación responde en menos de 1 s (SC-002). Guardar la
   salida en `docs/evidencias/003-quickstart.txt`.
-- [ ] T037 (aggg15) Rellenar las filas de 003 en `docs/trazabilidad.md`:
+- [x] T037 (aggg15) Rellenar las filas de 003 en `docs/trazabilidad.md`:
   - las P0 RULE-004, 005, 009, 010, 019, 020, 021, 022 y 026, con el nombre real de cada prueba y su
     estado (Conservada o Cambio intencionado, según `spec.md`);
   - además, RULE-029 y RULE-031;
