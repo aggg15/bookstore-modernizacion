@@ -148,20 +148,20 @@ empieza sin esta fase.
   - `BigDecimal` con la escala de `CalculadoraPrecios.ESCALA`.
 
   Con esto pasan T003 y T004.
-- [ ] T010 (aggg15) Entidades y repositorio en `backend/src/main/java/bookstore/carrito/`:
+- [x] T010 (aggg15) Entidades y repositorio en `backend/src/main/java/bookstore/carrito/`:
   - `Carrito` y `LineaCarrito` (líneas por `id` ascendente, FR-009);
   - `CarritoRepositorio` con:
     - `crearSiNoExiste(hash)` (`insert … on conflict (propietario_hash) do nothing`);
     - `bloquear(hash)` (`select … for update`, R4);
     - `buscarPorHash(hash)`.
-- [ ] T011 (aggg15) Escribir `backend/src/main/java/bookstore/carrito/CookieCarrito.java` (R3):
+- [x] T011 (aggg15) Escribir `backend/src/main/java/bookstore/carrito/CookieCarrito.java` (R3):
   - genera el token de 256 bits en base64url con `SecureRandom`;
   - calcula su SHA-256 en hexadecimal;
   - lee la cookie `CARRITO` de la petición y la escribe sin `Max-Age`, con `HttpOnly`,
     `SameSite=Lax` y `Path=/api`;
   - `Secure` según la propiedad `bookstore.carrito.cookie-segura`, que viene de
     `CARRITO_COOKIE_SEGURA` (por defecto `false`; añadirla a `application.yaml` y a `.env.example`).
-- [ ] T012 (aggg15) Ampliar `backend/src/main/java/bookstore/comun/errores/`:
+- [x] T012 (aggg15) Ampliar `backend/src/main/java/bookstore/comun/errores/`:
   - `Conflicto` (409, con `title` y `detail` propios);
   - en `ManejadorErrores`, un cuerpo JSON mal formado o una cantidad que no es entera (`"abc"`,
     `1.5`) → 400 «Parámetros no válidos» con `errores[{campo, mensaje}]`, sin detalles del parser.
