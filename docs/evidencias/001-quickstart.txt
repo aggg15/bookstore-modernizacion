@@ -1,0 +1,70 @@
+# 001 · quickstart (T044) contra la pila de compose.yaml (#22): proxy → frontend y backend → PostgreSQL 18.
+# Ejecutado el 2026-12-10 14:32 CET en una instancia desechable (PUERTO_WEB=18000, proyecto bs-t044).
+# Estado de los servicios:
+#   backend: Up 29 seconds (healthy)
+#   db: Up 35 seconds (healthy)
+#   frontend: Up 23 seconds (healthy)
+#   proxy: Up 18 seconds (healthy)
+
+## 3. Comprobaciones de la API (a través del proxy)
+
+$ categorías
+["Arts & Entertainment","Business & Technology","Fiction","Nonfiction"]
+
+$ libros de Art
+[6,"Collage Unleashed"]
+
+$ raíz 1
+18
+
+$ relacionadas de Art
+["Architecture","Graphic Design","History"]
+
+$ relacionadas de la 1
+[]
+
+$ destacados
+["Agile Web Development with Rails : A Pragmatic Guide","An Affair with a House","Angels Fall","Collage Unleashed","In the Pink: Dorothy Draper: Americas Most Fabulous Decorator","The Adsense Code: What Google Never Told You About Making Money With Adsense"]
+
+$ precio (mcmorrough)
+"26.67"
+
+$ CARAVAGGIO
+["The Lost Painting: The Quest for a Caravaggio Masterpiece"]
+
+$ 0471
+1
+
+$ %
+0
+
+$ búsqueda vacía
+[60,6]
+
+$ categoría 99
+HTTP/1.1 404 
+Content-Type: application/problem+json
+
+$ DELETE categoría 9 y GET después
+403
+200
+
+## Tiempos a través del proxy (SC-005, < 1 s)
+0.006509 s  200  /api/catalogo/libros
+0.004927 s  200  /api/catalogo/libros?q=mcmorrough
+0.007313 s  200  /api/catalogo/categorias/1/libros
+0.079846 s  200  /categorias/9
+0.013488 s  200  /buscar?q=caravaggio
+
+## 4. Interfaz (HTML servido por el proxy)
+/ → 200
+/categorias/9 → 200
+/buscar?q=mcmorrough → 200
+/categorias/99 → 404
+
+## 5. Datos migrados (SC-002)
+libro|60
+categoria|14
+categoria_relacionada|23
+autor|69
+libro con espacios en isbn/titulo|0

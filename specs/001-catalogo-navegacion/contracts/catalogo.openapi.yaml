@@ -1,0 +1,251 @@
+openapi: 3.1.0
+info:
+  title: BookStore · Catálogo · Navegación, categorías y búsqueda (001)
+  version: 0.1.0
+  description: >
+    Lecturas públicas del catálogo. No hay operaciones de escritura (RULE-017, FR-015): cualquier otro
+    método sobre estas rutas se rechaza. Los importes son cadenas con dos decimales calculadas en el
+    servidor (RULE-001, D06). Los errores son application/problem+json (D08). Los esquemas Pagina y
+    Problema son los mismos que en el contrato de 002.
+servers:
+  - url: /api
+tags:
+  - name: catalogo
+paths:
+  /catalogo/categorias:
+    get:
+      tags: [catalogo]
+      operationId: listarCategorias
+      summary: Árbol de categorías de dos niveles, en orden alfabético en cada nivel (FR-001, FR-014)
+      responses:
+        '200':
+          description: Categorías raíz con sus subcategorías
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CategoriaRaiz' }
+              example:
+                - id: 1
+                  nombre: Arts & Entertainment
+                  subcategorias:
+                    - { id: 8, nombre: Architecture }
+                    - { id: 9, nombre: Art }
+                    - { id: 10, nombre: Graphic Design }
+                - id: 2
+                  nombre: Business & Technology
+                  subcategorias:
+                    - { id: 11, nombre: Business & Investing }
+                    - { id: 12, nombre: Computers & Internet }
+  /catalogo/categorias/{categoriaId}:
+    get:
+      tags: [catalogo]
+      operationId: obtenerCategoria
+      summary: Una categoría con su padre, sus subcategorías y sus categorías relacionadas (FR-004, FR-006)
+      parameters:
+        - $ref: '#/components/parameters/CategoriaId'
+      responses:
+        '200':
+          description: Detalle de la categoría
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DetalleCategoria' }
+              example:
+                id: 9
+                nombre: Art
+                padre: { id: 1, nombre: Arts & Entertainment }
+                subcategorias: []
+                relacionadas:
+                  - { id: 8, nombre: Architecture }
+                  - { id: 10, nombre: Graphic Design }
+                  - { id: 23, nombre: History }
+        '400': { $ref: '#/components/responses/Invalido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+  /catalogo/categorias/{categoriaId}/libros:
+    get:
+      tags: [catalogo]
+      operationId: listarLibrosDeCategoria
+      summary: >
+        Libros de una categoría por título, 20 por página (FR-003, RULE-030, RULE-031). En una raíz
+        incluye los de sus subcategorías (FR-004, RULE-007).
+      parameters:
+        - $ref: '#/components/parameters/CategoriaId'
+        - $ref: '#/components/parameters/Pagina'
+      responses:
+        '200':
+          description: Página de libros (tamano = 20)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaLibros' }
+              example:
+                pagina: 0
+                tamano: 20
+                totalElementos: 6
+                totalPaginas: 1
+                elementos:
+                  - id: 22
+                    titulo: Collage Unleashed
+                    autores: [{ id: 31, nombre: Traci Bautista }]
+                    precioVenta: '25.22'
+                    moneda: EUR
+                    miniatura: /imagenes/libros/22-mini.jpg
+        '400': { $ref: '#/components/responses/Invalido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+  /catalogo/destacados:
+    get:
+      tags: [catalogo]
+      operationId: listarDestacados
+      summary: Libros destacados por título, sin paginar; lista vacía si no hay (FR-002, RULE-028)
+      responses:
+        '200':
+          description: Libros destacados (6 en los datos iniciales)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/LibroResumen' }
+  /catalogo/libros:
+    get:
+      tags: [catalogo]
+      operationId: buscarLibros
+      summary: >
+        Busca q en el título, el ISBN y los nombres de los autores, sin distinguir mayúsculas; % y _
+        son literales; q vacío devuelve todo el catálogo. Por título, 10 por página (FR-007 a FR-011,
+        RULE-027, RULE-030).
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: Texto buscado; se ignoran los espacios al principio y al final.
+          schema: { type: string, maxLength: 100, default: '' }
+        - $ref: '#/components/parameters/Pagina'
+      responses:
+        '200':
+          description: Página de resultados (tamano = 10); totalElementos = 0 si no hay resultados
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaLibros' }
+              example:
+                pagina: 0
+                tamano: 10
+                totalElementos: 1
+                totalPaginas: 1
+                elementos:
+                  - id: 1
+                    titulo: 'Materials, Structures, and Standards : All the Details Architects Need to Know But Can Never Find'
+                    autores: [{ id: 1, nombre: Julia McMorrough }]
+                    precioVenta: '26.67'
+                    moneda: EUR
+                    miniatura: /imagenes/libros/1-mini.jpg
+        '400': { $ref: '#/components/responses/Invalido' }
+components:
+  parameters:
+    CategoriaId:
+      name: categoriaId
+      in: path
+      required: true
+      schema: { type: integer, format: int64, minimum: 1 }
+    Pagina:
+      name: pagina
+      in: query
+      required: false
+      description: Número de página, empezando en 0. Una página más allá de la última devuelve elementos vacíos.
+      schema: { type: integer, minimum: 0, default: 0 }
+  responses:
+    NoEncontrado:
+      description: La categoría no existe (sin detalles internos)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+          example: { title: Categoría no encontrada, status: 404, detail: No existe la categoría 99. }
+    Invalido:
+      description: Parámetros no válidos, con el campo afectado
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+          example:
+            title: Parámetros no válidos
+            status: 400
+            errores: [{ campo: pagina, mensaje: Debe ser 0 o mayor. }]
+  schemas:
+    Decimal2:
+      type: string
+      pattern: '^-?\d+\.\d{2}$'
+      description: Importe con exactamente dos decimales
+    Referencia:
+      type: object
+      required: [id, nombre]
+      properties:
+        id: { type: integer, format: int64 }
+        nombre: { type: string }
+    CategoriaRaiz:
+      type: object
+      required: [id, nombre, subcategorias]
+      properties:
+        id: { type: integer, format: int64 }
+        nombre: { type: string }
+        subcategorias:
+          type: array
+          items: { $ref: '#/components/schemas/Referencia' }
+    DetalleCategoria:
+      type: object
+      required: [id, nombre, padre, subcategorias, relacionadas]
+      properties:
+        id: { type: integer, format: int64 }
+        nombre: { type: string }
+        padre:
+          oneOf:
+            - type: 'null'
+            - $ref: '#/components/schemas/Referencia'
+        subcategorias:
+          type: array
+          description: Vacía en una subcategoría
+          items: { $ref: '#/components/schemas/Referencia' }
+        relacionadas:
+          type: array
+          description: Relación dirigida, en orden alfabético; vacía si no tiene (FR-006)
+          items: { $ref: '#/components/schemas/Referencia' }
+    LibroResumen:
+      type: object
+      required: [id, titulo, autores, precioVenta, moneda, miniatura]
+      properties:
+        id: { type: integer, format: int64 }
+        titulo: { type: string }
+        autores:
+          type: array
+          description: Por nombre
+          items: { $ref: '#/components/schemas/Referencia' }
+        precioVenta: { $ref: '#/components/schemas/Decimal2' }
+        moneda: { type: string, const: EUR }
+        miniatura: { type: [string, 'null'], description: Ruta servida por el frontend }
+    Pagina:
+      type: object
+      required: [pagina, tamano, totalElementos, totalPaginas]
+      properties:
+        pagina: { type: integer }
+        tamano: { type: integer }
+        totalElementos: { type: integer }
+        totalPaginas: { type: integer }
+    PaginaLibros:
+      allOf:
+        - $ref: '#/components/schemas/Pagina'
+        - type: object
+          required: [elementos]
+          properties:
+            elementos:
+              type: array
+              items: { $ref: '#/components/schemas/LibroResumen' }
+    Problema:
+      type: object
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        errores:
+          type: array
+          items:
+            type: object
+            properties:
+              campo: { type: string }
+              mensaje: { type: string }
