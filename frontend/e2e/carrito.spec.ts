@@ -80,7 +80,8 @@ test("RULE-021 «+», «−», escribir y quitar", async ({ page }) => {
   // 100 se rechaza y la cantidad no cambia (FR-003).
   await cantidad.fill("100");
   await cantidad.press("Enter");
-  await expect(page.getByRole("alert")).toContainText("Parámetros no válidos");
+  // Se filtra por texto: Next añade su propio role=alert para anunciar las rutas.
+  await expect(page.getByRole("alert").filter({ hasText: "Parámetros no válidos" })).toContainText("entre 1 y 99");
   await expect(total).toContainText("196,43 €");
 
   // «Quitar» la línea entera (cambio intencionado: en el legacy solo bajando a 0).
