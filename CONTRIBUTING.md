@@ -5,7 +5,7 @@ Integrantes: `aggg15` y `abcb5-ua`. Reparto en [agrupamiento](docs/agrupamiento.
 ## Preparar una copia propia
 
 Requisitos: Git, Docker y Docker Compose, Python 3.8+ (`python3`), Claude Code, Spec Kit 1.0.11
-(`uv tool install 'specify-cli==1.0.11'`). Para el backend y el frontend, JDK 25 y Node.js 22.
+(`uv tool install 'specify-cli==1.0.11'`). Para el backend y el frontend, JDK 25 y Node.js 24 LTS.
 Opcional y recomendable para `assess`: `scc` o `cloc` (`brew install scc`).
 
 ```sh
