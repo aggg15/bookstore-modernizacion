@@ -1,0 +1,253 @@
+openapi: 3.1.0
+info:
+  title: BookStore · Catálogo · Ficha de libro (002)
+  version: 0.1.0
+  description: >
+    Operaciones de la ficha de libro. Las lecturas son públicas; comentar y valorar exigen sesión y
+    CSRF (RULE-010). No hay operaciones de escritura sobre reseñas (RULE-018). Los importes son
+    cadenas decimales con dos decimales calculadas en el servidor (RULE-001, RULE-002, P04).
+servers:
+  - url: /api
+paths:
+  /catalogo/libros/{libroId}:
+    get:
+      operationId: obtenerFichaLibro
+      summary: Ficha de un libro con autores, importes, valoración y recuentos
+      parameters:
+        - $ref: '#/components/parameters/LibroId'
+      responses:
+        '200':
+          description: Ficha del libro
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FichaLibro' }
+              example:
+                id: 1
+                titulo: Architectural Graphic Standards
+                isbn: '1592531938'
+                descripcion: '…'
+                categoria: { id: 8, nombre: Architecture }
+                autores: [{ id: 1, nombre: '…' }]
+                idioma: English
+                paginas: '1088'
+                publicado: '2007'
+                portada: /imagenes/libros/1.jpg
+                importes: { precioLista: '30.00', descuento: '11.10', precioVenta: '26.67', ahorro: '3.33', moneda: EUR }
+                valoracion: { media: null, votos: 0 }
+                numComentarios: 1
+                numResenas: 1
+        '400': { $ref: '#/components/responses/Invalido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+  /catalogo/libros/{libroId}/comentarios:
+    get:
+      operationId: listarComentarios
+      summary: Comentarios del libro, del más antiguo al más reciente (RULE-030, RULE-031)
+      parameters:
+        - $ref: '#/components/parameters/LibroId'
+        - $ref: '#/components/parameters/Pagina'
+        - { name: tamano, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 10 } }
+      responses:
+        '200':
+          description: Página de comentarios
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Pagina'
+                  - properties:
+                      elementos: { type: array, items: { $ref: '#/components/schemas/Comentario' } }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    post:
+      operationId: crearComentario
+      summary: Publicar un comentario (sesión obligatoria, RULE-010, RULE-012)
+      security: [{ sesion: [] }]
+      parameters:
+        - $ref: '#/components/parameters/LibroId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [texto]
+              additionalProperties: false
+              properties:
+                texto: { type: string, minLength: 1, maxLength: 10000 }
+      responses:
+        '201':
+          description: Comentario creado con la fecha del servidor
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Comentario' }
+        '400': { $ref: '#/components/responses/Invalido' }
+        '401': { $ref: '#/components/responses/SinSesion' }
+        '403': { description: Falta el token CSRF }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+  /catalogo/libros/{libroId}/valoracion:
+    put:
+      operationId: valorarLibro
+      summary: Dar o cambiar la valoración del usuario (1–5, un voto por usuario; RULE-006, RULE-011)
+      security: [{ sesion: [] }]
+      parameters:
+        - $ref: '#/components/parameters/LibroId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [valor]
+              additionalProperties: false
+              properties:
+                valor: { type: integer, minimum: 1, maximum: 5 }
+      responses:
+        '200':
+          description: Valoración media actualizada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Valoracion' }
+        '400': { $ref: '#/components/responses/Invalido' }
+        '401': { $ref: '#/components/responses/SinSesion' }
+        '403': { description: Falta el token CSRF }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+  /catalogo/libros/{libroId}/resenas:
+    get:
+      operationId: listarResenas
+      summary: Reseñas editoriales, de la más reciente a la más antigua, 5 por página. Solo lectura (RULE-018).
+      parameters:
+        - $ref: '#/components/parameters/LibroId'
+        - $ref: '#/components/parameters/Pagina'
+        - { name: tamano, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 5 } }
+      responses:
+        '200':
+          description: Página de reseñas
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Pagina'
+                  - properties:
+                      elementos: { type: array, items: { $ref: '#/components/schemas/Resena' } }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+components:
+  securitySchemes:
+    sesion:
+      type: apiKey
+      in: cookie
+      name: SESSION
+      description: Cookie de sesión de la pieza mínima de identidad (004), con CSRF.
+  parameters:
+    LibroId:
+      name: libroId
+      in: path
+      required: true
+      schema: { type: integer, format: int64, minimum: 1 }
+    Pagina:
+      name: pagina
+      in: query
+      schema: { type: integer, minimum: 0, default: 0 }
+  responses:
+    NoEncontrado:
+      description: El libro no existe (sin detalles internos)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    Invalido:
+      description: Datos o parámetros no válidos (por ejemplo, un identificador no numérico), con el campo afectado
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    SinSesion:
+      description: Hace falta iniciar sesión
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+  schemas:
+    Decimal2:
+      type: string
+      pattern: '^-?\d+\.\d{2}$'
+      description: Importe o porcentaje con exactamente dos decimales
+    FichaLibro:
+      type: object
+      required: [id, titulo, isbn, autores, importes, valoracion, numComentarios, numResenas]
+      properties:
+        id: { type: integer, format: int64 }
+        titulo: { type: string }
+        isbn: { type: string, minLength: 10, maxLength: 13 }
+        descripcion: { type: [string, 'null'] }
+        categoria:
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [id, nombre]
+              properties:
+                id: { type: integer, format: int64 }
+                nombre: { type: string }
+        autores:
+          type: array
+          items:
+            type: object
+            required: [id, nombre]
+            properties:
+              id: { type: integer, format: int64 }
+              nombre: { type: string }
+        idioma: { type: [string, 'null'] }
+        paginas: { type: [string, 'null'] }
+        publicado: { type: [string, 'null'] }
+        portada: { type: [string, 'null'] }
+        importes: { $ref: '#/components/schemas/Importes' }
+        valoracion: { $ref: '#/components/schemas/Valoracion' }
+        numComentarios: { type: integer, minimum: 0 }
+        numResenas: { type: integer, minimum: 0 }
+    Importes:
+      type: object
+      required: [precioLista, descuento, precioVenta, ahorro, moneda]
+      properties:
+        precioLista: { $ref: '#/components/schemas/Decimal2' }
+        descuento: { $ref: '#/components/schemas/Decimal2' }
+        precioVenta: { $ref: '#/components/schemas/Decimal2' }
+        ahorro: { $ref: '#/components/schemas/Decimal2' }
+        moneda: { type: string, const: EUR }
+    Valoracion:
+      type: object
+      required: [media, votos]
+      properties:
+        media: { type: [string, 'null'], pattern: '^\d\.\d$', description: 'Media con un decimal, null sin votos' }
+        votos: { type: integer, minimum: 0 }
+    Comentario:
+      type: object
+      required: [id, texto, creadoEn]
+      properties:
+        id: { type: integer, format: int64 }
+        texto: { type: string }
+        creadoEn: { type: string, format: date-time }
+    Resena:
+      type: object
+      required: [id, texto, creadaEn]
+      properties:
+        id: { type: integer, format: int64 }
+        revisor: { type: [string, 'null'] }
+        texto: { type: string }
+        creadaEn: { type: [string, 'null'], format: date-time }
+    Pagina:
+      type: object
+      required: [pagina, tamano, totalElementos, totalPaginas]
+      properties:
+        pagina: { type: integer }
+        tamano: { type: integer }
+        totalElementos: { type: integer }
+        totalPaginas: { type: integer }
+    Problema:
+      type: object
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        errores:
+          type: array
+          items:
+            type: object
+            properties:
+              campo: { type: string }
+              mensaje: { type: string }

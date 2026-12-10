@@ -171,6 +171,28 @@ Otras comprobaciones:
   - jerarquía sin ciclos (RULE-016);
   - catálogo de solo lectura para todos (RULE-017).
 
+### 3.2. 002 · Catálogo: ficha de libro
+
+- **Decisiones:** D06 (importes en euros con 2 decimales y HALF_UP) y D07 (las tablas de libro,
+  comentario y reseña las crea la V1 de 001). 002 solo añade su rango V10–V19:
+  - V10: tabla `valoracion` (un voto de 1 a 5 por usuario y libro) y `comentario.autor_id`;
+  - V11: textos legibles (ver cambios intencionados).
+- **Arquitectura:** paquete `bookstore.catalogo.ficha` dentro del módulo Catálogo. Las lecturas usan
+  SQL directo (`JdbcClient`), sin entidades que puedan escribir (RULE-017). El precio y el ahorro los
+  calcula la `CalculadoraPrecios` de 001, ampliada con `ahorro()`.
+- **API:** `contracts/ficha-libro.openapi.yaml`.
+  - Tres lecturas públicas: ficha, comentarios (10 por página) y reseñas (5 por página).
+  - Comentar y valorar (historia 3) esperan a la identidad de 004.
+  - No existe ninguna operación de escritura sobre reseñas.
+- **Cambios intencionados** (detalle en `spec.md`):
+  - el ahorro se muestra (RULE-002);
+  - el descuento se muestra como porcentaje y los importes en formato español (RULE-026);
+  - nadie edita ni borra reseñas, tampoco el administrador, y lo rechaza el servidor (RULE-018);
+  - comentar y valorar exigen sesión en el servidor (RULE-010, pendiente de 004);
+  - **textos legibles:** la semilla guarda los saltos de línea como el texto «\n» y algunos caracteres
+    como códigos de Windows-1252, Latin-1 o Mac Roman («\92s», «Vel\87squez»), y el legacy los
+    muestra tal cual. V11 los convierte en 141 textos; títulos, autores y categorías no los tienen.
+
 ### 3.3. 003 · Carrito: artículos e importes
 
 - **Decisiones:** D06 (el importe unitario es el precio de venta ya redondeado) y D08 (CSRF y
@@ -234,6 +256,30 @@ Otras comprobaciones:
 - Incidencia: la primera versión de la prueba de D07 encadenaba tres inserciones fallidas en una misma
   transacción. PostgreSQL aborta la transacción tras el primer error, así que se separó en tres pruebas.
 
+### 4.2. 002 · Catálogo: ficha de libro (`abcb5-ua`)
+
+| Paso | Commits | Notas |
+|---|---|---|
+| `/speckit-specify` | `70817fc` | 23 FR con su regla; 6 reglas P0 |
+| `/speckit-clarify` | `5c6464c` (etiqueta `002-clarify`) | 5 preguntas: HALF_UP, descuento en %, ahorro visible, sesión en el servidor, media de todos los votos |
+| `/speckit-plan` | `edd71d6` | R1–R8, modelo de datos, contrato OpenAPI y guía de validación |
+| `/speckit-tasks` y `/speckit-analyze` | `a48823a` | 33 tareas; sin hallazgos CRITICAL ni HIGH |
+| Ajustes a 001 | `7845003`, `f48890a`, `74c0df5` | D06, D07, paquete `bookstore`, id no numérico → 400; revisión de `aggg15` |
+| Pruebas antes de implementar | `55b4791`, `e5d7cb2`, `a4f18c5` | RULE-014, RULE-001/002/026, ficha, listados, RULE-018 y textos legibles |
+| Implementación | `53cc4e7` (V10 y ahorro), `22ca280` (API), `6e7f49f` (V11), `96df9f8` (pantalla) | Historias 1 y 2 |
+
+- La historia 3 (comentar y valorar, T024–T029) espera a la identidad mínima de 004.
+- La pantalla deja el precio de venta arriba, visible sin desplazarse en 375 px (SC-005). Tiene dos
+  paginaciones independientes (`?comentarios=N` y `?resenas=N`).
+- **Incidencias:**
+  - Una prueba de RULE-014 encadenaba dos inserciones fallidas en la misma transacción, igual que le
+    pasó a 001; se separó en dos.
+  - Al revisar las capturas de Playwright aparecieron los «\n» y los «\92s» de la semilla. Se comprobó
+    en el legacy en ejecución que también los muestra, y se decidió convertirlos (V11) como cambio
+    intencionado.
+  - Una prueba esperaba «Velázquez», pero el texto original escribe «Velásquez». Se corrigió la prueba,
+    no el dato.
+
 ### 4.3. 003 · Carrito
 
 | Paso | Commits | Notas |
@@ -280,6 +326,24 @@ Otras comprobaciones:
   - Las pantallas de `abcb5-ua` se probaron contra esa API sin simulación: portada, «Art», raíz 1,
     búsqueda y 404.
   - El recorrido Playwright contra la pila completa es T040.
+
+### 5.2. 002 · Catálogo: ficha de libro
+
+- **Backend:** 66 pruebas en `./mvnw verify` (12 unitarias y 54 de integración con Testcontainers). Las
+  de 002 son:
+  - `CalculadoraPreciosTest` (RULE-001, RULE-002 y RULE-026);
+  - `RestriccionesLibroIT` (RULE-014);
+  - `FichaLibroApiIT` (RULE-013, importes, recuentos, listados y errores);
+  - `PermisosFichaIT` (RULE-018 como visitante, cliente y administrador);
+  - `TextosLegiblesIT` (V11).
+- **Frontend:** `formato.test.ts` (RULE-026) y `fecha.test.ts`. `e2e/ficha-libro.spec.ts` tiene 6
+  recorridos × 3 anchos contra la pila completa, con axe y capturas.
+- **Reglas P0 de 002:** 5 de 6 tienen prueba (RULE-001, RULE-013, RULE-014, RULE-018 y RULE-026).
+  RULE-010 espera a la historia 3. La tabla completa está en `docs/trazabilidad.md`.
+- **Comparación con el legacy:** `docs/evidencias/002-comparar-legacy.py` recorre los 60 libros en el
+  legacy en ejecución y en la pila nueva. Coinciden **60 de 60** en precio de lista, descuento, precio
+  de venta, categoría y recuentos de comentarios y reseñas, incluidos 63,075 → 63,08 y 55,1544 → 55,15.
+- **Ejecución real:** `docs/evidencias/002-pruebas.txt`.
 
 ### 5.3. 003 · Carrito
 
