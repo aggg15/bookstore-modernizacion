@@ -171,7 +171,7 @@ Otras comprobaciones:
   - jerarquía sin ciclos (RULE-016);
   - catálogo de solo lectura para todos (RULE-017).
 
-### 3.2. 003 · Carrito: artículos e importes
+### 3.3. 003 · Carrito: artículos e importes
 
 - **Decisiones:** D06 (el importe unitario es el precio de venta ya redondeado) y D08 (CSRF y
   `problem+json`). Seis aclaraciones (etiqueta `003-clarify`):
@@ -234,7 +234,7 @@ Otras comprobaciones:
 - Incidencia: la primera versión de la prueba de D07 encadenaba tres inserciones fallidas en una misma
   transacción. PostgreSQL aborta la transacción tras el primer error, así que se separó en tres pruebas.
 
-### 4.2. 003 · Carrito
+### 4.3. 003 · Carrito
 
 | Paso | Commits | Notas |
 |---|---|---|
@@ -281,7 +281,7 @@ Otras comprobaciones:
     búsqueda y 404.
   - El recorrido Playwright contra la pila completa es T040.
 
-### 5.2. 003 · Carrito
+### 5.3. 003 · Carrito
 
 - **Backend:** `./mvnw verify` ejecuta 90 pruebas, 11 unitarias y 79 de integración (con las de 001).
   Las de 003 son:
