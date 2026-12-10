@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Cabecera } from "@/components/maqueta/Cabecera";
 import { Pie } from "@/components/maqueta/Pie";
+import { AvisosSesion } from "@/components/sesion/AvisosSesion";
 
 export const metadata: Metadata = {
   title: { default: "BookStore", template: "%s · BookStore" },
@@ -17,6 +18,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <Cabecera />
         <main id="contenido" tabIndex={-1} className="contenedor flex-1 py-6 focus:outline-none">
+          <AvisosSesion />
           {children}
         </main>
         <Pie />

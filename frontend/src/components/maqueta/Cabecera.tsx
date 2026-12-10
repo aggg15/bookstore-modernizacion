@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { IndicadorCarrito } from "@/components/carrito/IndicadorCarrito";
+import { EstadoSesion } from "@/components/sesion/EstadoSesion";
 
 const enlaces = [
   { href: "/", texto: "Inicio" },
@@ -23,6 +24,7 @@ export function Cabecera() {
               </li>
             ))}
             <IndicadorCarrito />
+            <EstadoSesion />
           </ul>
         </nav>
       </div>
