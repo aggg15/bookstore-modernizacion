@@ -69,5 +69,7 @@ Cada punto: decisión, motivo y alternativas descartadas.
 
 ## R8 · Libro inexistente e identificadores no válidos (FR-010)
 
-- **Decisión**: 404 con `application/problem+json` sin detalles internos, tanto si el id no existe como
-  si no es numérico. La página muestra `not-found.tsx`.
+- **Decisión** (alineada con R8 de 001): la API responde 404 `problem+json` si el libro no existe y 400
+  si el identificador no es numérico, sin detalles internos en ninguno de los dos casos. La interfaz
+  muestra en ambos casos «Libro no encontrado» (`not-found.tsx`), como pide el caso límite de la
+  especificación.

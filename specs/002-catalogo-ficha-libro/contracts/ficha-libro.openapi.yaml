@@ -36,6 +36,7 @@ paths:
                 valoracion: { media: null, votos: 0 }
                 numComentarios: 1
                 numResenas: 1
+        '400': { $ref: '#/components/responses/Invalido' }
         '404': { $ref: '#/components/responses/NoEncontrado' }
   /catalogo/libros/{libroId}/comentarios:
     get:
@@ -147,12 +148,12 @@ components:
       schema: { type: integer, minimum: 0, default: 0 }
   responses:
     NoEncontrado:
-      description: El libro no existe o el identificador no es válido (sin detalles internos)
+      description: El libro no existe (sin detalles internos)
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problema' }
     Invalido:
-      description: Datos no válidos, con el campo afectado
+      description: Datos o parámetros no válidos (por ejemplo, un identificador no numérico), con el campo afectado
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problema' }

@@ -49,8 +49,8 @@ de la tarea que la satisface y lleva `RULE-xxx` en su nombre visible.
 - [ ] T008 [P] [US1] Prueba `FichaLibroApiIT` con `@DisplayName("RULE-013 …")`: los 60 libros devuelven
   un ISBN de 10 caracteres sin espacios; el libro 1 devuelve `1592531938`
 - [ ] T009 [P] [US1] En `FichaLibroApiIT`: ficha del libro 1 con importes `30.00`, `11.10`, `26.67`,
-  `3.33`, autores ordenados por nombre y categoría; libro inexistente y id no numérico → 404
-  `problem+json` sin trazas (`@DisplayName("RULE-001 …")` para los importes de la API)
+  `3.33`, autores ordenados por nombre y categoría; libro inexistente → 404 e id no numérico → 400,
+  ambos `problem+json` sin trazas (`@DisplayName("RULE-001 …")` para los importes de la API)
 - [ ] T010 [P] [US1] Prueba unitaria de formato en `frontend/src/lib/formato.test.ts` con
   `test('RULE-026 …')`: `26.67` → «26,67 €», `1234.50` → «1.234,50 €», `11.10` → «11,1 %», `56.50` →
   «56,5 %»
