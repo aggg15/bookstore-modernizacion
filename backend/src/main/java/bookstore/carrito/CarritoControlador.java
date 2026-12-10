@@ -3,6 +3,7 @@ package bookstore.carrito;
 import bookstore.carrito.api.CarritoVista;
 import bookstore.carrito.api.NuevaCantidad;
 import bookstore.carrito.api.NuevaLinea;
+import bookstore.comun.identidad.Sesiones;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -18,8 +19,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * API del carrito (contracts/carrito.openapi.yaml). El propietario es la cookie {@code CARRITO}
- * (research.md R3): si no viene, se emite una nueva. Cada operación devuelve el carrito completo y sin
+ * API del carrito (contracts/carrito.openapi.yaml). Con sesión, el propietario es la cuenta (004,
+ * research R5); si no, la cookie {@code CARRITO} (research.md R3 de 003): si no viene, se emite una nueva. Cada operación devuelve el carrito completo y sin
  * caché. Los nombres de los métodos son los {@code operationId} del contrato.
  */
 @RestController
@@ -28,10 +29,12 @@ class CarritoControlador {
 
     private final CarritoServicio servicio;
     private final CookieCarrito cookie;
+    private final Sesiones sesiones;
 
-    CarritoControlador(CarritoServicio servicio, CookieCarrito cookie) {
+    CarritoControlador(CarritoServicio servicio, CookieCarrito cookie, Sesiones sesiones) {
         this.servicio = servicio;
         this.cookie = cookie;
+        this.sesiones = sesiones;
     }
 
     @GetMapping
@@ -69,8 +72,15 @@ class CarritoControlador {
         return cambiado(peticion, respuesta, servicio.quitar(propietario(peticion, respuesta), lineaId));
     }
 
-    /** El visitante de la cookie; si la petición no trae una cookie válida, se emite una nueva. */
+    /**
+     * La cuenta, si hay sesión: entonces no se usa ninguna cookie {@code CARRITO} (FR-010). Si no, el
+     * visitante de la cookie; si la petición no trae una cookie válida, se emite una nueva.
+     */
     Propietario propietario(HttpServletRequest peticion, HttpServletResponse respuesta) {
+        var cliente = sesiones.actual();
+        if (cliente.isPresent()) {
+            return new Propietario.Cuenta(cliente.get().id());
+        }
         String token = cookie.leer(peticion).orElseGet(() -> {
             String nuevo = cookie.nuevo();
             cookie.escribir(respuesta, nuevo);
@@ -85,7 +95,9 @@ class CarritoControlador {
      */
     private ResponseEntity<CarritoVista> cambiado(HttpServletRequest peticion, HttpServletResponse respuesta,
             CarritoVista carrito) {
-        cookie.leer(peticion).ifPresent(token -> cookie.escribir(respuesta, token));
+        if (sesiones.actual().isEmpty()) {
+            cookie.leer(peticion).ifPresent(token -> cookie.escribir(respuesta, token));
+        }
         return sinCache(carrito);
     }
 
