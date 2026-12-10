@@ -22,11 +22,12 @@ administradores. Un push directo se rechaza (`docs/evidencias/f0-comprobaciones.
 | `001-clarify` | `c7ff9f0` | 2026-12-10 | Especificación 001 aclarada |
 | `001-implementada` | `c3f8fa3` | 2026-12-10 | 001 integrada en `main` (#20) |
 | `002-clarify` | `5442849` | 2026-12-10 | Especificación 002 aclarada |
+| `002-implementada` | `914356b` | 2026-12-10 | 002 integrada en `main` (#18) |
 | `003-clarify` | `fb1df00` | 2026-12-10 | Especificación 003 aclarada |
 | `003-implementada` | `9d78ac5` | 2026-12-10 | 003 integrada en `main` (#24) |
 | `004-clarify` | `8ab6924` | 2026-12-10 | Especificación 004 aclarada |
 
-Faltan `002-implementada` y `004-implementada`.
+Falta `004-implementada`.
 
 ## 1. Introducción
 
@@ -471,7 +472,7 @@ Cada fase tiene su hito y su issue en GitHub (#8–#11 y #1–#5).
 | 2026-12-10 | Constitución 1.0.0 (#15) y reequilibrio (#17) |
 | 2026-12-10 | 001: frontend base (#19), pantallas (#21), compose y Playwright (#22) e integración → `001-implementada` (#20) |
 | 2026-12-10 | 003: interfaz (#25) e integración → `003-implementada` (#24) |
-| 2026-12-10 | 002 en revisión (#18); 004 aclarada (`004-clarify`) y en desarrollo |
+| 2026-12-10 | 002 integrada → `002-implementada` (#18); 004 aclarada (`004-clarify`) y en desarrollo |
 | 15/01/2027 (aprox., confirmar en Moodle) | Entrega |
 
 ### 7.3. Esfuerzo real por integrante
@@ -485,7 +486,7 @@ Cada fase tiene su hito y su issue en GitHub (#8–#11 y #1–#5).
 | Líneas generadas | 10.032 | 8.780 |
 | PR abiertas como autor | 10 | 6 |
 | PR de otro revisadas | 6 | 9 |
-| Horas | _pendiente: la anota `aggg15`_ | _pendiente: la anota `abcb5-ua`_ |
+| Horas | _pendiente: la anota `aggg15`_ | 58 h (estimadas) |
 
 Las líneas generadas son:
 - la salida del plugin en `analysis/`;
