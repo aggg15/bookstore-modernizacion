@@ -15,9 +15,9 @@ Módulos modernizados: **Catálogo** y **Carrito**. Integrantes y reparto:
 | Fase 1: assess, map y extract-rules | Hecha → `v0-analisis` |
 | Constitución (`.specify/memory/constitution.md`) | 1.0.0, ratificada el 2026-12-10 |
 | 001 · Catálogo: navegación, categorías y búsqueda | Implementada → `001-implementada` |
-| 002 · Catálogo: ficha de libro | En revisión (#18) |
+| 002 · Catálogo: ficha de libro | Historias 1 y 2 implementadas → `002-implementada`; historia 3 (comentar y valorar) en revisión (#31) |
 | 003 · Carrito: artículos e importes | Implementada → `003-implementada` |
-| 004 · Carrito persistente e identidad mínima | En curso |
+| 004 · Carrito persistente e identidad mínima | En revisión (#30) |
 | F6 · Despliegue y verificación integrada · F7 · Entrega | En curso (#10, #11) |
 
 ## Estructura
@@ -78,6 +78,9 @@ Solo se versiona `.env.example`. `.env` no se sube.
 | `POSTGRES_PASSWORD` | Contraseña de la base de datos | La tuya; no dejes la de ejemplo |
 | `PUERTO_WEB` | Puerto del proxy en la máquina | `8000` |
 | `CARRITO_COOKIE_SEGURA` | Cookie `CARRITO` solo por HTTPS | `false` en `http://localhost`; `true` detrás de HTTPS |
+| `CUENTAS_PRUEBA` | Cuentas de prueba que se crean al arrancar (004, D17) | `cliente1,…,cliente9` |
+| `CUENTAS_PRUEBA_CONTRASENA` | Contraseña de esas cuentas, guardada con bcrypt; vacía = sin cuentas | Cámbiala fuera de local |
+| `SESION_COOKIE_SEGURA` | Cookie `SESION` solo por HTTPS | `false` en `http://localhost`; `true` detrás de HTTPS |
 
 ### Qué se puede hacer
 
@@ -86,14 +89,19 @@ Solo se versiona `.env.example`. `.env` no se sube.
 | `/`: libros destacados y categorías | 001 |
 | `/categorias/{id}`: libros de una categoría, paginados, y categorías relacionadas | 001 |
 | `/buscar?q=…`: búsqueda por título, autor o ISBN | 001 |
-| `/libros/{id}`: ficha del libro con precios, comentarios y reseñas | 002 (#18) |
+| `/libros/{id}`: ficha del libro con precio de venta, descuento y ahorro, comentarios y reseñas; con sesión, comentar y valorar de 1 a 5 | 002 (historia 3 en #31) |
 | `/carrito`: añadir, «+», «−», cambiar la cantidad y quitar, con importes calculados en el servidor; «Mi carrito (N)» en la cabecera | 003 |
+| El carrito del visitante se conserva 30 días; al iniciar sesión se combina con el de la cuenta | 004 (#30) |
+| `/iniciar-sesion`: entrar con una cuenta de prueba y volver a la página de antes; «Cerrar sesión» en la cabecera | 004 (#30) |
 
-La API REST está en `/api/catalogo/…` y `/api/carrito/…`, y su contrato en `specs/NNN-…/contracts/*.openapi.yaml`.
+La API REST está en `/api/catalogo/…`, `/api/carrito/…` y `/api/sesion`, y su contrato en `specs/NNN-…/contracts/*.openapi.yaml`.
 Las escrituras necesitan el token CSRF: la cookie `XSRF-TOKEN` y la cabecera `X-XSRF-TOKEN` con el mismo valor.
 
-**Usuarios de prueba:** todavía no hay inicio de sesión; lo trae 004. El carrito de 003 es el del
-visitante y va en una cookie. Las cuentas de demostración del legacy no se usan en la aplicación nueva.
+**Usuarios de prueba (004, D17):** `cliente1` a `cliente9`, con la contraseña de
+`CUENTAS_PRUEBA_CONTRASENA` de tu `.env` (en `.env.example`, `prueba-bookstore-004`). Se crean al
+arrancar el backend. No hay registro de cuentas, que queda fuera de alcance. Las cuentas del legacy no
+se migran ni se usan (D15). La sesión caduca tras 30 minutos sin actividad o al cerrar el navegador.
+Tras cinco intentos fallidos, la cuenta se bloquea 15 minutos.
 
 ## Pruebas
 
@@ -102,7 +110,7 @@ visitante y va en una cookie. Las cuentas de demostración del legacy no se usan
 | Backend: unitarias e integración (Testcontainers con PostgreSQL 18) | `cd backend && ./mvnw verify` | JDK 25 y Docker |
 | Frontend: unitarias, lint y tipos | `cd frontend && npm ci && npm test && npm run lint && npm run typecheck` | Node.js 24 |
 | Recorridos Playwright contra un doble de la API (Catálogo; el carrito se omite) | `cd frontend && npx playwright install chromium && npm run e2e` | Node.js 24 |
-| Recorridos Playwright contra la pila completa (Catálogo y Carrito) | Con la pila arrancada, `cd frontend && E2E_BASE_URL=http://localhost:8000 npm run e2e` | Pila de compose |
+| Recorridos Playwright contra la pila completa (Catálogo, ficha, Carrito, sesión y recorrido cruzado) | Con la pila arrancada, `cd frontend && E2E_BASE_URL=http://localhost:8000 E2E_CONTRASENA=<la de tu .env> npm run e2e` | Pila de compose |
 
 Los recorridos se hacen en 375, 768 y 1280 px, con axe. Cada prueba de una regla P0 lleva su
 `RULE-xxx` en el nombre ([trazabilidad](docs/trazabilidad.md)). La CI (`.github/workflows/`) ejecuta
@@ -111,7 +119,12 @@ aprobación y las tres comprobaciones en verde.
 
 **Validación contra la pila y comparación con el legacy:**
 - 001, con el legacy en `http://localhost:8088`: `python3 -I docs/evidencias/001-comparar-legacy.py`. Compara los destacados, «Art» y las categorías relacionadas.
+- 002: `python3 -I docs/evidencias/002-comparar-legacy.py` (los 60 libros).
 - 003: `bash tools/quickstart-003.sh <fichero .env>`. Recorre la guía de `specs/003-carrito-articulos/quickstart.md` contra una pila desechable (`-p bs-t036`, `PUERTO_WEB=18010`; ver la cabecera del script).
+- 004: la guía `specs/004-carrito-persistente/quickstart.md`; salida en `docs/evidencias/004-quickstart.txt`.
+- F6, verificación integrada:
+  - comparación de los libros 1, 2 y 11 y del flujo del carrito: `python3 -I docs/evidencias/f6-comparar-legacy.py`, con capturas y las diferencias explicadas en `docs/evidencias/f6-comparacion/`;
+  - arranque en una máquina limpia: `docs/evidencias/f6-maquina-limpia.txt`.
 
 Las salidas guardadas están en `docs/evidencias/`.
 

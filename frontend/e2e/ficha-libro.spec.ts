@@ -23,6 +23,29 @@ test.describe("Ficha de libro", () => {
     await page.screenshot({ path: `${CAPTURAS}/ficha-libro-2-${info.project.name}.png`, fullPage: true });
   });
 
+  test("RULE-019 añadir desde la ficha", async ({ page }, info) => {
+    // 003 FR-001 y T042: cantidad en la propia ficha, confirmación sin salir y «Mi carrito (N)».
+    const titulo = "Materials, Structures, and Standards : All the Details Architects Need to Know But Can Never Find";
+    await page.goto("/libros/1");
+    const precio = page.getByRole("region", { name: "Precio" });
+    const cantidad = precio.getByRole("spinbutton", { name: "Cantidad" });
+    await expect(cantidad).toHaveValue("1");
+    await cantidad.fill("2");
+    await precio.getByRole("button", { name: "Añadir al carrito" }).click();
+    await expect(precio.getByRole("status")).toContainText(`Añadido: 2 × ${titulo}`);
+    await expect(page).toHaveURL(/\/libros\/1$/);
+    const cabecera = page.getByRole("navigation", { name: "Principal" });
+    await expect(cabecera.getByRole("link", { name: "Mi carrito, 2 artículos" })).toHaveText("Mi carrito (2)");
+    await comprobarAccesibilidad(page);
+    await comprobarSinDesbordeHorizontal(page);
+    await page.screenshot({ path: `${CAPTURAS}/ficha-anadir-${info.project.name}.png`, fullPage: true });
+
+    await precio.getByRole("link", { name: "Ver mi carrito" }).click();
+    const linea = page.getByRole("table", { name: "Libros en tu carrito" }).getByRole("row").filter({ hasText: titulo });
+    await expect(linea).toContainText("26,67 €");
+    await expect(linea).toContainText("53,34 €");
+  });
+
   test("RULE-013 el ISBN se muestra con 10 caracteres y sin espacios", async ({ page }) => {
     await page.goto("/libros/1");
     await expect(page.getByTestId("isbn")).toHaveText("1592531938");

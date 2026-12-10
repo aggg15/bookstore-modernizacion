@@ -11,12 +11,16 @@ const carrito: Carrito = {
 };
 
 function simularFetch() {
-  const f = vi.fn().mockResolvedValue(new Response(JSON.stringify(carrito), { status: 200 }));
+  const f = vi.fn().mockImplementation(async () => new Response(JSON.stringify(carrito), { status: 200 }));
   vi.stubGlobal("fetch", f);
   return f;
 }
 
 afterEach(() => vi.unstubAllGlobals());
+
+function conTokenCsrf(hay: boolean) {
+  document.cookie = hay ? "XSRF-TOKEN=abc; path=/" : "XSRF-TOKEN=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+}
 
 describe("lib/carrito", () => {
   test.each([
@@ -26,6 +30,7 @@ describe("lib/carrito", () => {
     ["cambiar cantidad", () => cambiarCantidad(7, 5), "/api/carrito/lineas/7/cantidad", "PUT", { cantidad: 5 }],
     ["quitar", () => quitar(7), "/api/carrito/lineas/7", "DELETE", undefined],
   ])("%s llama a la operación del contrato y emite carrito-cambiado", async (_n, operar, url, metodo, cuerpo) => {
+    conTokenCsrf(true);
     const f = simularFetch();
     const oyente = vi.fn();
     window.addEventListener(EVENTO_CARRITO, oyente);
@@ -37,6 +42,16 @@ describe("lib/carrito", () => {
     expect(op.body ? JSON.parse(op.body) : undefined).toEqual(cuerpo);
     expect(oyente).toHaveBeenCalledOnce();
     expect((oyente.mock.calls[0][0] as CustomEvent<Carrito>).detail).toEqual(carrito);
+  });
+
+  test("sin la cookie XSRF-TOKEN, añadir pide antes el carrito para obtenerla", async () => {
+    conTokenCsrf(false);
+    const f = simularFetch();
+    await anadirAlCarrito(1, 1);
+    expect(f.mock.calls.map((c) => [c[0], c[1].method])).toEqual([
+      ["/api/carrito", "GET"],
+      ["/api/carrito/lineas", "POST"],
+    ]);
   });
 
   test("obtener el carrito no emite el evento de cambio", async () => {
