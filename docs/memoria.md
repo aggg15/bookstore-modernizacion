@@ -705,7 +705,7 @@ contra la pila de compose (`http://localhost:8000`), a 1280 px.
 |---|---|---|---|
 | `001-*.mp4` | 001 · navegación y búsqueda | Los graba `aggg15` | `aggg15` |
 | `002-HU1.mp4` | 002 · historia 1, consultar la ficha | Dado el libro 2, cuando abro su ficha, entonces veo 63,08 €, el precio de lista tachado, 56,5 % y «Ahorras 81,92 €» sin desplazarme | `abcb5-ua` |
-| `002-HU2.mp4` | 002 · historia 2, comentarios y reseñas | Dado un libro con más de 10 comentarios, cuando paso a la página 2, entonces veo los siguientes en orden y las reseñas conservan su página | `abcb5-ua` |
+| `002-HU2.mp4` | 002 · historia 2, comentarios y reseñas | Dado el libro 2, cuando bajo en su ficha, entonces veo su comentario y su reseña editorial con fecha en español y saltos de línea en lugar de «\n»; ningún control permite editar la reseña | `abcb5-ua` |
 | `002-HU3.mp4` | 002 · historia 3, comentar y valorar | Dado un visitante, entonces ve «Inicia sesión para comentar o valorar»; con `cliente4`, cuando publica «Muy útil» y valora con un 4, entonces el comentario aparece con la fecha de hoy y la media se actualiza | `abcb5-ua` |
 | `003-*.mp4` | 003 · artículos e importes | Los graba `aggg15` | `aggg15` |
 | `004-HU1.mp4` | 004 · historia 1, el carrito del visitante se conserva | Dado un visitante con el libro 1 × 2, cuando cierra el navegador y vuelve, entonces el carrito sigue con 53,34 € | `abcb5-ua` |
