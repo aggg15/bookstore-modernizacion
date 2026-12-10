@@ -12,13 +12,63 @@
 
 ## Repositorio
 
-<!-- URL del repositorio y etiquetas principales: v0-analisis y, por especificación, la de clarify y la
-     de implementación terminada. -->
+<https://github.com/aggg15/bookstore-modernizacion>. `main` solo acepta cambios por PR, con una
+aprobación del otro integrante y las tres comprobaciones de la CI en verde, también para
+administradores. Un push directo se rechaza (`docs/evidencias/f0-comprobaciones.txt`).
+
+| Etiqueta | Commit | Fecha | Qué marca |
+|---|---|---|---|
+| `v0-analisis` | `5339fea` | 2026-12-09 | Fase 1 revisada: assess, map y extract-rules (#7) |
+| `001-clarify` | `c7ff9f0` | 2026-12-10 | Especificación 001 aclarada |
+| `001-implementada` | `c3f8fa3` | 2026-12-10 | 001 integrada en `main` (#20) |
+| `002-clarify` | `5442849` | 2026-12-10 | Especificación 002 aclarada |
+| `003-clarify` | `fb1df00` | 2026-12-10 | Especificación 003 aclarada |
+| `003-implementada` | `9d78ac5` | 2026-12-10 | 003 integrada en `main` (#24) |
+| `004-clarify` | `8ab6924` | 2026-12-10 | Especificación 004 aclarada |
+
+Faltan `002-implementada` y `004-implementada`.
 
 ## 1. Introducción
 
-<!-- Objetivo, alcance (qué se analiza entero y qué se moderniza) y justificación del segundo módulo
-     (ver docs/decisiones.md, D02). -->
+**Objetivo.** Modernizar BookStore, una tienda de libros generada con WebRatio. El legacy está hecho
+con:
+- Struts 1 y JSP;
+- lógica declarativa en descriptores;
+- Hibernate sobre Derby para los datos y H2 en memoria para el carrito.
+
+La arquitectura destino es:
+- Java 25 y Spring Boot 4, en un monolito modular;
+- Next.js con TypeScript y Tailwind;
+- PostgreSQL 18 con Flyway;
+- una API REST con OpenAPI.
+
+**Método:**
+1. Ingeniería inversa con el plugin `code-modernization`. Sus reglas se tratan como hipótesis y se
+   comprueban contra el código y la aplicación en ejecución.
+2. Reconstrucción guiada por especificaciones con Spec Kit, conservando el comportamiento comprobado y
+   marcando como «Cambio intencionado» cada diferencia deliberada.
+
+**Alcance:**
+- **Análisis:** se analiza todo el sistema (assess, map y extract-rules), con sus seis módulos:
+  Catálogo, Carrito, Pedidos, Identidad, Administración e Informes.
+- **Modernización:** solo Catálogo y Carrito, en cuatro especificaciones de dos responsables:
+
+| Especificación | Responsable | Revisa |
+|---|---|---|
+| 001 · Catálogo: navegación, categorías y búsqueda | `aggg15` | `abcb5-ua` |
+| 002 · Catálogo: ficha de libro | `abcb5-ua` | `aggg15` |
+| 003 · Carrito: artículos e importes | `aggg15` | `abcb5-ua` |
+| 004 · Carrito persistente | `abcb5-ua` | `aggg15` |
+
+Pedidos, Identidad, Administración e Informes no se implementan. La excepción es la identidad mínima
+que necesita 004.
+
+**Segundo módulo: Carrito** ([D02](decisiones.md#d02)):
+- Es el que recomienda el enunciado.
+- Solo depende de Catálogo, que le da el precio de venta.
+- Sus reglas son cálculos verificables: precio unitario, cantidades y totales.
+- Su cambio intencionado principal está bien delimitado: el carrito se guarda en PostgreSQL, en vez de
+  en la H2 de la sesión.
 
 ## 2. Análisis del legacy
 
@@ -209,8 +259,9 @@ Otras comprobaciones:
   - carrito sin cuenta (RULE-010);
   - carrito guardado en la base de datos (RULE-022);
   - total 0,00 € con el carrito vacío (RULE-005).
-- **Interfaz** (`abcb5-ua`, pendiente): página `/carrito`, indicador «Mi carrito (N)» y
-  `AnadirAlCarrito` en la ficha (`specs/003-carrito-articulos/guia-interfaz.md`).
+- **Interfaz** (`abcb5-ua`; la redacta ella, T038): página `/carrito`, indicador «Mi carrito (N)» y
+  `AnadirAlCarrito` (`specs/003-carrito-articulos/guia-interfaz.md`). Está integrada en #25. El botón
+  en la ficha (T042) se añade cuando 002 esté en `main`.
 
 ## 4. Implementación
 
@@ -228,6 +279,7 @@ Otras comprobaciones:
 | `/speckit-analyze` | `38268d9` | 1 CRITICAL (C1: la simulación del frontend repite reglas) que bloquea la integración, no el desarrollo |
 | Frontend (`abcb5-ua`) | `176b0d9`…`a6b2f8a` (#19, #21) | Pantallas contra el contrato con datos simulados |
 | Backend (`aggg15`) | `5311134`, `b0f3ed9`, `b5bf2fb`, `cd08dec`, `c178061`, `f684f6d`, `dc43665`, `7be432f` | Las pruebas (`test(001)`) van en commits anteriores a la implementación que las satisface |
+| Integración | `c3f8fa3` (#20, etiqueta `001-implementada`) | La aprobó e integró `abcb5-ua` |
 
 - `V2__catalogo_datos.sql` no se escribe a mano: lo genera `tools/generar-datos-catalogo.py` a partir
   de `data.sql`, sin escribir en `legacy/`. Las normalizaciones van en la cabecera del fichero.
@@ -245,7 +297,8 @@ Otras comprobaciones:
 | Backend: pruebas (`aggg15`) | `b70cbae`, `4d08468`, `8b1c07a` | Cada commit de pruebas va antes de la implementación que las satisface |
 | Backend: implementación (`aggg15`) | `00270a7`, `f10d128`, `f59d16c`, `906d224`, `e4888ee`, `c56b8b4`, `e1c8e41`, `970a172`, `5e3e97b`, `904be50`, `2e87588`, `29f0ccf`, `075d5e3` | Un commit por tarea (T002–T029) |
 | `/speckit-analyze` | `4ad1bd2`, `4981a30` | Sin críticos; 5 hallazgos resueltos (D13 incluida) y 1 anotado: el orden del análisis |
-| Interfaz (`abcb5-ua`) | pendiente | Rama `003-frontend-carrito`, con PR hacia `003-carrito-articulos` |
+| Interfaz (`abcb5-ua`) | `764c04b`…`dc2458b`, integrada con `d412ab6` (#25) | Las pruebas, antes de su implementación (T018 → T024, T027 → T030, T032 y T033 → T034 y T035). La revisó `aggg15` |
+| Integración | `9d78ac5` (#24, etiqueta `003-implementada`) | La aprobó e integró `abcb5-ua` |
 
 - **Desviación de proceso:** `/speckit-analyze` se ejecutó después de implementar el backend, no antes,
   para que la interfaz pudiera empezar contra una API ya probada. El orden «prueba antes que
@@ -314,8 +367,10 @@ Otras comprobaciones:
   - ninguna línea duplicada en la base de datos;
   - solo hashes de 64 caracteres;
   - tiempos medios de 5–7 ms por operación (SC-002 pide menos de 1 s).
-- **Interfaz** (`abcb5-ua`, pendiente): Vitest y el recorrido Playwright con axe en 375, 768 y 1280 px
-  (SC-006).
+- **Interfaz** (`abcb5-ua`; la redacta ella, T038): Vitest y el recorrido Playwright con axe en 375,
+  768 y 1280 px (SC-006). En la revisión de #25 pasaron 29 pruebas de Vitest y los 15 recorridos de
+  `carrito.spec.ts` contra una pila desechable. Desde la integración, la CI de `main` los ejecuta
+  contra la pila de compose.
 
 ## 6. Despliegue
 
@@ -324,7 +379,60 @@ Otras comprobaciones:
 
 ## 7. Planificación
 
-<!-- Reparto (docs/agrupamiento.md), cronología y esfuerzo real por integrante. -->
+### 7.1. Reparto
+
+El reparto está en [agrupamiento](agrupamiento.md):
+- dos especificaciones por persona (tabla de la introducción);
+- cada PR la revisa el otro integrante;
+- la «Propuesta de reequilibrio del trabajo», acordada en #17 el 2026-12-10.
+
+La propuesta de reequilibrio se hizo porque, antes de F3, casi todo el trabajo común lo había hecho
+`aggg15`. Por eso dividió el esqueleto de 001 y pasó a `abcb5-ua`:
+- el frontend base;
+- `compose.yaml`;
+- Playwright;
+- las pantallas de 001;
+- la dirección de F6.
+
+Cada fase tiene su hito y su issue en GitHub (#8–#11 y #1–#5).
+
+### 7.2. Cronología
+
+| Fecha | Hecho |
+|---|---|
+| 2026-11-25 | Estructura del repositorio y Spec Kit (`822fcef`); segundo módulo elegido (D02) |
+| 2026-11-27 | Plan de trabajo por fases (`6babb2b`) |
+| 2026-12-03 | Reparto acordado; sin atribución a Claude en commits y PR (`e4c51da`, integrado en #6) |
+| 2026-12-09 | Fase 1 revisada y etiquetada `v0-analisis` (#7); acuerdo de reparto en `main` (#12) |
+| 2026-12-10 | Constitución 1.0.0 (#15) y reequilibrio (#17) |
+| 2026-12-10 | 001: frontend base (#19), pantallas (#21), compose y Playwright (#22) e integración → `001-implementada` (#20) |
+| 2026-12-10 | 003: interfaz (#25) e integración → `003-implementada` (#24) |
+| 2026-12-10 | 002 en revisión (#18); 004 aclarada (`004-clarify`) y en desarrollo |
+| 15/01/2027 (aprox., confirmar en Moodle) | Entrega |
+
+### 7.3. Esfuerzo real por integrante
+
+**Datos objetivos de `main` a 2026-12-10** (sin commits de merge; las PR abiertas no cuentan):
+
+| | `aggg15` | `abcb5-ua` |
+|---|---|---|
+| Commits | 79 | 30 |
+| Líneas escritas | 16.849 | 3.963 |
+| Líneas generadas | 10.032 | 8.780 |
+| PR abiertas como autor | 10 | 6 |
+| PR de otro revisadas | 6 | 9 |
+| Horas | _pendiente: la anota `aggg15`_ | _pendiente: la anota `abcb5-ua`_ |
+
+Las líneas generadas son:
+- la salida del plugin en `analysis/`;
+- `package-lock.json`;
+- `V2__catalogo_datos.sql`, que genera `tools/generar-datos-catalogo.py`;
+- las evidencias.
+
+Las líneas se cuentan con `git log --numstat`. Las PR y las revisiones salen de GitHub.
+
+Según el enunciado, la parte individual valora la autoría real: commits, especificaciones de las que
+se es responsable y revisiones hechas al compañero.
 
 ## 8. Conclusiones
 
@@ -332,4 +440,61 @@ Otras comprobaciones:
 
 ## Anexos
 
-<!-- Prompts más relevantes, incidencias y cómo se resolvieron. -->
+### A. Prompts más relevantes
+
+**Fase 1** (`aggg15`; el `map`, asignado a `abcb5-ua`, se ejecutó desde esta cuenta, como recoge el [agrupamiento](agrupamiento.md)): cada comando se ejecutó una
+vez, con el argumento `BookStore`:
+- `/code-modernization:modernize-assess`;
+- `/code-modernization:modernize-map`;
+- `/code-modernization:modernize-extract-rules`, limitado a Catálogo y Carrito.
+
+**Spec Kit de 001 y 003** (`aggg15`):
+- **`/speckit-specify`:** recibió el texto que se reproduce abajo.
+- **`clarify`, `plan`, `tasks`, `analyze` e `implement`:** se lanzaron sin argumentos. El contexto lo
+  dan:
+  - `CLAUDE.md`;
+  - la constitución;
+  - `analysis/BookStore/*` y `docs/`.
+
+**`/speckit-specify` de 001:**
+
+> Número 001, nombre corto catalogo-navegacion. Especificación 001 · Catálogo: navegación, categorías y
+> búsqueda (issue #2, responsable aggg15, revisa abcb5-ua). Alcance según docs/agrupamiento.md: inicio,
+> libros destacados, categorías con jerarquía padre/hija y categorías relacionadas, listado de libros
+> por categoría y búsqueda. Incluye el esqueleto común (backend, frontend, compose) y la migración
+> Flyway del catálogo (rango V1–V9), pero la especificación describe solo qué y por qué. Entradas:
+> analysis/BookStore/BUSINESS_RULES.md (reglas de Catálogo: P0 RULE-016, RULE-017, RULE-025; además
+> RULE-007, RULE-015, RULE-024, RULE-027, RULE-028, RULE-030, RULE-031), flujos de
+> analysis/BookStore/topology.json, docs/decisiones.md (O04, O05, P01, P06, P07) y docs/memoria.md §2.3
+> (revisión de las P0). Cada FR cita su RULE; los cambios deliberados respecto al legacy se marcan
+> «Cambio intencionado».
+
+**`/speckit-specify` de 003:**
+
+> Número 003, nombre corto carrito-articulos. Especificación 003 · Carrito: artículos e importes (issue
+> #4, responsable aggg15, revisa abcb5-ua). Alcance según docs/agrupamiento.md: añadir libros al
+> carrito, modificar cantidades (incluidos «+» y «−»), quitar artículos, importes de cada línea y total
+> calculados en el servidor con BigDecimal. La persistencia del carrito por usuario o visitante, la
+> expiración y la combinación al iniciar sesión son de 004 (abcb5-ua): 003 describe el carrito de la
+> sesión actual del visitante. Entradas: analysis/BookStore/BUSINESS_RULES.md (P0 RULE-004, RULE-005,
+> RULE-009, RULE-019, RULE-020, RULE-021, RULE-022, RULE-026; además RULE-001 y RULE-029),
+> docs/memoria.md §2.3 (revisión humana de las P0 de 003: 0 y −3 aceptados, línea nueva al repetir el
+> libro, «+»/«−» parten de la cantidad mostrada, € 0.00 con carrito vacío), docs/decisiones.md (D06:
+> euros, 2 decimales HALF_UP, el precio de venta redondeado es el importe unitario en 003; 2×55.1544
+> mostraba 110.31 y ahora 110.30; D08 CSRF y problem+json) y el contrato de 001 (precio de venta,
+> LibroResumen). Cada FR cita su RULE; los cambios deliberados respecto al legacy se marcan «Cambio
+> intencionado».
+
+Los prompts de 002 y 004 los añade `abcb5-ua`.
+
+### B. Incidencias de 001 y 003 y cómo se resolvieron
+
+| Incidencia | Causa | Solución | Dónde |
+|---|---|---|---|
+| El backend no compilaba en local («release version 25 not supported») | El JDK por defecto de la máquina era el 21 | Compilar con un JDK ≥ 25 (`JAVA_HOME`); la CI y las imágenes usan Temurin 25 | 001, D12 |
+| Tres pruebas de restricciones fallaban juntas | PostgreSQL aborta la transacción tras el primer error | Una prueba por restricción | 001, D07 |
+| Las pruebas del carrito daban 403 después de las de Catálogo | `csrf()` de spring-security-test sustituye el repositorio de tokens del contexto compartido | Enviar el token como el navegador: cookie `XSRF-TOKEN` y cabecera `X-XSRF-TOKEN`. Volvió a aparecer al juntar 002 con 003 y se pidió el mismo cambio en #18 | 003 (4.3); revisión de #18 |
+| La validación de esquema de Hibernate rechazaba `char(64)` | La columna se mapeaba como `varchar` | Tipo JDBC `CHAR` en la entidad | 003, `Carrito.java` |
+| `ContratoOpenApiIT` de 001 falló al añadir el carrito | Esperaba la lista exacta de operaciones | `hasItems`: comprueba las de 001 y admite otras | 003 |
+| El guion de validación de 003 escribía importes con coma | `printf` usa la configuración regional de la máquina | `LC_NUMERIC=C` en `tools/quickstart-003.sh` | 003, T036 |
+| `/speckit-analyze` de 003 se ejecutó después del backend | Se priorizó que la interfaz pudiera empezar contra una API probada | Anotado como desviación; las pruebas sí precedieron a la implementación | 003 (4.3) |
