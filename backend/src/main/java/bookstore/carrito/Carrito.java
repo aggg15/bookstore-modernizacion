@@ -8,6 +8,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import java.sql.Types;
+import java.time.Instant;
 import org.hibernate.annotations.JdbcTypeCode;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,6 +33,10 @@ class Carrito {
     @Column(name = "usuario_id", updatable = false)
     private Long usuarioId;
 
+    /** Último cambio: cuenta los 30 días de caducidad del carrito de visitante (004, FR-003). */
+    @Column(name = "actualizado_en", nullable = false)
+    private Instant actualizadoEn;
+
     /** En orden de alta (FR-009, RULE-031). */
     @OneToMany(mappedBy = "carrito", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id")
@@ -53,6 +58,11 @@ class Carrito {
 
     Optional<LineaCarrito> linea(long lineaId) {
         return lineas.stream().filter(l -> l.getId() == lineaId).findFirst();
+    }
+
+    /** Anota un cambio (añadir, cantidad, quitar); solo verlo no cuenta (FR-003). */
+    void tocar() {
+        actualizadoEn = Instant.now();
     }
 
     void anadir(LineaCarrito linea) {

@@ -7,8 +7,11 @@ import bookstore.catalogo.api.LibroParaCarrito;
 import bookstore.comun.errores.Conflicto;
 import bookstore.comun.errores.RecursoNoEncontrado;
 import jakarta.persistence.EntityManager;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.function.Consumer;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,16 +30,29 @@ class CarritoServicio {
     private final CarritoRepositorio carritos;
     private final CatalogoConsultas catalogo;
     private final EntityManager em;
+    private final Duration caducidad;
 
-    CarritoServicio(CarritoRepositorio carritos, CatalogoConsultas catalogo, EntityManager em) {
+    CarritoServicio(CarritoRepositorio carritos, CatalogoConsultas catalogo, EntityManager em,
+            @Value("${bookstore.carrito.caducidad-visitante:P30D}") Duration caducidad) {
         this.carritos = carritos;
         this.catalogo = catalogo;
         this.em = em;
+        this.caducidad = caducidad;
+    }
+
+    /**
+     * Un carrito de visitante sin cambios durante el plazo de caducidad se borra y se trata como
+     * inexistente (004, FR-003, research R2). Los de cuenta no caducan.
+     */
+    void descartarSiCaducado(Propietario propietario) {
+        if (propietario instanceof Propietario.Visitante v) {
+            carritos.borrarSiCaducado(v.hash(), Instant.now().minus(caducidad));
+        }
     }
 
     /** El carrito del propietario, o uno vacío con total 0.00 si aún no tiene (RULE-005). */
-    @Transactional(readOnly = true)
     CarritoVista obtener(Propietario propietario) {
+        descartarSiCaducado(propietario);
         return carritos.buscar(propietario).map(CarritoServicio::vista).orElseGet(() -> vista(List.of()));
     }
 
@@ -47,6 +63,7 @@ class CarritoServicio {
     CarritoVista anadir(Propietario propietario, long libroId, int cantidad) {
         LibroParaCarrito libro = catalogo.libroParaCarrito(libroId)
                 .orElseThrow(() -> new RecursoNoEncontrado("Libro no encontrado", "No existe el libro " + libroId + "."));
+        descartarSiCaducado(propietario);
         carritos.crearSiNoExiste(propietario);
         Carrito carrito = bloquear(propietario);
         carrito.lineaDelLibro(libroId).ifPresentOrElse(
@@ -59,6 +76,7 @@ class CarritoServicio {
                     carrito.anadir(new LineaCarrito(carrito, libro.id(), libro.titulo(), libro.miniatura(),
                             libro.precioVenta(), cantidad));
                 });
+        carrito.tocar();
         em.flush();
         return vista(carrito);
     }
@@ -77,6 +95,7 @@ class CarritoServicio {
         } else {
             linea.setCantidad(linea.getCantidad() - 1);
         }
+        carrito.tocar();
         em.flush();
         return vista(carrito);
     }
@@ -90,6 +109,7 @@ class CarritoServicio {
     CarritoVista quitar(Propietario propietario, long lineaId) {
         Carrito carrito = bloquear(propietario);
         carrito.quitar(carrito.linea(lineaId).orElseThrow(CarritoServicio::lineaNoEncontrada));
+        carrito.tocar();
         em.flush();
         return vista(carrito);
     }
@@ -98,12 +118,14 @@ class CarritoServicio {
     private CarritoVista cambiar(Propietario propietario, long lineaId, Consumer<LineaCarrito> cambio) {
         Carrito carrito = bloquear(propietario);
         cambio.accept(carrito.linea(lineaId).orElseThrow(CarritoServicio::lineaNoEncontrada));
+        carrito.tocar();
         em.flush();
         return vista(carrito);
     }
 
     /** Bloquea el carrito del propietario; si no tiene, ninguna línea es suya (RULE-022). */
     Carrito bloquear(Propietario propietario) {
+        descartarSiCaducado(propietario);
         return carritos.bloquear(propietario).orElseThrow(CarritoServicio::lineaNoEncontrada);
     }
 

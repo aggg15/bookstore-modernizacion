@@ -42,31 +42,31 @@ class CarritoControlador {
     @PostMapping("/lineas")
     ResponseEntity<CarritoVista> anadirAlCarrito(@Valid @RequestBody NuevaLinea nueva,
             HttpServletRequest peticion, HttpServletResponse respuesta) {
-        return sinCache(servicio.anadir(propietario(peticion, respuesta), nueva.libroId(), nueva.cantidad()));
+        return cambiado(peticion, respuesta, servicio.anadir(propietario(peticion, respuesta), nueva.libroId(), nueva.cantidad()));
     }
 
     @PostMapping("/lineas/{lineaId}/incremento")
     ResponseEntity<CarritoVista> incrementarLinea(@PathVariable long lineaId,
             HttpServletRequest peticion, HttpServletResponse respuesta) {
-        return sinCache(servicio.incrementar(propietario(peticion, respuesta), lineaId));
+        return cambiado(peticion, respuesta, servicio.incrementar(propietario(peticion, respuesta), lineaId));
     }
 
     @PostMapping("/lineas/{lineaId}/decremento")
     ResponseEntity<CarritoVista> decrementarLinea(@PathVariable long lineaId,
             HttpServletRequest peticion, HttpServletResponse respuesta) {
-        return sinCache(servicio.decrementar(propietario(peticion, respuesta), lineaId));
+        return cambiado(peticion, respuesta, servicio.decrementar(propietario(peticion, respuesta), lineaId));
     }
 
     @PutMapping("/lineas/{lineaId}/cantidad")
     ResponseEntity<CarritoVista> cambiarCantidad(@PathVariable long lineaId, @Valid @RequestBody NuevaCantidad nueva,
             HttpServletRequest peticion, HttpServletResponse respuesta) {
-        return sinCache(servicio.cambiarCantidad(propietario(peticion, respuesta), lineaId, nueva.cantidad()));
+        return cambiado(peticion, respuesta, servicio.cambiarCantidad(propietario(peticion, respuesta), lineaId, nueva.cantidad()));
     }
 
     @DeleteMapping("/lineas/{lineaId}")
     ResponseEntity<CarritoVista> quitarLinea(@PathVariable long lineaId,
             HttpServletRequest peticion, HttpServletResponse respuesta) {
-        return sinCache(servicio.quitar(propietario(peticion, respuesta), lineaId));
+        return cambiado(peticion, respuesta, servicio.quitar(propietario(peticion, respuesta), lineaId));
     }
 
     /** El visitante de la cookie; si la petición no trae una cookie válida, se emite una nueva. */
@@ -77,6 +77,16 @@ class CarritoControlador {
             return nuevo;
         });
         return new Propietario.Visitante(CookieCarrito.hash(token));
+    }
+
+    /**
+     * Respuesta de una operación que ha cambiado el carrito. Si es de un visitante, reemite su cookie
+     * con los 30 días completos (004, research R1): la cookie dura lo mismo que el carrito.
+     */
+    private ResponseEntity<CarritoVista> cambiado(HttpServletRequest peticion, HttpServletResponse respuesta,
+            CarritoVista carrito) {
+        cookie.leer(peticion).ifPresent(token -> cookie.escribir(respuesta, token));
+        return sinCache(carrito);
     }
 
     static ResponseEntity<CarritoVista> sinCache(CarritoVista carrito) {

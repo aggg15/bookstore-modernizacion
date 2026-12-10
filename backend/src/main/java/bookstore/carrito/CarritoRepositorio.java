@@ -1,6 +1,7 @@
 package bookstore.carrito;
 
 import jakarta.persistence.LockModeType;
+import java.time.Instant;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
@@ -34,6 +35,18 @@ interface CarritoRepositorio extends Repository<Carrito, Long> {
             case Propietario.Cuenta c -> buscarDeCuenta(c.usuarioId());
         };
     }
+
+    /** Borra el carrito de visitante si no ha cambiado desde {@code limite}: se trata como inexistente (R2). */
+    @Modifying
+    @Query(value = "delete from carrito where propietario_hash = :hash and actualizado_en < :limite",
+            nativeQuery = true)
+    int borrarSiCaducado(@Param("hash") String hash, @Param("limite") Instant limite);
+
+    /** Borra todos los carritos de visitante caducados; los de cuenta no caducan (FR-003). */
+    @Modifying
+    @Query(value = "delete from carrito where usuario_id is null and actualizado_en < :limite",
+            nativeQuery = true)
+    int borrarCaducados(@Param("limite") Instant limite);
 
     @Modifying
     @Query(value = """
