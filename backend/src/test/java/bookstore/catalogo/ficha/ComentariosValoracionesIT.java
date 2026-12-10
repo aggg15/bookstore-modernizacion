@@ -36,11 +36,12 @@ class ComentariosValoracionesIT extends FichaApiIT {
 
         assertThat(comentariosDel(4)).isEqualTo(antes + 1);
         var fila = jdbc.queryForMap("""
-                select c.creado_en, u.nombre_usuario from comentario c join usuario u on u.id = c.autor_id
-                where c.libro_id = 4 and c.texto = 'Muy útil'""");
+                select c.creado_en > ? as fecha_del_servidor, u.nombre_usuario
+                from comentario c join usuario u on u.id = c.autor_id
+                where c.libro_id = 4 and c.texto = 'Muy útil'""", java.sql.Timestamp.from(inicio));
         assertThat(fila.get("nombre_usuario")).isEqualTo("cliente1");
-        // La fecha la pone el servidor: la enviada se ignora.
-        assertThat(((java.time.OffsetDateTime) fila.get("creado_en")).toInstant()).isAfter(inicio);
+        // La fecha la pone el servidor: la enviada (2000-01-01) se ignora.
+        assertThat(fila.get("fecha_del_servidor")).isEqualTo(true);
         mvc.perform(get("/api/catalogo/libros/4")).andExpect(jsonPath("$.numComentarios").value(antes + 1));
     }
 
