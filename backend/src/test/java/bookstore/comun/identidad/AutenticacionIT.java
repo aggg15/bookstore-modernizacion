@@ -3,6 +3,7 @@ package bookstore.comun.identidad;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
@@ -158,6 +159,19 @@ class AutenticacionIT {
         Cookie sesion = iniciar("cliente1", CONTRASENA).andReturn().getResponse().getCookie("SESION");
         mvc.perform(delete("/api/sesion").cookie(sesion)).andExpect(status().isForbidden());
         mvc.perform(get("/api/sesion").cookie(sesion)).andExpect(jsonPath("$.usuario").value("cliente1"));
+    }
+
+    @Test
+    @DisplayName("FR-012 con sesión, el token CSRF no cambia en cada petición")
+    void csrfEstableConSesion() throws Exception {
+        Cookie sesion = iniciar("cliente1", CONTRASENA).andReturn().getResponse().getCookie("SESION");
+        Cookie xsrf = new Cookie("XSRF-TOKEN", UUID.randomUUID().toString());
+        mvc.perform(get("/api/carrito").cookie(sesion, xsrf)).andExpect(status().isOk())
+                .andExpect(header().stringValues(HttpHeaders.SET_COOKIE, everyItem(not(startsWith("XSRF-TOKEN=")))));
+        // Y una operación inmediatamente después, con el mismo token, se acepta.
+        mvc.perform(post("/api/carrito/lineas").cookie(sesion, xsrf).header("X-XSRF-TOKEN", xsrf.getValue())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"libroId\":1,\"cantidad\":1}"))
+                .andExpect(status().isOk());
     }
 
     @Test
