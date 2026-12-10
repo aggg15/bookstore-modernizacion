@@ -12,6 +12,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
+import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
 
 /**
  * Denegación por defecto (constitución V, research.md R7). Están abiertas las lecturas del catálogo
@@ -49,6 +50,10 @@ public class ConfiguracionSeguridad {
                 .csrf(c -> c.spa())
                 .addFilterBefore(new FiltroSesion(sesiones), AnonymousAuthenticationFilter.class)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                // El contexto de la sesión de 004 vive solo en la petición (FiltroSesion). Sin esto, la
+                // gestión de sesiones lo tomaría por un inicio de sesión nuevo en cada petición y rotaría
+                // el token CSRF cada vez (FR-012).
+                .securityContext(c -> c.securityContextRepository(new RequestAttributeSecurityContextRepository()))
                 .formLogin(f -> f.disable())
                 .httpBasic(b -> b.disable())
                 .logout(l -> l.disable())
