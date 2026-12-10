@@ -1,0 +1,107 @@
+# 002 · Ficha de libro: salida real de quickstart §1–§3 (T031)
+# Ejecución: 2026-12-10 15:16, Windows 11 + Docker Desktop; abcb5-ua. Rama 002-catalogo-ficha-libro @ 96df9f8.
+# Historia 3 (comentar y valorar) pendiente de la identidad de 004: sus pruebas aún no existen.
+
+## 1. Pruebas automáticas
+
+$ cd backend && ./mvnw verify   (en eclipse-temurin:25.0.5_8-jdk; Testcontainers con postgres:18.7-alpine3.25)
+Tests run: 11, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.catalogo.precio.CalculadoraPreciosTest
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.ModulosTest
+Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.catalogo.DestacadosApiIT
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.catalogo.ficha.TextosLegiblesIT
+Tests run: 11, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.catalogo.ficha.FichaLibroApiIT
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.catalogo.ficha.RestriccionesLibroIT
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.catalogo.ficha.PermisosFichaIT
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0 -- in RULE-016 la base de datos impide un tercer nivel, una categoría padre de sí misma y los ciclos
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.catalogo.CatalogoSoloLecturaIT
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.catalogo.MigracionCatalogoIT
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.catalogo.ContratoOpenApiIT
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.catalogo.BusquedaApiIT
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.catalogo.RelacionadasApiIT
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.catalogo.CategoriasApiIT
+Tests run: 54, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+  ✔ precio.CalculadoraPreciosTest · precioDeVenta(String, String, String)[1]
+  ✔ precio.CalculadoraPreciosTest · precioDeVenta(String, String, String)[2]
+  ✔ precio.CalculadoraPreciosTest · precioDeVenta(String, String, String)[3]
+  ✔ precio.CalculadoraPreciosTest · precioDeVenta(String, String, String)[4]
+  ✔ precio.CalculadoraPreciosTest · precioDeVenta(String, String, String)[5]
+  ✔ precio.CalculadoraPreciosTest · cadenasConDosDecimales
+  ✔ precio.CalculadoraPreciosTest · ahorro(String, String, String, String)[1]
+  ✔ precio.CalculadoraPreciosTest · ahorro(String, String, String, String)[2]
+  ✔ precio.CalculadoraPreciosTest · ahorro(String, String, String, String)[3]
+  ✔ precio.CalculadoraPreciosTest · ahorro(String, String, String, String)[4]
+  ✔ precio.CalculadoraPreciosTest · descuentoNulo
+  ✔ ficha.FichaLibroApiIT · tresComentariosSinResenas
+  ✔ ficha.FichaLibroApiIT · resenasPaginadas
+  ✔ ficha.FichaLibroApiIT · errores
+  ✔ ficha.FichaLibroApiIT · importesDelLibro1
+  ✔ ficha.FichaLibroApiIT · isbnDeDiez
+  ✔ ficha.FichaLibroApiIT · comentariosPaginados
+  ✔ ficha.FichaLibroApiIT · datosDeLaFicha
+  ✔ ficha.FichaLibroApiIT · libroOnce
+  ✔ ficha.FichaLibroApiIT · recuentos
+  ✔ ficha.FichaLibroApiIT · sinCategoria
+  ✔ ficha.FichaLibroApiIT · paginacionNoValida
+  ✔ ficha.PermisosFichaIT · resenasYComentariosDeSoloLectura
+  ✔ ficha.RestriccionesLibroIT · sinTitulo
+  ✔ ficha.RestriccionesLibroIT · descuentoFueraDeRango
+  ✔ ficha.RestriccionesLibroIT · isbnRepetido
+  ✔ ficha.RestriccionesLibroIT · precioNegativo
+  ✔ ficha.RestriccionesLibroIT · sinIsbn
+  ✔ ficha.TextosLegiblesIT · sinEfectosColaterales
+  ✔ ficha.TextosLegiblesIT · sinRestosDeEscapado
+  ✔ ficha.TextosLegiblesIT · conversiones
+
+$ cd frontend && npm test
+ Test Files  5 passed (5)
+      Tests  12 passed (12)
+
+$ cd frontend && E2E_BASE_URL=http://localhost:8000 npx playwright test e2e/ficha-libro.spec.ts --reporter=list
+
+Running 18 tests using 6 workers
+
+  ✓   1 [movil-375] › e2e\ficha-libro.spec.ts:26:3 › Ficha de libro › RULE-013 el ISBN se muestra con 10 caracteres y sin espacios (3.2s)
+  ✓   6 [movil-375] › e2e\ficha-libro.spec.ts:31:3 › Ficha de libro › RULE-001 la ficha del libro 1 coincide con el legacy: 26,67 € con 11,1 % y ahorro 3,33 € (2.9s)
+  ✓   5 [movil-375] › e2e\ficha-libro.spec.ts:64:3 › Ficha de libro › libro inexistente: 404 con mensaje y vuelta a la portada (4.3s)
+  ✓   3 [movil-375] › e2e\ficha-libro.spec.ts:54:3 › Ficha de libro › del listado de «Art» a la ficha y vuelta a la categoría (5.0s)
+  ✓   2 [movil-375] › e2e\ficha-libro.spec.ts:9:3 › Ficha de libro › RULE-026 importes del libro 2 en formato español: 63,08 € y 56,5 % (6.0s)
+  ✓   4 [movil-375] › e2e\ficha-libro.spec.ts:40:3 › Ficha de libro › RULE-018 el libro 11 muestra sus comentarios en orden y su reseña, sin editar ni borrar (6.3s)
+  ✓   7 [tableta-768] › e2e\ficha-libro.spec.ts:26:3 › Ficha de libro › RULE-013 el ISBN se muestra con 10 caracteres y sin espacios (2.4s)
+  ✓   9 [tableta-768] › e2e\ficha-libro.spec.ts:31:3 › Ficha de libro › RULE-001 la ficha del libro 1 coincide con el legacy: 26,67 € con 11,1 % y ahorro 3,33 € (2.6s)
+  ✓   8 [tableta-768] › e2e\ficha-libro.spec.ts:9:3 › Ficha de libro › RULE-026 importes del libro 2 en formato español: 63,08 € y 56,5 % (5.5s)
+  ✓  11 [tableta-768] › e2e\ficha-libro.spec.ts:54:3 › Ficha de libro › del listado de «Art» a la ficha y vuelta a la categoría (2.9s)
+  ✓  10 [tableta-768] › e2e\ficha-libro.spec.ts:40:3 › Ficha de libro › RULE-018 el libro 11 muestra sus comentarios en orden y su reseña, sin editar ni borrar (5.2s)
+  ✓  12 [tableta-768] › e2e\ficha-libro.spec.ts:64:3 › Ficha de libro › libro inexistente: 404 con mensaje y vuelta a la portada (2.8s)
+  ✓  14 [escritorio-1280] › e2e\ficha-libro.spec.ts:26:3 › Ficha de libro › RULE-013 el ISBN se muestra con 10 caracteres y sin espacios (1.5s)
+  ✓  15 [escritorio-1280] › e2e\ficha-libro.spec.ts:31:3 › Ficha de libro › RULE-001 la ficha del libro 1 coincide con el legacy: 26,67 € con 11,1 % y ahorro 3,33 € (1.6s)
+  ✓  13 [escritorio-1280] › e2e\ficha-libro.spec.ts:9:3 › Ficha de libro › RULE-026 importes del libro 2 en formato español: 63,08 € y 56,5 % (4.6s)
+  ✓  17 [escritorio-1280] › e2e\ficha-libro.spec.ts:54:3 › Ficha de libro › del listado de «Art» a la ficha y vuelta a la categoría (2.7s)
+  ✓  18 [escritorio-1280] › e2e\ficha-libro.spec.ts:64:3 › Ficha de libro › libro inexistente: 404 con mensaje y vuelta a la portada (2.4s)
+  ✓  16 [escritorio-1280] › e2e\ficha-libro.spec.ts:40:3 › Ficha de libro › RULE-018 el libro 11 muestra sus comentarios en orden y su reseña, sin editar ni borrar (5.0s)
+
+  18 passed (26.1s)
+
+## 2. Comparación con el legacy (http://localhost:8088), los 60 libros
+
+$ python3 -I docs/evidencias/002-comparar-legacy.py
+Legacy: http://localhost:8088   Pila nueva: http://localhost:8000   Libros: 60
+
+✔ libro 1: legacy € 30.00 · € 11.10 · € 26.67 · 1 com. · 1 res. | nueva 30.00 · 11.10 % · 26.67 · ahorro 3.33
+✔ libro 2: legacy € 145.00 · € 56.50 · € 63.08 · 1 com. · 1 res. | nueva 145.00 · 56.50 % · 63.08 · ahorro 81.92
+✔ libro 11: legacy € 70.35 · € 21.60 · € 55.15 · 4 com. · 1 res. | nueva 70.35 · 21.60 % · 55.15 · ahorro 15.20
+
+60 de 60 libros coinciden en precio de lista, descuento, precio de venta, categoría y recuentos.
+
+## 3. Permisos (API, a través del proxy)
+
+# RULE-018: reseñas nunca 2xx
+$ curl -X DELETE localhost:8000/api/catalogo/libros/1/resenas/0 → 403
+$ curl -X POST localhost:8000/api/catalogo/libros/1/resenas → 403
+$ curl -X PUT localhost:8000/api/catalogo/libros/1/resenas/0 → 403
+# RULE-010 (historia 3 aún no implementada): sin sesión no se guarda nada; hoy responde 403 porque la
+# configuración de 001 deniega toda escritura. Con la identidad de 004 pasará a 401 (T024).
+$ curl -X POST localhost:8000/api/catalogo/libros/4/comentarios → 403
+$ curl -X PUT localhost:8000/api/catalogo/libros/4/valoracion → 403
+$ comentarios del libro 4 tras los intentos: 1
