@@ -85,7 +85,7 @@ Son una transacción corta por operación, con la fila del carrito bloqueada.
 | IV. Importes exactos en el servidor | `numeric(10,2)`, `BigDecimal` con escala 2. El importe unitario sale de `CalculadoraPrecios` (D06). Línea y total se calculan en `CalculadoraImportesCarrito`. El cliente solo envía `libroId` y `cantidad` (R5). | ✅ |
 | V. Seguridad en el backend | Denegación por defecto; se abren solo las 6 operaciones. CSRF por cookie. Cookie `CARRITO` `HttpOnly` con su hash en la base de datos. 404 sin revelar carritos ajenos. `no-store` (R7). | ✅ |
 | VI. Calidad comprobable | Testcontainers, concurrencia, propiedades y Playwright con axe en tres anchos. Migración en el rango V20–V29. Estados de carga, error y vacío explícitos. | ✅ |
-| VII. Especificar antes de construir | Spec aclarada (`003-clarify`) con 6 decisiones. La frontera con 004 se comunicó en #4 y se registra en `docs/decisiones.md` cuando `abcb5-ua` la confirme (R3). | ✅ |
+| VII. Especificar antes de construir | Spec aclarada (`003-clarify`) con 6 decisiones. La frontera con 004 es D13, confirmada por `abcb5-ua` en #4 (R3). | ✅ |
 
 **Revisión tras el diseño (fase 1)**: sin cambios. El contrato no acepta importes, el modelo tiene las
 restricciones en la base de datos (`check`, `unique`) y la única dependencia entre módulos es

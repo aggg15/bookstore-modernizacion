@@ -189,7 +189,7 @@ Otras comprobaciones:
   SHA-256, así que el carrito sobrevive a un reinicio sin que quien lea la base pueda suplantar a
   nadie.
   - **Frontera con 004:** hacer duradero el identificador, la caducidad, el usuario y la combinación al
-    iniciar sesión son de 004. Pendiente de registrarla como D13 cuando `abcb5-ua` la confirme.
+    iniciar sesión son de 004. Es D13, confirmada por `abcb5-ua` en #4.
 - **Concurrencia** (research R4):
   - el alta del carrito usa `insert … on conflict do nothing`;
   - cada cambio bloquea la fila del carrito y parte de la cantidad guardada, lo que corrige el doble
@@ -244,7 +244,7 @@ Otras comprobaciones:
 | `/speckit-tasks` | `b2ec927`, `93f12fb` | 43 tareas en dos pistas paralelas: backend (`aggg15`) e interfaz (`abcb5-ua`), `reparto.md` |
 | Backend: pruebas (`aggg15`) | `b70cbae`, `4d08468`, `8b1c07a` | Cada commit de pruebas va antes de la implementación que las satisface |
 | Backend: implementación (`aggg15`) | `00270a7`, `f10d128`, `f59d16c`, `906d224`, `e4888ee`, `c56b8b4`, `e1c8e41`, `970a172`, `5e3e97b`, `904be50`, `2e87588`, `29f0ccf`, `075d5e3` | Un commit por tarea (T002–T029) |
-| `/speckit-analyze` | `4ad1bd2`, `4981a30` | Sin críticos; 4 hallazgos corregidos y 2 abiertos (D13, y el orden del análisis) |
+| `/speckit-analyze` | `4ad1bd2`, `4981a30` | Sin críticos; 5 hallazgos resueltos (D13 incluida) y 1 anotado: el orden del análisis |
 | Interfaz (`abcb5-ua`) | pendiente | Rama `003-frontend-carrito`, con PR hacia `003-carrito-articulos` |
 
 - **Desviación de proceso:** `/speckit-analyze` se ejecutó después de implementar el backend, no antes,
