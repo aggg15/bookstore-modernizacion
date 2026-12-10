@@ -31,7 +31,7 @@ class TextosLegiblesIT extends FichaApiIT {
                 .isPositive();
         assertThat(jdbc.queryForObject("select count(*) from libro where descripcion like '%it’s nearly impossible%'", Long.class))
                 .isEqualTo(1);
-        assertThat(jdbc.queryForObject("select count(*) from libro where descripcion like '%Velázquez’s%'", Long.class))
+        assertThat(jdbc.queryForObject("select count(*) from libro where descripcion like '%Velásquez’s masterpiece%'", Long.class))
                 .isEqualTo(1);
         assertThat(jdbc.queryForObject("select count(*) from libro where descripcion like '%present—indexed%'", Long.class))
                 .isEqualTo(1);
