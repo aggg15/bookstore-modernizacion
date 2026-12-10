@@ -37,6 +37,21 @@ y la revisión de las reglas P0 en `docs/memoria.md` §2.3. Los ejemplos usan lo
 legacy (`WEB-INF/descr/sql/data.sql`). Los comportamientos marcados «comprobado» se han visto en el
 legacy en ejecución el 2026-12-09 y el 2026-12-10.
 
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: ¿Qué datos de cada libro deben aparecer en los listados del catálogo (categoría, destacados y
+  búsqueda)? → A: título, autores, precio de venta (D06) y miniatura de portada.
+- Q: ¿La búsqueda por autor debe usar los nombres de los autores asociados a cada libro, ya que la
+  columna de texto `AUTHORS_LIST` que usa el legacy nunca se rellena en los datos iniciales? → A: sí,
+  se busca en los nombres de los autores asociados (cambio intencionado).
+- Q: ¿La jerarquía de categorías debe limitarse a dos niveles (categoría principal y subcategoría)? →
+  A: sí, dos niveles; una subcategoría no puede tener subcategorías.
+- Q: ¿Cada categoría y cada búsqueda deben tener su propia página con dirección propia, que se pueda
+  guardar, compartir y recargar y que respete el botón Atrás? → A: sí, páginas propias, incluida la
+  página de resultados en la que se está.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Recorrer el catálogo por categorías desde la portada (Priority: P1)
@@ -132,10 +147,12 @@ The Quest for a Caravaggio Masterpiece».
 
 1. **Given** el catálogo inicial, **When** un visitante busca «caravaggio», **Then** obtiene «The Lost
    Painting: The Quest for a Caravaggio Masterpiece». No se distingue entre mayúsculas y minúsculas.
-2. **Given** el catálogo inicial, **When** busca el comienzo de un ISBN, como «0471» (presente, por
-   ejemplo, en «0471241091»), **Then** obtiene los libros cuyo ISBN lo contiene.
-3. **Given** el catálogo inicial, **When** busca el nombre de un autor, como «McMorrough», **Then**
-   obtiene sus libros.
+2. **Given** el catálogo inicial, **When** busca un fragmento de ISBN, como «0471», **Then** obtiene
+   los libros cuyo ISBN lo contiene: solo «Architectural Graphic Standards for Residential
+   Construction» (ISBN 0471241091).
+3. **Given** el catálogo inicial, **When** busca el nombre de un autor, como «mcmorrough», **Then**
+   obtiene sus libros: «Materials, Structures, and Standards : All the Details Architects Need to Know
+   But Can Never Find».
 4. **Given** un texto que no aparece en ningún libro, **When** se busca, **Then** se muestra un mensaje
    claro de que no hay resultados.
 5. **Given** un texto con «%» o «_», **When** se busca, **Then** esos caracteres se buscan tal cual y
@@ -160,6 +177,8 @@ The Quest for a Caravaggio Masterpiece».
   (RULE-027). Los espacios al principio y al final del texto se ignoran.
 - **ISBN guardados con espacio final:** 41 de los 60 ISBN del legacy lo tienen (RULE-013). Una
   búsqueda por ISBN los encuentra igual, porque se normalizan al cargar los datos.
+- **Libro sin miniatura:** si falta la imagen, se muestra un marcador genérico con el título como
+  texto alternativo. El listado no se rompe.
 - **Fallo del servicio:** si no se puede cargar una lista, se muestra un mensaje de error comprensible
   y la opción de reintentar, nunca una página en blanco ni detalles técnicos.
 
@@ -189,8 +208,13 @@ The Quest for a Caravaggio Masterpiece».
   - **Cambio intencionado:** en el legacy, los libros solo cuelgan de subcategorías y cada categoría
     cuenta solo sus libros directos (RULE-007), así que una raíz muestra «There are no books yet».
   - *Motivo:* una categoría principal vacía rompe la navegación.
-- **FR-005**: Cada libro de un listado (por categoría, destacados o búsqueda) DEBE mostrar al menos su
-  título y llevar a su ficha (002).
+- **FR-005**: Cada libro de un listado (por categoría, destacados o búsqueda) DEBE mostrar su título,
+  sus autores, su precio de venta y su miniatura de portada, y llevar a su ficha (002).
+  - El precio de venta es el de RULE-001 con la escala y el redondeo de D06 (euros, 2 decimales,
+    HALF_UP), calculado en el servidor.
+  - **Cambio intencionado:** los listados del legacy (`pwu7`, `pwu8`, `pwu11`) solo muestran el
+    título.
+  - *Motivo:* con el precio y la portada, el visitante puede comparar sin abrir cada ficha.
 - **FR-006**: La página de una categoría DEBE mostrar sus categorías relacionadas, por orden
   alfabético, como enlaces a cada una. Si no tiene ninguna, el bloque no aparece.
   - La relación es dirigida: se muestran las que la categoría tiene registradas como relacionadas.
@@ -203,13 +227,18 @@ The Quest for a Caravaggio Masterpiece».
   sesión (RULE-027).
   - **Cambio intencionado:** en el legacy la búsqueda solo existe en la vista de administración (O05).
   - *Motivo:* la tienda es pública y la búsqueda está en el alcance acordado de 001.
-- **FR-008**: La búsqueda DEBE encontrar los libros cuyo título, ISBN o lista de autores contiene el
-  texto escrito, sin distinguir mayúsculas, ignorando los espacios al principio y al final. Si el texto
-  queda vacío, devuelve todo el catálogo (RULE-027).
+- **FR-008**: La búsqueda DEBE encontrar los libros cuyo título, ISBN o nombre de alguno de sus autores
+  contiene el texto escrito, sin distinguir mayúsculas, ignorando los espacios al principio y al final.
+  Si el texto queda vacío, devuelve todo el catálogo (RULE-027).
   - **Cambio intencionado:** el legacy usa tres campos separados combinados con AND; aquí hay un único
     texto que coincide si aparece en cualquiera de los tres.
   - *Motivo:* es el buscador habitual de una tienda pública. El criterio de coincidencia (contiene, sin
     distinguir mayúsculas) se conserva.
+  - **Cambio intencionado:** el legacy busca los autores en la columna de texto `AUTHORS_LIST`
+    (`pwu3.descr`, parámetro `p2`), que `data.sql` nunca rellena, así que buscar por autor no
+    encuentra ningún libro. Aquí se busca en los nombres de los autores asociados al libro (69
+    autores, 70 relaciones libro–autor).
+  - *Motivo:* es lo que la búsqueda pretende y usa datos que sí existen.
 - **FR-009**: Los caracteres «%» y «_» del texto buscado DEBEN tratarse como texto literal (RULE-027).
   - **Cambio intencionado:** corrige el defecto de la tarjeta, donde actúan como comodines (SEC-020).
 - **FR-010**: Los resultados DEBEN mostrarse en páginas de 10 (RULE-030 para `pwu3`, conservada),
@@ -223,14 +252,21 @@ The Quest for a Caravaggio Masterpiece».
 - **FR-012**: El catálogo DEBE contener los datos del legacy: 60 libros, 14 categorías con su
   jerarquía (4 raíces y 10 subcategorías), los autores y su relación con los libros, las 23 relaciones
   entre categorías y la marca de destacado.
-- **FR-013**: Los ISBN DEBEN guardarse sin espacios al principio ni al final (RULE-013: 41 de los 60
-  ISBN del legacy tienen un espacio final).
+- **FR-013**: Los ISBN, los títulos, los nombres de autor y los nombres de categoría DEBEN guardarse sin
+  espacios al principio ni al final (RULE-013).
+  - En los datos del legacy tienen espacios sobrantes 41 de los 60 ISBN, 55 de los 60 títulos, 50 de
+    los 69 nombres de autor y 1 de los 14 nombres de categoría.
   - **Cambio intencionado:** normalización de datos, documentada en la carga.
-- **FR-014**: La jerarquía de categorías DEBE ser válida: cada categoría tiene como mucho un padre, no
-  puede ser su propio padre y no puede haber ciclos. Ningún dato del catálogo que rompa estas
-  condiciones se acepta (RULE-016).
+- **FR-014**: La jerarquía de categorías DEBE tener dos niveles: cada categoría es raíz (sin padre) o
+  subcategoría de una raíz. Una subcategoría no puede tener subcategorías, así que una categoría no
+  puede ser su propio padre ni formar ciclos. Ningún dato del catálogo que rompa estas condiciones se
+  acepta (RULE-016).
   - **Cambio intencionado:** el legacy impide que una categoría sea su propio padre, pero permite
-    ciclos. Se comprobó en la aplicación el ciclo 1 → 9 → 1 (`docs/memoria.md` §2.3).
+    ciclos y cualquier profundidad. Se comprobó en la aplicación el ciclo 1 → 9 → 1 (`docs/memoria.md`
+    §2.3).
+  - *Motivo:* los datos del legacy tienen exactamente dos niveles (4 raíces y 10 subcategorías) y el
+    catálogo es de solo lectura, así que no se pierde nada. Con dos niveles los ciclos son imposibles
+    por construcción.
 
 **Mantenimiento del catálogo (fuera de alcance)**
 
@@ -252,6 +288,14 @@ The Quest for a Caravaggio Masterpiece».
   detalles técnicos.
 - **FR-018**: Toda la navegación del catálogo DEBE poder hacerse solo con el teclado y DEBE poder
   usarse en pantallas de móvil, tableta y escritorio.
+- **FR-019**: La portada, la página de cada categoría y cada búsqueda DEBEN tener una dirección propia
+  que identifique lo que se ve: la categoría o el texto buscado y la página de resultados. Abrir,
+  recargar o compartir esa dirección muestra lo mismo, y el botón Atrás del navegador vuelve a la
+  vista anterior.
+  - Conserva la página de categoría propia del legacy (`page16`). **Cambio intencionado:** la lista de
+    libros de una categoría deja de mostrarse dentro de la portada (`page14`, bloque «Book List»).
+  - *Motivo:* las páginas del catálogo se pueden enlazar e indexar (P01) y el recorrido es
+    predecible.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -261,13 +305,15 @@ The Quest for a Caravaggio Masterpiece».
   - autores;
   - la categoría a la que pertenece (como mucho una, y siempre una subcategoría en los datos
     iniciales);
-  - la marca de destacado.
+  - la marca de destacado;
+  - su precio de venta (calculado a partir del precio de lista y el descuento, RULE-001 y D06);
+  - su miniatura de portada.
 
-  El precio, la descripción y el resto de su ficha son de 002.
+  La descripción, la portada grande, las reseñas, los comentarios y el resto de la ficha son de 002.
 - **Categoría**: agrupa libros. Tiene:
   - un nombre;
-  - un padre opcional (sin padre, es raíz);
-  - sus subcategorías;
+  - un padre opcional: sin padre es raíz; con padre es subcategoría, y su padre es siempre una raíz;
+  - sus subcategorías (solo las raíces tienen);
   - un conjunto de categorías relacionadas.
 - **Autor**: persona que firma uno o varios libros. Un libro puede tener varios autores.
 - **Relación entre categorías**: vínculo dirigido «A está relacionada con B», que se muestra en la
@@ -280,8 +326,8 @@ The Quest for a Caravaggio Masterpiece».
 - **SC-001**: Desde la portada, un visitante llega a la lista de libros de cualquier subcategoría en
   2 selecciones como máximo (categoría raíz y subcategoría).
 - **SC-002**: Después de cargar los datos están el 100 % de los libros (60), las categorías (14) y
-  las relaciones entre categorías (23) del legacy, y ningún ISBN tiene espacios al principio ni al
-  final.
+  las relaciones entre categorías (23) del legacy, y ningún ISBN, título, nombre de autor ni nombre de
+  categoría tiene espacios al principio ni al final.
 - **SC-003**: Para los datos iniciales, el bloque de destacados y la lista de libros de cada
   subcategoría muestran los mismos títulos y en el mismo orden que el legacy en ejecución.
 - **SC-004**: Ninguna categoría raíz con subcategorías se muestra vacía. En el legacy se muestran
@@ -294,6 +340,8 @@ The Quest for a Caravaggio Masterpiece».
   `docs/trazabilidad.md`, y las que no están descartadas tienen una prueba automática que las nombra.
 - **SC-008**: Los recorridos de portada, categoría y búsqueda se pueden completar solo con el teclado,
   y en anchos de móvil, tableta y escritorio sin desplazamiento horizontal.
+- **SC-009**: El 100 % de las direcciones de categoría y de búsqueda, abiertas en una ventana nueva,
+  muestran la misma categoría o los mismos resultados y la misma página que cuando se copiaron.
 
 ## Assumptions
 
@@ -305,14 +353,11 @@ The Quest for a Caravaggio Masterpiece».
   001 (Identidad no se moderniza; la pieza mínima es de 004). El catálogo funciona igual con sesión y
   sin ella.
 - **Ficha del libro:** su contenido es de 002. 001 solo garantiza que cada listado lleva a ella.
-- **Contenido de los listados:** los listados muestran el título del libro, como el legacy. Que
-  muestren además el precio o la portada se decide en 002 o con `/speckit-clarify`, una vez cerrado
-  P04.
 - **Recuento de libros (RULE-007):** el número de libros por categoría solo aparece en la
   administración del legacy. 001 no lo muestra; solo lo usa para que una raíz incluya los libros de sus
   subcategorías (FR-004).
-- **Tienda pública e indexable (P01):** el catálogo es público y sus páginas deberían poder indexarse.
-  La tecnología que lo garantiza se decide en el plan.
+- **Tienda pública e indexable (P01):** el catálogo es público y sus páginas, con dirección propia
+  (FR-019), deben poder indexarse. La tecnología que lo garantiza se decide en el plan.
 - **Base común:** 001 también aporta la base técnica común que usan 002–004 (aplicación, interfaz,
   despliegue y carga inicial del catálogo). Según el reparto acordado en la PR #17
   (`docs/agrupamiento.md`), la interfaz base, el despliegue y el primer recorrido automático los
