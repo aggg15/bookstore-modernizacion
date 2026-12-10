@@ -64,7 +64,7 @@ class SesionCarritoIT extends ApiCarritoIT {
 
     @Test
     @DisplayName("RULE-022 al cerrar sesión el navegador queda como un visitante nuevo y la cuenta conserva su carrito")
-    void cerrarSesion() throws Exception {
+    void dejaUnVisitanteNuevo() throws Exception {
         Cookie s = sesion("cliente1");
         anadir(s, 1, 2).andExpect(status().isOk());
 
