@@ -13,7 +13,7 @@
 
 ## Completitud de los requisitos
 
-- [ ] No quedan marcadores [NEEDS CLARIFICATION]
+- [x] No quedan marcadores [NEEDS CLARIFICATION]
 - [x] Los requisitos se pueden probar y no son ambiguos
 - [x] Los criterios de éxito son medibles
 - [x] Los criterios de éxito no dependen de la tecnología
@@ -31,5 +31,5 @@
 
 ## Notas
 
-- Quedan 3 marcadores (redondeo P04, regla de valoración RULE-006 en FR-020 y en el escenario 3.6): se resuelven con `/speckit-clarify`.
+- Los 3 marcadores se resolvieron con `/speckit-clarify` el 2026-12-10 (ver *Clarifications*).
 - Cada FR cita su regla; los cambios respecto al legacy están marcados «Cambio intencionado».

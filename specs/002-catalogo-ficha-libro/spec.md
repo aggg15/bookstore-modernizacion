@@ -4,7 +4,7 @@
 
 **Creada**: 2026-12-10
 
-**Estado**: Borrador
+**Estado**: Aclarada (`002-clarify`)
 
 **Issue**: #3 · **Responsable**: `abcb5-ua` · **Revisor**: `aggg15`
 
@@ -17,6 +17,31 @@ extraídas del legacy (`analysis/BookStore/BUSINESS_RULES.md`) y de la revisión
 014, 018, 023, 026, 030, 031), `analysis/BookStore/DATA_OBJECTS.md`, `docs/decisiones.md` (O01, O02,
 O03, O06; P04), `docs/memoria.md` §2.3 y la ficha del legacy (`page21`: unidades `dau3`, `pwu5`,
 `pwu6`, `enu12`; reseñas en `page69`/`pwu16`).
+
+## Clarifications
+
+### Session 2026-12-10
+
+Decisiones de `abcb5-ua` como responsable de 002. La de P04 es común con 003 y queda pendiente de que
+`aggg15` la confirme en la revisión de la PR; si 003 decide otra cosa, se enmienda aquí.
+
+- Q: ¿Moneda, escala y redondeo del precio de venta y del ahorro (P04)? → A: euros; el precio de venta
+  se redondea a 2 decimales con redondeo «mitad hacia arriba» (HALF_UP) en el momento de calcularlo,
+  y el ahorro es el precio de lista menos ese precio ya redondeado. El precio redondeado es el que
+  ve el cliente y el que se propone a 003 como importe unitario de la línea, para que líneas y total
+  cuadren (RULE-001, RULE-002, RULE-005, RULE-026).
+- Q: ¿Cómo se muestran el descuento y los importes? → A: en formato español: importes con dos
+  decimales, coma decimal y símbolo detrás («26,67 €», «1.234,50 €»); el descuento como porcentaje con
+  los decimales que tenga («11,1 %», «56,5 %») (RULE-026, Cambio intencionado).
+- Q: ¿Se muestra el ahorro en la ficha pública? → A: sí, junto al precio de venta (RULE-002, Cambio
+  intencionado).
+- Q: ¿Qué puede hacer un visitante sin sesión en la ficha? → A: consultar todo (datos, importes,
+  valoración, comentarios y reseñas); comentar y valorar exigen sesión y el servidor lo comprueba.
+  Añadir al carrito como visitante lo decide 004 (RULE-010).
+- Q: ¿Cómo se calcula la valoración del libro? → A: media de todos los votos, con un voto por usuario
+  y libro (votar otra vez sustituye el voto anterior), mostrada con un decimal junto al número de
+  votos. La semisuma del legacy no se conserva (RULE-006, Cambio intencionado). En la semilla ningún
+  libro tiene valoración, así que no hay notas que migrar.
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
@@ -102,8 +127,9 @@ comprobar que suben el recuento y la media; repetir sin sesión y comprobar el r
 5. **Dado** un libro sin valoraciones, **cuando** un usuario lo valora con 4, **entonces** la
    valoración del libro es 4 (RULE-006).
 6. **Dado** un libro con valoración 4, **cuando** otro usuario lo valora con 1, **entonces** la
-   valoración del libro es [NEEDS CLARIFICATION: ¿se conserva la semisuma del legacy (2,5) o se pasa a
-   la media de todos los votos con un voto por usuario?] (RULE-006).
+   valoración del libro es 2,5 (media de 4 y 1), con 2 votos (RULE-006, Cambio intencionado).
+7. **Dado** un usuario que ya valoró un libro con 4, **cuando** lo vuelve a valorar con 2,
+   **entonces** su voto se sustituye y el número de votos no cambia (RULE-006).
 
 ---
 
@@ -137,10 +163,12 @@ comprobar que suben el recuento y la media; repetir sin sesión y comprobar el r
   precio de lista (RULE-001). *Cambio intencionado*: en el legacy se queda sin precio.
 - **FR-004**: La ficha DEBE mostrar el ahorro, igual al precio de lista menos el precio de venta
   (RULE-002). *Cambio intencionado*: el legacy lo calcula pero no lo muestra al cliente.
-- **FR-005**: Los importes DEBEN calcularse con [NEEDS CLARIFICATION: moneda, escala y modo de
-  redondeo del precio de venta y del ahorro, P04, coordinado con 003] (RULE-001, RULE-026).
-- **FR-006**: El descuento DEBE mostrarse como porcentaje (por ejemplo, «11,1 %») y los importes como
-  moneda con dos decimales (RULE-026). *Cambio intencionado*: el legacy muestra el descuento como
+- **FR-005**: Los importes son en euros. El precio de venta DEBE redondearse a 2 decimales con
+  redondeo «mitad hacia arriba» al calcularse (63,075 → 63,08), y el ahorro DEBE ser el precio de
+  lista menos el precio de venta ya redondeado (30 − 26,67 = 3,33). El cálculo es exacto, sin coma
+  flotante binaria (RULE-001, RULE-002, RULE-026; P04).
+- **FR-006**: El descuento DEBE mostrarse como porcentaje (por ejemplo, «11,1 %») y los importes en
+  formato español con dos decimales («26,67 €», «1.234,50 €») (RULE-026). *Cambio intencionado*: el legacy muestra el descuento como
   moneda («€ 11.10»).
 - **FR-007**: El ISBN DEBE mostrarse sin espacios iniciales ni finales y con 10 caracteres para los
   60 libros migrados (RULE-013). La normalización la hace la migración del catálogo de 001; esta
@@ -179,8 +207,10 @@ comprobar que suben el recuento y la media; repetir sin sesión y comprobar el r
   *Cambio intencionado*: el legacy no registra el autor.
 - **FR-019**: Una valoración DEBE ser un entero entre 1 y 5, y el sistema DEBE rechazar cualquier otro
   valor (RULE-011). *Cambio intencionado*: el legacy solo lo limita en el desplegable.
-- **FR-020**: La valoración del libro DEBE calcularse como [NEEDS CLARIFICATION: semisuma del legacy o
-  media de todos los votos con un voto por usuario] (RULE-006).
+- **FR-020**: La valoración del libro DEBE ser la media de los votos de todos los usuarios, con un
+  voto por usuario y libro; un voto nuevo del mismo usuario sustituye al anterior. Se muestra con un
+  decimal y con el número de votos, o «Sin valoraciones» si no hay ninguno (RULE-006). *Cambio
+  intencionado*: el legacy hace la semisuma con la nota anterior y no limita los votos.
 - **FR-021**: Los comentarios no se PUEDEN editar ni borrar desde el catálogo, como en el legacy
   (RULE-012).
 
@@ -204,7 +234,7 @@ comprobar que suben el recuento y la media; repetir sin sesión y comprobar el r
 - **Autor**: nombre. Un libro tiene uno o más autores; un autor puede tener varios libros.
 - **Comentario**: texto, fecha de alta, libro y autor (usuario).
 - **Reseña editorial**: texto, revisor y fecha; pertenece a un libro. Solo lectura en este alcance.
-- **Valoración**: valor 1–5 que da un usuario a un libro.
+- **Valoración**: valor 1–5 que da un usuario a un libro; como mucho una por usuario y libro.
 
 ## Criterios de éxito *(obligatorio)*
 
@@ -212,6 +242,7 @@ comprobar que suben el recuento y la media; repetir sin sesión y comprobar el r
 
 - **SC-001**: Para los 60 libros migrados, el precio de lista, el descuento, el precio de venta y el
   ahorro de la ficha coinciden con el legacy redondeado a dos decimales (incluidos 26,67 € y 63,08 €).
+  Los casos frontera 63,075 y 55,1544 se redondean a 63,08 y 55,15.
 - **SC-002**: Los 60 ISBN se muestran con 10 caracteres y ninguno tiene espacios (hoy 41 tienen 11).
 - **SC-003**: Los recuentos de comentarios y reseñas de los 60 libros coinciden con la semilla del
   legacy (88 comentarios y 60 reseñas en total).
