@@ -486,7 +486,7 @@ Cada fase tiene su hito y su issue en GitHub (#8–#11 y #1–#5).
 | Líneas generadas | 10.032 | 8.780 |
 | PR abiertas como autor | 10 | 6 |
 | PR de otro revisadas | 6 | 9 |
-| Horas | _pendiente: la anota `aggg15`_ | 58 h (estimadas) |
+| Horas | 15–20 h (estimadas) | 58 h (estimadas) |
 
 Las líneas generadas son:
 - la salida del plugin en `analysis/`;
