@@ -99,7 +99,7 @@ echo "== Tamaño"
 total=0
 for z in "$SALIDA/$PROYECTO.zip" "$SALIDA/$DEMO.zip"; do
   [[ -f $z ]] || continue
-  b=$(stat -f %z "$z" 2>/dev/null || stat -c %s "$z")
+  b=$(wc -c < "$z" | tr -d ' ')   # portable: stat -f es de BSD y en GNU falla
   total=$((total + b)); echo "   $(basename "$z"): $((b / 1024 / 1024)) MB ($b bytes)"
 done
 [[ $total -le $((100 * 1024 * 1024)) ]] && bien "total $((total / 1024 / 1024)) MB ≤ 100 MB" \
