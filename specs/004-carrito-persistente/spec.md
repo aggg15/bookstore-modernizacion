@@ -54,6 +54,14 @@ de `docs/decisiones.md`:
   el mismo libro está en los dos? → A: Se juntan las líneas. Si un libro está en los dos, se suman
   las cantidades y la línea conserva el importe unitario que tenía en la cuenta (FR-006, P03).
 
+Sesión de `/speckit-clarify`:
+
+- Q: ¿Cuánto debe durar la sesión de un cliente que ha iniciado sesión? → A: Se cierra tras 30
+  minutos sin actividad o al cerrar el navegador; no hay «Recordarme» (FR-009).
+- Q: Después de iniciar sesión, ¿adónde debe llevar la tienda al cliente? → A: A la página desde la
+  que pulsó «Iniciar sesión», que ya muestra que está identificado; si la combinación ajustó algo, el
+  aviso sale allí (FR-005, FR-007).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - El carrito del visitante sigue ahí al volver (Priority: P1)
@@ -100,8 +108,8 @@ sesión con el mismo cliente en otro navegador y ver el mismo carrito.
 **Acceptance Scenarios**:
 
 1. **Given** un cliente de prueba sin sesión, **When** introduce su usuario y contraseña correctos,
-   **Then** queda identificado y la tienda lo indica en todas las páginas, con la opción de cerrar
-   sesión.
+   **Then** queda identificado, vuelve a la página desde la que pidió iniciar sesión y la tienda lo
+   indica en todas las páginas, con la opción de cerrar sesión (FR-005).
 2. **Given** un usuario o una contraseña incorrectos, **When** intenta iniciar sesión, **Then** ve el
    mismo mensaje en los dos casos, sin revelar si la cuenta existe, y sigue como visitante con su
    carrito intacto.
@@ -142,8 +150,9 @@ que no aparece «Mi carrito» ni el nombre del cliente; volver a iniciar sesión
 3. **Given** un navegador tras cerrar sesión, **When** se usa el botón «Atrás» o una pestaña que
    seguía abierta, **Then** cualquier operación sobre el carrito del cliente se rechaza; la página
    muestra el estado de visitante.
-4. **Given** un cliente con sesión, **When** pasa el tiempo de inactividad de FR-009, **Then** la
-   sesión se cierra sola, con el mismo efecto que cerrarla.
+4. **Given** un cliente con sesión, **When** pasan 30 minutos sin actividad o cierra el navegador,
+   **Then** la sesión termina sola, con el mismo efecto que cerrarla; al volver, el navegador es un
+   visitante y el cliente recupera su carrito al iniciar sesión de nuevo (FR-009).
 
 ---
 
@@ -193,6 +202,8 @@ que no aparece «Mi carrito» ni el nombre del cliente; volver a iniciar sesión
 
 - **FR-005**: Un cliente DEBE poder iniciar sesión con su nombre de usuario y su contraseña, y cerrar
   sesión desde cualquier página. Mientras tiene sesión, la tienda muestra que está identificado.
+  - Tras iniciar sesión, el cliente vuelve a la página desde la que lo pidió. Solo se vuelve a
+    páginas de la propia tienda; cualquier otra dirección lleva a la portada.
   - Solo existen las cuentas de prueba creadas al instalar la tienda, explicadas en el `README.md`
     (P05). **Cambio intencionado:** el legacy permite crear cuentas («Sign Up»); el alta de cuentas
     es de Identidad, que no se moderniza.
@@ -214,16 +225,17 @@ que no aparece «Mi carrito» ni el nombre del cliente; volver a iniciar sesión
     HTTP al iniciar sesión.
 - **FR-007**: El carrito combinado DEBE respetar los límites de 003: como mucho 99 unidades por línea
   y 50 libros distintos. Lo que no quepa no se añade, y el cliente ve un aviso que dice qué libros o
-  unidades no se han podido pasar. Nunca se pierde una línea que ya estaba en el carrito de la cuenta.
+  unidades no se han podido pasar, en la página a la que vuelve (FR-005). Nunca se pierde una línea
+  que ya estaba en el carrito de la cuenta.
 - **FR-008**: Un cliente con sesión DEBE ver y modificar el mismo carrito desde cualquier navegador
   en el que inicie sesión. El carrito pertenece a la cuenta, no al navegador (RULE-022).
   - **Cambio intencionado:** en el legacy el propietario es la sesión (O09).
 
 **Cerrar sesión y caducidad de la sesión (US3)**
 
-- **FR-009**: Al cerrar sesión, o tras 30 minutos sin actividad, el navegador DEBE dejar de tener
-  acceso a la cuenta y a su carrito, y quedar como un visitante nuevo con el carrito vacío. El carrito
-  de la cuenta se conserva para el próximo inicio de sesión (RULE-022).
+- **FR-009**: Al cerrar sesión, tras 30 minutos sin actividad o al cerrar el navegador, este DEBE
+  dejar de tener acceso a la cuenta y a su carrito, y quedar como un visitante nuevo con el carrito
+  vacío. El carrito de la cuenta se conserva para el próximo inicio de sesión (RULE-022).
   - **Cambio intencionado:** en el legacy «Logout» no invalida la sesión y el carrito sigue a la vista.
 
 **Seguridad**
@@ -252,7 +264,8 @@ que no aparece «Mi carrito» ni el nombre del cliente; volver a iniciar sesión
 
 - **Cuenta de cliente**: nombre de usuario único y resumen de la contraseña. No guarda datos
   personales más allá de los necesarios para identificarse. No se migra del legacy (P05).
-- **Sesión**: une un navegador a una cuenta mientras dura. Caduca por inactividad o al cerrarla.
+- **Sesión**: une un navegador a una cuenta mientras dura. Termina al cerrarla, tras 30 minutos sin
+  actividad o al cerrar el navegador (FR-009).
 - **Identificador de visitante**: une un navegador sin sesión a su carrito; dura 30 días desde el
   último cambio del carrito (FR-003).
 - **Carrito** (de 003): pasa a pertenecer a un visitante **o** a una cuenta, nunca a los dos. Guarda
