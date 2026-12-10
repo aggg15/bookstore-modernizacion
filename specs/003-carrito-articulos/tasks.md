@@ -362,7 +362,7 @@ vaciarlo desaparece, y `/carrito` dice «Tu carrito está vacío» con total 0,0
     estado (Conservada o Cambio intencionado, según `spec.md`);
   - además, RULE-029 y RULE-031;
   - la fila 003 del resumen de cobertura P0.
-- [ ] T038 (aggg15, con la parte de interfaz de abcb5-ua) Apartados de 003 en `docs/memoria.md`: §3.2 (diseño y frontera con 004), §4.2
+- [ ] T038 (aggg15, con la parte de interfaz de abcb5-ua) Apartados de 003 (parte de backend hecha; falta la interfaz) en `docs/memoria.md`: §3.2 (diseño y frontera con 004), §4.2
   (ciclo Spec Kit con sus commits) y §5.2 (pruebas y comparación con el legacy: 116,42 €; 110,31 € →
   110,30 €; las líneas que antes se duplicaban; 0 y −3).
 - [ ] T039 (aggg15) Cuando `abcb5-ua` confirme la frontera en #4 y 001 esté en `main`, registrar D13 en

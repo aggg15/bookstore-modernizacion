@@ -171,6 +171,47 @@ Otras comprobaciones:
   - jerarquía sin ciclos (RULE-016);
   - catálogo de solo lectura para todos (RULE-017).
 
+### 3.2. 003 · Carrito: artículos e importes
+
+- **Decisiones:** D06 (el importe unitario es el precio de venta ya redondeado) y D08 (CSRF y
+  `problem+json`). Seis aclaraciones (etiqueta `003-clarify`):
+  - cantidad de 1 a 99;
+  - una línea por libro, sumando al repetirlo;
+  - carrito guardado y ligado a la sesión del navegador;
+  - cantidad elegida en la ficha;
+  - contador de unidades;
+  - como mucho 50 líneas.
+- **Arquitectura:** módulo nuevo `bookstore.carrito`, que del catálogo solo usa interfaces publicadas:
+  `CatalogoConsultas` en `catalogo :: api`, para el título, la miniatura y el precio del momento, y la
+  escala y el redondeo de `catalogo :: precio`. No lee tablas del catálogo; `ModulosTest` lo comprueba.
+- **Propietario del carrito** (research R3): una cookie de sesión `CARRITO` opaca de 256 bits,
+  `HttpOnly` y `SameSite=Lax`, con `Secure` por variable de entorno. La base de datos guarda solo su
+  SHA-256, así que el carrito sobrevive a un reinicio sin que quien lea la base pueda suplantar a
+  nadie.
+  - **Frontera con 004:** hacer duradero el identificador, la caducidad, el usuario y la combinación al
+    iniciar sesión son de 004. Pendiente de registrarla como D13 cuando `abcb5-ua` la confirme.
+- **Concurrencia** (research R4):
+  - el alta del carrito usa `insert … on conflict do nothing`;
+  - cada cambio bloquea la fila del carrito y parte de la cantidad guardada, lo que corrige el doble
+    carrito y el «+» que pisaba a otra pestaña;
+  - el esquema impide dos líneas del mismo libro y cantidades fuera de 1–99.
+- **Importes** (research R5): la línea guarda el importe unitario (`numeric(10,2)`). El importe de línea
+  y el total no se guardan: los calcula `CalculadoraImportesCarrito`, así que el total siempre es la suma
+  de lo mostrado.
+- **API:** `contracts/carrito.openapi.yaml`, seis operaciones bajo `/api/carrito` que devuelven el
+  carrito completo. El cliente solo envía libro y cantidad; cualquier otro campo se ignora.
+- **Cambios intencionados** (detalle en `spec.md`):
+  - D06: 2 × 55.1544 se mostraba 110,31 € y ahora 110,30 €;
+  - cantidad de 1 a 99 (RULE-009);
+  - repetir un libro suma a su línea (RULE-020);
+  - «+» y «−» parten de lo guardado (RULE-021);
+  - un solo carrito aunque haya doble clic (RULE-019);
+  - carrito sin cuenta (RULE-010);
+  - carrito guardado en la base de datos (RULE-022);
+  - total 0,00 € con el carrito vacío (RULE-005).
+- **Interfaz** (`abcb5-ua`, pendiente): página `/carrito`, indicador «Mi carrito (N)» y
+  `AnadirAlCarrito` en la ficha (`specs/003-carrito-articulos/guia-interfaz.md`).
+
 ## 4. Implementación
 
 <!-- Recorrido por el ciclo Spec Kit de cada especificación (001–004), citando los commits relevantes
@@ -192,6 +233,30 @@ Otras comprobaciones:
   de `data.sql`, sin escribir en `legacy/`. Las normalizaciones van en la cabecera del fichero.
 - Incidencia: la primera versión de la prueba de D07 encadenaba tres inserciones fallidas en una misma
   transacción. PostgreSQL aborta la transacción tras el primer error, así que se separó en tres pruebas.
+
+### 4.2. 003 · Carrito
+
+| Paso | Commits | Notas |
+|---|---|---|
+| `/speckit-specify` | `c2c05ab` | 18 FR; cada uno cita su RULE o explica por qué no la tiene |
+| `/speckit-clarify` | `fb1df00` (etiqueta `003-clarify`) | 4 preguntas, más las 2 decididas al especificar |
+| `/speckit-plan` | `f91b1d3` | R1–R11, modelo, contrato y guía de validación |
+| `/speckit-tasks` | `b2ec927`, `93f12fb` | 43 tareas en dos pistas paralelas: backend (`aggg15`) e interfaz (`abcb5-ua`), `reparto.md` |
+| Backend: pruebas (`aggg15`) | `b70cbae`, `4d08468`, `8b1c07a` | Cada commit de pruebas va antes de la implementación que las satisface |
+| Backend: implementación (`aggg15`) | `00270a7`, `f10d128`, `f59d16c`, `906d224`, `e4888ee`, `c56b8b4`, `e1c8e41`, `970a172`, `5e3e97b`, `904be50`, `2e87588`, `29f0ccf`, `075d5e3` | Un commit por tarea (T002–T029) |
+| `/speckit-analyze` | `4ad1bd2`, `4981a30` | Sin críticos; 4 hallazgos corregidos y 2 abiertos (D13, y el orden del análisis) |
+| Interfaz (`abcb5-ua`) | pendiente | Rama `003-frontend-carrito`, con PR hacia `003-carrito-articulos` |
+
+- **Desviación de proceso:** `/speckit-analyze` se ejecutó después de implementar el backend, no antes,
+  para que la interfaz pudiera empezar contra una API ya probada. El orden «prueba antes que
+  implementación» de la constitución III sí se respetó: los tres commits de pruebas preceden a los
+  suyos.
+- **Incidencia:** `csrf()` de spring-security-test sustituye el repositorio de tokens del contexto que
+  comparten las pruebas, y después de `CatalogoSoloLecturaIT` las pruebas del carrito recibían 403. Se
+  cambiaron ambas para enviar el token como el navegador, con la cookie `XSRF-TOKEN` y la cabecera
+  `X-XSRF-TOKEN`.
+- **Incidencia:** `char(64)` no pasa la validación de esquema de Hibernate si se mapea como `varchar`;
+  se declaró el tipo JDBC `CHAR`.
 
 ## 5. Pruebas
 
@@ -215,6 +280,42 @@ Otras comprobaciones:
   - Las pantallas de `abcb5-ua` se probaron contra esa API sin simulación: portada, «Art», raíz 1,
     búsqueda y 404.
   - El recorrido Playwright contra la pila completa es T040.
+
+### 5.2. 003 · Carrito
+
+- **Backend:** `./mvnw verify` ejecuta 90 pruebas, 11 unitarias y 79 de integración (con las de 001).
+  Las de 003 son:
+  - **Unitarias:** `CalculadoraImportesCarritoTest` (RULE-004, RULE-005 y RULE-026) e
+    `ImportesPropiedadesTest`, que genera 100 carritos al azar con semilla fija y comprueba el total
+    contra un oráculo en céntimos enteros (SC-001).
+  - **Integración** (Testcontainers):
+    - esquema V20;
+    - añadir, con importes, límites, orden y precio congelado;
+    - cantidades;
+    - aislamiento y CSRF;
+    - contrato;
+    - concurrencia con peticiones HTTP reales: 10 altas simultáneas dejan un carrito, y dos «+» a la
+      vez suman 2.
+- **Reglas P0 de 003:** las 9 tienen prueba con su nombre (`docs/trazabilidad.md`).
+- **Comparación con el legacy:** los valores esperados salen de la revisión de §2.3, hecha con el
+  legacy en ejecución, y de D06 (el caso de 110,31 €):
+  - 26,67 € y 63,08 € por unidad;
+  - 2 × 55.1544, que el legacy mostraba como 110,31 €;
+  - −3, que creaba una línea de −35,06 €;
+  - dos líneas de 63,08 € que sumaban 126,15 €;
+  - el libro repetido en otra línea;
+  - el total vacío.
+
+  Cada diferencia figura como «Cambio intencionado» en la especificación.
+- **Ejecución real:** `docs/evidencias/003-quickstart.txt`, generado con `tools/quickstart-003.sh`
+  contra la pila de compose:
+  - todo el recorrido de la API;
+  - el reinicio del backend con el mismo carrito;
+  - ninguna línea duplicada en la base de datos;
+  - solo hashes de 64 caracteres;
+  - tiempos medios de 5–7 ms por operación (SC-002 pide menos de 1 s).
+- **Interfaz** (`abcb5-ua`, pendiente): Vitest y el recorrido Playwright con axe en 375, 768 y 1280 px
+  (SC-006).
 
 ## 6. Despliegue
 
