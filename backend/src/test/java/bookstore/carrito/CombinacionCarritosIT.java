@@ -98,11 +98,10 @@ class CombinacionCarritosIT extends ApiCarritoIT {
     @Test
     @DisplayName("FR-007 por encima de 50 libros se avisa y no se pierde ninguna línea de la cuenta")
     void limiteDeLineas() throws Exception {
-        cuentaCon("cliente1", 1, 1);
-        long carrito = jdbc.queryForObject("select id from carrito where usuario_id = ?", Long.class, usuarioId("cliente1"));
-        jdbc.update("""
-                insert into linea_carrito (carrito_id, libro_id, titulo, importe_unitario, cantidad)
-                select ?, id, titulo, 1.00, 1 from libro where id between 2 and 50""", carrito);
+        Cookie cuenta = sesion("cliente1");
+        for (long libro = 1; libro <= 50; libro++) {
+            anadir(cuenta, libro, 1).andExpect(status().isOk());
+        }
         Cookie v = visitante();
         anadir(v, 51, 1).andExpect(status().isOk());
         anadir(v, 1, 1).andExpect(status().isOk());
