@@ -168,7 +168,7 @@ components:
       additionalProperties: false
       properties:
         libroId: { type: integer, format: int64, minimum: 1 }
-        cantidad: { type: integer, minimum: 1, maximum: 99, default: 1 }
+        cantidad: { type: integer, minimum: 1, maximum: 99 }
     NuevaCantidad:
       type: object
       required: [cantidad]
