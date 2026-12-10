@@ -368,7 +368,7 @@ vaciarlo desaparece, y `/carrito` dice «Tu carrito está vacío» con total 0,0
 - [ ] T039 (aggg15) Cuando `abcb5-ua` confirme la frontera en #4 y 001 esté en `main`, registrar D13 en
   `docs/decisiones.md`: carrito guardado ligado a una cookie de sesión; 004 lo hace duradero, lo asocia
   al usuario, lo caduca y lo combina (R3).
-- [ ] T040 (aggg15) Pasar `/speckit-analyze` y guardar el informe en
+- [x] T040 (aggg15) Pasar `/speckit-analyze` y guardar el informe en
   `specs/003-carrito-articulos/analysis/`. Sin hallazgos CRITICAL abiertos.
 - [ ] T041 (aggg15) Abrir la PR de 003 hacia `main` con la plantilla, cuando la PR de
   `003-frontend-carrito` esté integrada en la rama de 003.
