@@ -89,10 +89,10 @@ historia puede empezar sin esta fase.
   - `@DisplayName("RULE-013 la migración quita los espacios de ISBN, títulos y nombres")`: 0 filas con
     `isbn <> trim(isbn)`, ni en `titulo`, `autor.nombre` o `categoria.nombre`; todos los ISBN miden 10;
   - `@DisplayName("RULE-028 la marca de destacado se migra")`: destacados = {11, 15, 18, 22, 26, 30}.
-- [ ] T009 (aggg15) En `MigracionCatalogoIT`, `@DisplayName("RULE-014 el esquema rechaza ISBN repetido,
+- [ ] T009 (aggg15) En `MigracionCatalogoIT`, `@DisplayName("D07 el esquema rechaza ISBN repetido,
   precio negativo y descuento fuera de 0–100")`: inserciones con un ISBN existente, con
   `precio_lista = -5` y con `descuento = 101` fallan con `DataIntegrityViolationException`. Es una
-  comprobación de D07: la prueba P0 de RULE-014 es la de 002.
+  comprobación de D07; la prueba P0 de RULE-014 es la de 002 (analyze D1).
 - [ ] T010 [P] (aggg15) Prueba `backend/src/test/java/bookstore/catalogo/precio/CalculadoraPreciosTest.java`
   con `@DisplayName("RULE-001 precio de venta con 2 decimales HALF_UP (D06)")`:
   - 30 / 11.1 → `26.67`;
@@ -205,7 +205,9 @@ sin sesión.
   - `@DisplayName("FR-005 cada libro del listado lleva autores, precio y miniatura")`: el 22 →
     `autores[0].nombre = "Traci Bautista"`, `precioVenta = "25.22"`, `moneda = "EUR"` y
     `miniatura = "/imagenes/libros/22-mini.jpg"`;
-  - 404 `application/problem+json` para la categoría 99 y 400 para `pagina=-1` y para un id `abc`.
+  - 404 `application/problem+json` para la categoría 99 y 400 para `pagina=-1` y para un id `abc`;
+  - con una raíz de prueba sin subcategorías ni libros, `totalElementos = 0` (caso límite; analyze
+    G3).
 - [ ] T021 [P] [US1] (aggg15) En `CategoriasApiIT`, `@DisplayName("RULE-030 libros de una categoría en
   páginas de 20")`: con una subcategoría de prueba de 25 libros creada en la prueba (R13), la página 0
   tiene 20, la 1 tiene 5, `totalPaginas = 2`, y la página 5 devuelve `elementos` vacío.
@@ -327,7 +329,9 @@ Caravaggio Masterpiece».
   - `@DisplayName("RULE-031 resultados por título")` (Cambio intencionado, FR-010): orden de la
     página 0 de la búsqueda vacía;
   - `q` de 101 caracteres → 400 `problem+json` con `errores[0].campo = "q"`;
-  - sin resultados → `totalElementos = 0` (FR-011).
+  - sin resultados → `totalElementos = 0` (FR-011);
+  - con un libro de prueba con `categoria_id = NULL` y destacado, aparece en la búsqueda y en
+    destacados, pero en ningún listado por categoría (caso límite; analyze G2).
 
 ### Implementation for User Story 4
 
@@ -358,7 +362,11 @@ Caravaggio Masterpiece».
 - [ ] T040 (abcb5-ua) Ejecutar los recorridos Playwright contra la pila real (`E2E_BASE_URL`) en el CI.
   Comparar con el legacy los destacados y los libros de «Art» (SC-003) y guardar la salida en
   `docs/evidencias/001-playwright-pila.txt`.
-- [ ] T041 (abcb5-ua) Cuando T040 esté en verde, sacar la simulación (`src/simulacion/`,
+  - Añadir un recorrido con la API interceptada (`page.route`) que devuelva 500: se ve
+    `MensajeError` con «Reintentar» (FR-017, caso «Fallo del servicio»; analyze G1).
+  - Conservar siempre las capturas de los tres anchos como artefacto del CI (constitución VI;
+    analyze U1).
+- [ ] T041 (abcb5-ua) **Condición para integrar #20 (analyze C1).** Cuando T040 esté en verde, sacar la simulación (`src/simulacion/`,
   `CATALOGO_SIMULADO`) del código que va en la imagen, o eliminarla. La interfaz no repite reglas de
   negocio (constitución II; revisión de #21, comentario 1).
 - [ ] T042 [P] (abcb5-ua) Ruta ligera de salud del frontend que no dependa de la API (por ejemplo

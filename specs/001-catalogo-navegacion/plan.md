@@ -132,7 +132,9 @@ backend/                                   # aggg15
         ├── catalogo/JerarquiaCategoriasIT.java        # RULE-016
         ├── catalogo/CatalogoSoloLecturaIT.java        # RULE-017
         ├── catalogo/MigracionCatalogoIT.java          # RULE-013, RULE-014, FR-012
-        ├── catalogo/CategoriasApiIT.java              # RULE-007, RULE-030, RULE-031, FR-006
+        ├── catalogo/CategoriasApiIT.java              # RULE-001, RULE-007, RULE-030, RULE-031, FR-005
+        ├── catalogo/RelacionadasApiIT.java            # FR-006 (sin RULE)
+        ├── catalogo/ContratoOpenApiIT.java            # operaciones del contrato
         ├── catalogo/BusquedaApiIT.java                # RULE-027, FR-008 a FR-010
         ├── catalogo/DestacadosApiIT.java              # RULE-028
         └── catalogo/precio/CalculadoraPreciosTest.java   # RULE-001 (26.67, 63.075 → 63.08)
@@ -142,10 +144,12 @@ frontend/                                  # base de abcb5-ua (#19)
 ├── src/app/categorias/[id]/page.tsx       # categoría (FR-003 a FR-006)
 ├── src/app/buscar/page.tsx                # búsqueda (FR-007 a FR-011)
 ├── src/lib/catalogo.ts                    # tipos y llamadas según el contrato
+├── src/simulacion/                        # doble de pruebas temporal (#21); se retira en T041 (analyze C1)
 ├── public/imagenes/libros/                # 120 imágenes copiadas por tools/copiar-portadas.sh
 └── e2e/catalogo.spec.ts                   # recorrido de Catálogo con axe en tres anchos
 
 tools/generar-datos-catalogo.py            # genera V2 a partir de data.sql (aggg15)
+tools/generar-simulacion-catalogo.py       # datos de la simulación (abcb5-ua, temporal hasta T041)
 tools/copiar-portadas.sh                   # copia las portadas del legacy (aggg15)
 compose.yaml, .env.example                 # abcb5-ua (proxy: /api → backend, / → frontend)
 ```

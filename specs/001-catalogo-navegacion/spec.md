@@ -360,8 +360,9 @@ The Quest for a Caravaggio Masterpiece».
   (FR-019), deben poder indexarse. La tecnología que lo garantiza se decide en el plan.
 - **Base común:** 001 también aporta la base técnica común que usan 002–004 (aplicación, interfaz,
   despliegue y carga inicial del catálogo). Según el reparto acordado en la PR #17
-  (`docs/agrupamiento.md`), la interfaz base, el despliegue y el primer recorrido automático los
-  hace `abcb5-ua` en `001-base-frontend`; el resto, `aggg15`. Cómo se construye, las versiones
+  (`docs/agrupamiento.md`), la interfaz (base y pantallas), el despliegue y los recorridos
+  automáticos los hace `abcb5-ua`; el backend, la carga de datos y las pruebas de las reglas,
+  `aggg15`. Cómo se construye, las versiones
   exactas (P07) y el entorno de despliegue (P06) se deciden en el plan, no aquí.
 - **Volumen:** el catálogo tiene el tamaño del legacy (60 libros, 14 categorías). El criterio de tiempo
   de SC-005 se refiere a ese volumen.
