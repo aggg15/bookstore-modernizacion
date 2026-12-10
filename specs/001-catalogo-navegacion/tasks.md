@@ -412,7 +412,7 @@ Caravaggio Masterpiece».
 - [x] T048 (aggg15) Dejar constancia de RULE-025 como **Descartada (fuera de alcance:
   Administración)** en `docs/trazabilidad.md` y `docs/memoria.md` §2.3, con sus defectos comprobados
   para una futura especificación de Administración (FR-016).
-- [ ] T049 (abcb5-ua) Revisar y aprobar la PR #20. Integrarla en `main` y poner la etiqueta
+- [x] T049 (abcb5-ua) Revisar y aprobar la PR #20. Integrarla en `main` y poner la etiqueta
   `001-implementada` (`docs/agrupamiento.md`, D09).
 
 ---
