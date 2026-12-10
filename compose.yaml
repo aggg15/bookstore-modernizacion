@@ -28,6 +28,9 @@ services:
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-bookstore}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env (ver .env.example)}
       CARRITO_COOKIE_SEGURA: ${CARRITO_COOKIE_SEGURA:-false}
+      CUENTAS_PRUEBA: ${CUENTAS_PRUEBA:-cliente1,cliente2,cliente3,cliente4,cliente5,cliente6,cliente7,cliente8,cliente9}
+      CUENTAS_PRUEBA_CONTRASENA: ${CUENTAS_PRUEBA_CONTRASENA:-}
+      SESION_COOKIE_SEGURA: ${SESION_COOKIE_SEGURA:-false}
     depends_on:
       db:
         condition: service_healthy
