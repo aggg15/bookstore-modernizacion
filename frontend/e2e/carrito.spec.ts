@@ -33,7 +33,7 @@ test("RULE-004 RULE-005 el carrito muestra líneas y total", async ({ page }, in
   await expect(linea1).toContainText("53,34 €");
   await expect(linea1.getByRole("link", { name: TITULO_1 })).toHaveAttribute("href", "/libros/1");
   await expect(fila(page, TITULO_2)).toContainText("63,08 €");
-  await expect(page.getByTestId("total-carrito")).toHaveText(/116,42 €/);
+  await expect(page.getByTestId("total-carrito")).toContainText("116,42 €");
 
   // Orden de alta (FR-009): el libro 1 antes que el 2.
   const filas = page.getByRole("table", { name: "Libros en tu carrito" }).getByRole("row");
