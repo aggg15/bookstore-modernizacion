@@ -190,9 +190,10 @@ que no aparece «Mi carrito» ni el nombre del cliente; volver a iniciar sesión
   - **Cambio intencionado:** en el legacy el carrito vive en la sesión HTTP y se pierde con ella.
 - **FR-002**: El identificador que liga el carrito al navegador del visitante DEBE ser opaco e
   imposible de adivinar, y la tienda NO DEBE guardarlo de forma que quien lea sus datos pueda
-  suplantar al visitante (amplía FR-013 de 003).
+  suplantar al visitante (RULE-022; amplía FR-013 de 003).
 - **FR-003**: El carrito de un visitante DEBE caducar a los 30 días sin cambios. Un carrito
-  caducado deja de verse y la tienda lo elimina. El carrito de un cliente no caduca (P03).
+  caducado deja de verse y la tienda lo elimina. El carrito de un cliente no caduca (RULE-022, P03).
+  - **Cambio intencionado:** en el legacy el carrito caduca con la sesión HTTP.
   - Cualquier cambio en el carrito (añadir, cambiar una cantidad, quitar) vuelve a contar los 30 días;
     solo verlo no.
 - **FR-004**: Usar el carrito DEBE seguir sin requerir cuenta (RULE-010, decidido en 003).
@@ -201,7 +202,8 @@ que no aparece «Mi carrito» ni el nombre del cliente; volver a iniciar sesión
 **Identidad mínima (US2, US3)**
 
 - **FR-005**: Un cliente DEBE poder iniciar sesión con su nombre de usuario y su contraseña, y cerrar
-  sesión desde cualquier página. Mientras tiene sesión, la tienda muestra que está identificado.
+  sesión desde cualquier página. Mientras tiene sesión, la tienda muestra que está identificado
+  (RULE-010: el legacy distingue al visitante del usuario con sesión).
   - Tras iniciar sesión, el cliente vuelve a la página desde la que lo pidió. Solo se vuelve a
     páginas de la propia tienda; cualquier otra dirección lleva a la portada.
   - Solo existen las cuentas de prueba creadas al instalar la tienda, explicadas en el `README.md`
@@ -216,15 +218,15 @@ que no aparece «Mi carrito» ni el nombre del cliente; volver a iniciar sesión
 **Carrito de la cuenta y combinación (US2)**
 
 - **FR-006**: Al iniciar sesión, el carrito de visitante de ese navegador DEBE combinarse con el
-  carrito guardado de la cuenta, que pasa a tener las líneas de los dos (P03). Después, el carrito de
+  carrito guardado de la cuenta, que pasa a tener las líneas de los dos (RULE-019, RULE-020, P03). Después, el carrito de
   visitante deja de existir y el navegador usa el carrito de la cuenta.
   - Si un libro está en los dos, queda una sola línea con la suma de las cantidades y el importe
     unitario que tenía en la cuenta (como la regla de 003 de sumar a la línea existente, FR-005).
   - Las líneas que pasan del carrito de visitante van detrás de las de la cuenta, en su orden de alta.
   - **Cambio intencionado:** en el legacy no hay carrito de cuenta; el carrito sigue en la sesión
     HTTP al iniciar sesión.
-- **FR-007**: El carrito combinado DEBE respetar los límites de 003: como mucho 99 unidades por línea
-  y 50 libros distintos. Lo que no quepa no se añade, y el cliente ve un aviso que dice qué libros o
+- **FR-007**: El carrito combinado DEBE respetar los límites de 003 (RULE-019, RULE-020): como mucho
+  99 unidades por línea y 50 libros distintos. Lo que no quepa no se añade, y el cliente ve un aviso que dice qué libros o
   unidades no se han podido pasar, en la página a la que vuelve (FR-005). Nunca se pierde una línea
   que ya estaba en el carrito de la cuenta.
 - **FR-008**: Un cliente con sesión DEBE ver y modificar el mismo carrito desde cualquier navegador
@@ -245,14 +247,14 @@ que no aparece «Mi carrito» ni el nombre del cliente; volver a iniciar sesión
   (RULE-022, amplía FR-013 de 003).
 - **FR-011**: Tras 5 intentos fallidos seguidos de inicio de sesión para una misma cuenta, la tienda
   DEBE rechazar los siguientes durante 15 minutos con el mismo mensaje genérico, aunque la contraseña
-  sea correcta.
+  sea correcta (sin RULE: seguridad nueva, constitución V).
 - **FR-012**: Iniciar y cerrar sesión DEBEN aceptarse solo desde la propia tienda, con protección
   frente a peticiones de otros sitios (D08). Al iniciar sesión, el identificador de la sesión DEBE
-  cambiar, para que nadie pueda fijarlo de antemano.
+  cambiar, para que nadie pueda fijarlo de antemano (sin RULE: seguridad nueva, constitución V).
 - **FR-013**: Los errores de inicio de sesión y de combinación DEBEN mostrarse con un mensaje
   comprensible, sin detalles internos, y anunciarse a los lectores de pantalla. Iniciar y cerrar
   sesión se pueden hacer con el teclado, sin desplazamiento horizontal a 375, 768 y 1280 px
-  (constitución VI).
+  (sin RULE: accesibilidad, constitución VI).
 
 **Frontera con Pedidos**
 

@@ -44,7 +44,7 @@ Requisitos y criterios de éxito → tareas (prueba · implementación):
 | SC-004 | T015, T024 |
 | SC-005 | T030 |
 | SC-006 | T031 |
-| SC-007 | T005, T012 |
+| SC-007 | T012 · T005 |
 
 **Responsable**: `abcb5-ua`. **Revisor**: `aggg15`.
 
@@ -82,10 +82,7 @@ Requisitos y criterios de éxito → tareas (prueba · implementación):
 - [ ] T005 [P] `bookstore.comun.identidad`:
   - `Cliente`, `Usuario` y `UsuarioRepositorio`;
   - `CuentasPrueba`, un `ApplicationRunner` que crea o actualiza las cuentas de `CUENTAS_PRUEBA` con
-    bcrypt y no hace nada si la contraseña está vacía (R4, D17);
-  - prueba **`SC-007 las contraseñas de las cuentas de prueba se guardan con bcrypt`** en
-    `AutenticacionIT`. Esta prueba es de infraestructura, no de una regla P0, así que puede ir en el
-    mismo commit.
+    bcrypt y no hace nada si la contraseña está vacía (R4, D17). Su prueba (SC-007) es de T012.
 - [ ] T006 Refactorización sin cambio de comportamiento en `bookstore.carrito`:
   - `Propietario` (`Visitante(hash)` | `Cuenta(usuarioId)`, R5);
   - `CarritoServicio` y `CarritoRepositorio` lo reciben en lugar del hash;
@@ -143,7 +140,8 @@ cualquier navegador.
   - `FR-005 usuario inexistente y contraseña incorrecta dan el mismo 401`;
   - `FR-011 tras 5 fallos la cuenta se bloquea 15 minutos, aunque la contraseña sea correcta`;
   - `FR-012 cada inicio de sesión emite un token nuevo y la base de datos solo guarda su hash`;
-  - `FR-012 sin token CSRF no se inicia ni se cierra sesión`.
+  - `FR-012 sin token CSRF no se inicia ni se cierra sesión`;
+  - `SC-007 las contraseñas de las cuentas de prueba se guardan con bcrypt y nunca en claro`.
 - [ ] T013 [P] [US2] `backend/src/test/java/bookstore/carrito/CombinacionCarritosIT.java`:
   - `RULE-019 al iniciar sesión el carrito de visitante se combina con el de la cuenta (116,42 €)`;
   - `RULE-019 el mismo libro en los dos suma las cantidades con el importe de la cuenta (133,35 €)`;
@@ -206,7 +204,8 @@ volver a iniciar sesión, el libro 1 × 2 sigue ahí.
     carrito`;
   - `RULE-022 tras cerrar sesión, una operación sobre una línea de la cuenta da 404 y no cambia nada`;
   - `FR-009 30 minutos sin actividad cierran la sesión`;
-  - `RULE-022 iniciar sesión con otra cuenta no le pasa el carrito de la primera`.
+  - `RULE-022 iniciar sesión con otra cuenta no le pasa el carrito de la primera`;
+  - `RULE-022 si la cuenta ya no existe, la sesión pasa a visitante` (analyze C1).
 - [ ] T025 [P] [US3] En `carrito-persistente.spec.ts`,
   `test('RULE-022 cerrar sesión no deja el carrito a la vista')`, con el teclado y axe.
 
