@@ -295,7 +295,9 @@ que no aparece «Mi carrito» ni el nombre del cliente; volver a iniciar sesión
 - **Base de 003:** el carrito ya está en la tienda y pertenece a la sesión del navegador (003 FR-013,
   research R3). 004 lo amplía sin rehacer cómo se guardan las líneas ni las reglas de importes.
 - **Usuarios de prueba:** el `README.md` explica con qué cuentas se prueba la tienda.
-  Sus contraseñas no se toman del legacy y se configuran al instalar, no se escriben en el repositorio.
+  Sus contraseñas no se toman del legacy: se configuran al instalar con una variable de entorno. El
+  repositorio solo trae un valor de ejemplo en `.env.example`, como la contraseña de la base de datos
+  (D17).
 - **Un rol:** todas las cuentas son de cliente. El grupo «Administrators» del legacy no se usa porque
   la administración no se moderniza.
 - **Sesión:** 30 minutos de inactividad es el valor habitual de los servidores de aplicaciones y el
