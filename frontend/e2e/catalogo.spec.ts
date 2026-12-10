@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { comprobarAccesibilidad, comprobarSinDesbordeHorizontal } from "./accesibilidad";
+import { CAPTURAS, comprobarAccesibilidad, comprobarSinDesbordeHorizontal } from "./accesibilidad";
 
 // Recorrido de Catálogo (001, tarea D de abcb5-ua). Con datos simulados de la semilla del legacy
 // mientras no existe el backend; con E2E_BASE_URL se ejecuta contra la pila completa.
@@ -33,7 +33,7 @@ test.describe("Catálogo", () => {
     ]);
     await comprobarAccesibilidad(page);
     await comprobarSinDesbordeHorizontal(page);
-    await page.screenshot({ path: `test-results/capturas/categoria-art-${info.project.name}.png`, fullPage: true });
+    await page.screenshot({ path: `${CAPTURAS}/categoria-art-${info.project.name}.png`, fullPage: true });
 
     // La ficha es de 002: aquí solo se comprueba que el listado lleva a ella (FR-005).
     await expect(libros.getByRole("link", { name: "Collage Unleashed" })).toHaveAttribute("href", "/libros/22");
@@ -69,7 +69,7 @@ test.describe("Catálogo", () => {
     ]);
     await comprobarAccesibilidad(page);
     await comprobarSinDesbordeHorizontal(page);
-    await page.screenshot({ path: `test-results/capturas/busqueda-${info.project.name}.png`, fullPage: true });
+    await page.screenshot({ path: `${CAPTURAS}/busqueda-${info.project.name}.png`, fullPage: true });
   });
 
   test("RULE-030 búsqueda vacía: todo el catálogo en páginas de 10", async ({ page }) => {
@@ -95,6 +95,26 @@ test.describe("Catálogo", () => {
       await expect(page.getByRole("heading", { name: "Categoría no encontrada" })).toBeVisible();
       await expect(page.getByRole("link", { name: "Volver a la portada" })).toBeVisible();
     }
+  });
+
+  // T043 sigue abierta: en Next 16.5.1 cualquier notFound() en una página dinámica envía el 404 con
+  // un HTML de error vacío y el texto solo en el payload RSC (comprobado con una ruta mínima). Solo
+  // las rutas que no existen traen el texto en el HTML. Cuando se resuelva, quitar el fixme.
+  test.fixme("el 404 de categoría trae su texto en el HTML inicial, sin JavaScript (T043)", async ({ request }) => {
+    const respuesta = await request.get("/categorias/99");
+    expect(respuesta.status()).toBe(404);
+    const html = await respuesta.text();
+    expect(html).toMatch(/<h1[^>]*>Categoría no encontrada<\/h1>/);
+  });
+
+  test("fallo del servicio: mensaje comprensible con «Reintentar», sin detalles técnicos (FR-017)", async ({ page }) => {
+    // Con el doble de la API, la categoría 500 responde 500 (e2e/doble-api/servidor.mjs).
+    test.skip(!!process.env.E2E_BASE_URL, "Solo con el doble de la API");
+    await page.goto("/categorias/500");
+    await expect(page.getByRole("alert").filter({ hasText: "No se ha podido cargar la página" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Reintentar" })).toBeVisible();
+    await expect(page.locator("body")).not.toContainText(/Error interno|stack|at \w+ \(/);
+    await comprobarAccesibilidad(page);
   });
 
   test("todo el recorrido se puede hacer con el teclado", async ({ page }) => {

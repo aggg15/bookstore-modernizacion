@@ -355,24 +355,34 @@ Caravaggio Masterpiece».
 
 ### Integración (abcb5-ua)
 
-- [ ] T039 (abcb5-ua) Crear `compose.yaml`, `.env.example` y el proxy (`nginx` con versión fijada y sin
+- [x] T039 (abcb5-ua) Crear `compose.yaml`, `.env.example` y el proxy (`nginx` con versión fijada y sin
   root: `/api` → `backend:8080`, `/` → `frontend:3000`). PostgreSQL `postgres:18.7-alpine3.25` con
   volumen y comprobaciones de salud. Añadir al CI el paso que arranca la pila (R12, D11). Depende de
   T003.
-- [ ] T040 (abcb5-ua) Ejecutar los recorridos Playwright contra la pila real (`E2E_BASE_URL`) en el CI.
+- [x] T040 (abcb5-ua) Ejecutar los recorridos Playwright contra la pila real (`E2E_BASE_URL`) en el CI.
   Comparar con el legacy los destacados y los libros de «Art» (SC-003) y guardar la salida en
   `docs/evidencias/001-playwright-pila.txt`.
   - Añadir un recorrido con la API interceptada (`page.route`) que devuelva 500: se ve
     `MensajeError` con «Reintentar» (FR-017, caso «Fallo del servicio»; analyze G1).
   - Conservar siempre las capturas de los tres anchos como artefacto del CI (constitución VI;
     analyze U1).
-- [ ] T041 (abcb5-ua) **Condición para integrar #20 (analyze C1).** Cuando T040 esté en verde, sacar la simulación (`src/simulacion/`,
+  - Hecho (#22): el CI ejecuta los recorridos contra el doble y después contra la pila de
+    `compose.yaml`. Evidencia real en `docs/evidencias/001-playwright-pila.txt`: 33 pasan y 6
+    omitidas (T043 `fixme` y el fallo del servicio, que solo se provoca con el doble, porque las
+    llamadas a la API salen del servidor y `page.route` no las intercepta). SC-003 coincide con el
+    legacy (`docs/evidencias/001-comparar-legacy.py`).
+- [x] T041 (abcb5-ua) **Condición para integrar #20 (analyze C1).** Cuando T040 esté en verde, sacar la simulación (`src/simulacion/`,
   `CATALOGO_SIMULADO`) del código que va en la imagen, o eliminarla. La interfaz no repite reglas de
   negocio (constitución II; revisión de #21, comentario 1).
-- [ ] T042 [P] (abcb5-ua) Ruta ligera de salud del frontend que no dependa de la API (por ejemplo
+  - Hecho antes de T040 (#22): la interfaz siempre llama a la API; las pruebas usan un doble HTTP en
+    `frontend/e2e/doble-api/`, excluido de la imagen por `.dockerignore`.
+- [x] T042 [P] (abcb5-ua) Ruta ligera de salud del frontend que no dependa de la API (por ejemplo
   `/salud`), usada en el `HEALTHCHECK` y en `compose.yaml` (revisión de #19).
 - [ ] T043 [P] (abcb5-ua) Que el texto de «Categoría no encontrada» llegue en el HTML inicial, no solo
   en el payload RSC (revisión de #21, comentario 2).
+  - Abierta: en Next 16.5.1 cualquier `notFound()` en una página dinámica envía el 404 con un HTML
+    de error vacío y el texto solo en el payload RSC (comprobado con una ruta mínima); solo las
+    rutas inexistentes traen el texto en el HTML. Prueba en `e2e/catalogo.spec.ts` con `test.fixme`.
 
 ### Validación y documentación (aggg15)
 

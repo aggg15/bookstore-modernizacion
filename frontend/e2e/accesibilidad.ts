@@ -15,3 +15,6 @@ export async function comprobarSinDesbordeHorizontal(page: Page) {
   const desborda = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(desborda).toBe(false);
 }
+
+/** Carpeta de capturas: fuera de test-results (que Playwright vacía) y separada por entorno. */
+export const CAPTURAS = `capturas/${process.env.E2E_BASE_URL ? "pila" : "doble-api"}`;

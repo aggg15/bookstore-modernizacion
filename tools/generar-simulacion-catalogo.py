@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Genera los datos simulados del catálogo para el frontend a partir de la semilla del legacy.
+"""Genera los datos del doble de la API que usan las pruebas Playwright, a partir de la semilla del legacy.
 
 Lee legacy/BookStore/WEB-INF/descr/sql/data.sql (sin escribir en legacy/) y escribe
-frontend/src/simulacion/datos-catalogo.json con categorías, relaciones, autores y libros.
+frontend/e2e/doble-api/datos-catalogo.json con categorías, relaciones, autores y libros.
 Aplica las mismas normalizaciones que la migración de 001 (trim de ISBN, títulos y nombres) y el
 precio de venta de D06 (BigDecimal equivalente: Decimal, 2 decimales, HALF_UP).
 
-Solo sirve para desarrollar y probar las pantallas antes de que exista el backend; no es una fuente
-de datos de la aplicación.
+Solo sirve para probar las pantallas antes de que exista el backend: no va en la imagen ni es una
+fuente de datos de la aplicación (T041 de 001).
 
 Uso: python3 tools/generar-simulacion-catalogo.py [ruta/data.sql] [salida.json]
 """
@@ -20,7 +20,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 ENTRADA = Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ / "legacy/BookStore/WEB-INF/descr/sql/data.sql"
-SALIDA = Path(sys.argv[2]) if len(sys.argv) > 2 else RAIZ / "frontend/src/simulacion/datos-catalogo.json"
+SALIDA = Path(sys.argv[2]) if len(sys.argv) > 2 else RAIZ / "frontend/e2e/doble-api/datos-catalogo.json"
 
 
 def valores(texto):

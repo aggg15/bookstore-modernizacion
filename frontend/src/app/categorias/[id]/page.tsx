@@ -25,8 +25,14 @@ async function cargarCategoria(id: string): Promise<DetalleCategoria> {
 
 export async function generateMetadata({ params }: PageProps<"/categorias/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const categoria = await cargarCategoria(id);
-  return { title: categoria.nombre };
+  try {
+    return { title: (await cargarCategoria(id)).nombre };
+  } catch (e) {
+    // Si la API falla, la página de error debe seguir teniendo título (WCAG 2.4.2); el error lo
+    // muestra la página. notFound() sí se propaga.
+    if (e instanceof ErrorApi) return { title: "No se ha podido cargar la categoría" };
+    throw e;
+  }
 }
 
 export default async function PaginaCategoria({ params, searchParams }: PageProps<"/categorias/[id]">) {
