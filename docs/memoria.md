@@ -5,8 +5,8 @@
 
 ## Portada
 
-- Grupo: _GXX (pendiente)_
-- Integrantes: _nombre (pendiente)_ · `aggg15` — _nombre (pendiente)_ · `abcb5-ua`
+- Grupo: G27
+- Integrantes: Antonio García Gómez · `aggg15` — Ana Bernabeu Castillo · `abcb5-ua`
 - Módulos: Catálogo y Carrito
 - Fecha: _pendiente_
 
