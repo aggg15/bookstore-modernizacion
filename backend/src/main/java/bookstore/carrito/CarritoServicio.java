@@ -1,0 +1,98 @@
+package bookstore.carrito;
+
+import bookstore.carrito.api.CarritoVista;
+import bookstore.carrito.api.LineaVista;
+import bookstore.catalogo.api.CatalogoConsultas;
+import bookstore.catalogo.api.LibroParaCarrito;
+import bookstore.comun.errores.Conflicto;
+import bookstore.comun.errores.RecursoNoEncontrado;
+import jakarta.persistence.EntityManager;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Reglas del carrito (RULE-019 a RULE-022, FR-001 a FR-016). Cada cambio bloquea la fila del carrito y
+ * parte de lo guardado, así que dos peticiones a la vez no se pisan (research.md R4).
+ */
+@Service
+@Transactional
+class CarritoServicio {
+
+    static final int CANTIDAD_MAXIMA = 99;
+    static final int LINEAS_MAXIMAS = 50;
+    private static final CarritoVista.Limites LIMITES = new CarritoVista.Limites(CANTIDAD_MAXIMA, LINEAS_MAXIMAS);
+
+    private final CarritoRepositorio carritos;
+    private final CatalogoConsultas catalogo;
+    private final EntityManager em;
+
+    CarritoServicio(CarritoRepositorio carritos, CatalogoConsultas catalogo, EntityManager em) {
+        this.carritos = carritos;
+        this.catalogo = catalogo;
+        this.em = em;
+    }
+
+    /** El carrito del propietario, o uno vacío con total 0.00 si aún no tiene (RULE-005). */
+    @Transactional(readOnly = true)
+    CarritoVista obtener(String hash) {
+        return carritos.buscarPorHash(hash).map(CarritoServicio::vista).orElseGet(() -> vista(List.of()));
+    }
+
+    /**
+     * Añade {@code cantidad} unidades del libro. Si ya está, suma a su línea, que conserva su importe
+     * (FR-005, RULE-020); si no, crea la línea con el precio de venta actual (FR-004, D06).
+     */
+    CarritoVista anadir(String hash, long libroId, int cantidad) {
+        LibroParaCarrito libro = catalogo.libroParaCarrito(libroId)
+                .orElseThrow(() -> new RecursoNoEncontrado("Libro no encontrado", "No existe el libro " + libroId + "."));
+        carritos.crearSiNoExiste(hash);
+        Carrito carrito = bloquear(hash);
+        carrito.lineaDelLibro(libroId).ifPresentOrElse(
+                linea -> linea.setCantidad(sinPasarDelMaximo(linea.getCantidad() + cantidad)),
+                () -> {
+                    if (carrito.getLineas().size() >= LINEAS_MAXIMAS) {
+                        throw new Conflicto("Carrito lleno",
+                                "El carrito admite como máximo " + LINEAS_MAXIMAS + " libros distintos.");
+                    }
+                    carrito.anadir(new LineaCarrito(carrito, libro.id(), libro.titulo(), libro.miniatura(),
+                            libro.precioVenta(), cantidad));
+                });
+        em.flush();
+        return vista(carrito);
+    }
+
+    /** Bloquea el carrito del propietario; debe existir. */
+    Carrito bloquear(String hash) {
+        return carritos.bloquear(hash).orElseThrow(CarritoServicio::lineaNoEncontrada);
+    }
+
+    static int sinPasarDelMaximo(int cantidad) {
+        if (cantidad > CANTIDAD_MAXIMA) {
+            throw new Conflicto("Cantidad máxima alcanzada",
+                    "Una línea admite como máximo " + CANTIDAD_MAXIMA + " unidades.");
+        }
+        return cantidad;
+    }
+
+    /** Misma respuesta si la línea no existe o es de otro carrito (RULE-022, FR-015). */
+    static RecursoNoEncontrado lineaNoEncontrada() {
+        return new RecursoNoEncontrado("La línea ya no está en el carrito",
+                "Vuelve a cargar el carrito para ver su estado actual.");
+    }
+
+    static CarritoVista vista(Carrito carrito) {
+        return vista(carrito.getLineas());
+    }
+
+    private static CarritoVista vista(List<LineaCarrito> lineas) {
+        List<CalculadoraImportesCarrito.Linea> importes = lineas.stream().map(LineaCarrito::importes).toList();
+        List<LineaVista> vistas = lineas.stream().map(l -> new LineaVista(
+                l.getId(), l.getLibroId(), l.getTitulo(), l.getMiniatura(),
+                l.getImporteUnitario().toPlainString(), l.getCantidad(),
+                CalculadoraImportesCarrito.importeLinea(l.getImporteUnitario(), l.getCantidad()).toPlainString()))
+                .toList();
+        return new CarritoVista(vistas, CalculadoraImportesCarrito.unidades(importes),
+                CalculadoraImportesCarrito.total(importes).toPlainString(), "EUR", LIMITES);
+    }
+}
