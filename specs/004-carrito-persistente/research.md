@@ -48,6 +48,11 @@ con su SHA-256 en la base de datos y las seis operaciones de `/api/carrito` (D13
   - Cerrar sesión la invalida de verdad (se borra la fila), que es lo que corrige FR-009.
   - No añade dependencias (D12).
   - El token es nuevo en cada inicio de sesión, así que no se puede fijar de antemano (FR-012).
+- **Detalle de implementación:** el filtro guarda el contexto en el repositorio de la petición
+  (`RequestAttributeSecurityContextRepository`), y la configuración lo usa como repositorio de contextos.
+  Si no, la gestión de sesiones de Spring Security, con `STATELESS`, toma cada petición con sesión por un
+  inicio de sesión nuevo y rota el token CSRF en cada una. Lo comprueba `AutenticacionIT` · «FR-012 con
+  sesión, el token CSRF no cambia en cada petición».
 - **Alternativas:**
   - `HttpSession` en memoria: se pierde al reiniciar y obliga a quitar `STATELESS`.
   - Spring Session JDBC: una dependencia nueva y tablas genéricas para lo mismo.

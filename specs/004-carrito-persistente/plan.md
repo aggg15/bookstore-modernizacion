@@ -115,19 +115,22 @@ backend/src/
 ├── main/java/bookstore/
 │   ├── comun/identidad/                     # pieza mínima de identidad (R9)
 │   │   ├── Cliente.java                     # principal: id y nombre de usuario
-│   │   ├── Usuario.java, UsuarioRepositorio.java
+│   │   ├── Usuarios.java                    # tabla usuario por JDBC: bloqueo y resumen
+│   │   ├── ConfiguracionIdentidad.java      # PasswordEncoder (bcrypt)
 │   │   ├── Sesiones.java                    # crear, buscar con inactividad y cerrar (R3)
 │   │   ├── Autenticacion.java               # bcrypt, mensaje único y bloqueo (R4)
 │   │   ├── FiltroSesion.java                # cookie SESION → Cliente en el contexto
 │   │   ├── CookieSesion.java
 │   │   └── CuentasPrueba.java               # ApplicationRunner (D17)
+│   ├── comun/errores/CredencialesIncorrectas.java    # 401 con mensaje único
 │   ├── comun/seguridad/ConfiguracionSeguridad.java   # abre /api/sesion y añade el filtro
 │   ├── carrito/
 │   │   ├── Propietario.java                 # Visitante(hash) | Cuenta(usuarioId) (R5)
 │   │   ├── CarritoServicio.java             # recibe Propietario; renueva actualizado_en
 │   │   ├── CarritoRepositorio.java          # por hash o por usuario; caducidad (R2)
 │   │   ├── CombinacionCarritos.java         # R6
-│   │   ├── CaducidadCarritos.java           # @Scheduled (R2)
+│   │   ├── CaducidadCarritos.java           # @Scheduled (R2), activada por ProgramacionCarrito
+│   │   ├── api/Credenciales, EstadoSesion, ResultadoSesion
 │   │   ├── CookieCarrito.java               # Max-Age de 30 días (R1)
 │   │   ├── CarritoControlador.java          # decide el propietario
 │   │   └── SesionControlador.java           # /api/sesion (contrato)

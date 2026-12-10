@@ -59,7 +59,7 @@ Requisitos y criterios de éxito → tareas (prueba · implementación):
 
 - [x] T001 Traer `main` a `004-carrito-persistente`, con 001, 002 y 003 integradas. Hecho en
   `55f9c76`; el conflicto de `docs/decisiones.md` se resolvió dejando D13, D14 y D15.
-- [ ] T002 [P] Configuración:
+- [x] T002 [P] Configuración:
   - **`.env.example`, `compose.yaml` y `application.yaml`:**
     - `CUENTAS_PRUEBA` (`cliente1,…,cliente9`) y `CUENTAS_PRUEBA_CONTRASENA` (con valor de ejemplo,
       D17);
@@ -71,19 +71,19 @@ Requisitos y criterios de éxito → tareas (prueba · implementación):
 
 ## Phase 2: Foundational (bloquea las tres historias)
 
-- [ ] T003 [P] Prueba `backend/src/test/java/bookstore/comun/identidad/MigracionIdentidadIT.java`:
+- [x] T003 [P] Prueba `backend/src/test/java/bookstore/comun/identidad/MigracionIdentidadIT.java`:
   - existen `usuario` y `sesion`;
   - **`RULE-019 un carrito es de un visitante o de una cuenta, no de los dos ni de ninguno`**: la
     restricción `check` rechaza los dos casos;
   - **`RULE-019 una cuenta tiene un solo carrito`**: `unique (usuario_id)`;
   - las referencias de `valoracion` y `comentario` a `usuario` (D19).
-- [ ] T004 `backend/src/main/resources/db/migration/V30__identidad_y_carrito_persistente.sql` según
+- [x] T004 `backend/src/main/resources/db/migration/V30__identidad_y_carrito_persistente.sql` según
   [data-model.md](data-model.md). Con esto pasa T003.
-- [ ] T005 [P] `bookstore.comun.identidad`:
+- [x] T005 [P] `bookstore.comun.identidad`:
   - `Cliente`, `Usuario` y `UsuarioRepositorio`;
   - `CuentasPrueba`, un `ApplicationRunner` que crea o actualiza las cuentas de `CUENTAS_PRUEBA` con
     bcrypt y no hace nada si la contraseña está vacía (R4, D17). Su prueba (SC-007) es de T012.
-- [ ] T006 Refactorización sin cambio de comportamiento en `bookstore.carrito`:
+- [x] T006 Refactorización sin cambio de comportamiento en `bookstore.carrito`:
   - `Propietario` (`Visitante(hash)` | `Cuenta(usuarioId)`, R5);
   - `CarritoServicio` y `CarritoRepositorio` lo reciben en lugar del hash;
   - el controlador sigue usando solo la cookie.
@@ -101,26 +101,26 @@ ver 53,34 €; con `actualizado_en` de hace 31 días, el carrito está vacío.
 
 ### Tests for User Story 1 ⚠️ (antes de T009–T011)
 
-- [ ] T007 [P] [US1] `backend/src/test/java/bookstore/carrito/PersistenciaVisitanteIT.java`:
+- [x] T007 [P] [US1] `backend/src/test/java/bookstore/carrito/PersistenciaVisitanteIT.java`:
   - `RULE-022 la cookie CARRITO dura 30 días y se renueva al cambiar el carrito` (`Max-Age=2592000`,
     `HttpOnly`, `SameSite=Lax`);
   - `RULE-022 RULE-010 tras cerrar el navegador, la misma cookie recupera el carrito sin cuenta`;
   - `FR-003 un carrito de visitante sin cambios en 30 días caduca y se borra`;
   - `FR-003 ver el carrito no renueva la caducidad; cambiarlo sí`;
   - `RULE-029 FR-003 la tarea de caducidad borra los carritos de visitante caducados y no los de cuenta`.
-- [ ] T008 [P] [US1] `frontend/e2e/carrito-persistente.spec.ts`:
+- [x] T008 [P] [US1] `frontend/e2e/carrito-persistente.spec.ts`:
   `test('RULE-022 el carrito del visitante sigue ahí tras cerrar el navegador')`. Añade el libro 1 × 2
   y abre un contexto nuevo solo con las cookies que tienen caducidad. Comprueba «Mi carrito (2)» y
   53,34 € (RULE-029), con axe en tres anchos.
 
 ### Implementation for User Story 1
 
-- [ ] T009 [US1] `CookieCarrito`: `Max-Age` de 30 días. `CarritoControlador` la reemite en cada
+- [x] T009 [US1] `CookieCarrito`: `Max-Age` de 30 días. `CarritoControlador` la reemite en cada
   operación que cambia el carrito (R1).
-- [ ] T010 [US1] Caducidad al acceder:
+- [x] T010 [US1] Caducidad al acceder:
   - `actualizado_en = now()` en cada cambio;
   - `CarritoRepositorio` trata como inexistente y borra el carrito de visitante caducado (R2).
-- [ ] T011 [US1] `CaducidadCarritos`: `@Scheduled` cada hora y `@EnableScheduling`. Con esto pasan
+- [x] T011 [US1] `CaducidadCarritos`: `@Scheduled` cada hora y `@EnableScheduling`. Con esto pasan
   T007 y T008.
 
 ---
@@ -135,32 +135,32 @@ cualquier navegador.
 
 ### Tests for User Story 2 ⚠️ (antes de T018–T023)
 
-- [ ] T012 [P] [US2] `backend/src/test/java/bookstore/comun/identidad/AutenticacionIT.java`:
+- [x] T012 [P] [US2] `backend/src/test/java/bookstore/comun/identidad/AutenticacionIT.java`:
   - `FR-005 con usuario y contraseña correctos se inicia sesión`;
   - `FR-005 usuario inexistente y contraseña incorrecta dan el mismo 401`;
   - `FR-011 tras 5 fallos la cuenta se bloquea 15 minutos, aunque la contraseña sea correcta`;
   - `FR-012 cada inicio de sesión emite un token nuevo y la base de datos solo guarda su hash`;
   - `FR-012 sin token CSRF no se inicia ni se cierra sesión`;
   - `SC-007 las contraseñas de las cuentas de prueba se guardan con bcrypt y nunca en claro`.
-- [ ] T013 [P] [US2] `backend/src/test/java/bookstore/carrito/CombinacionCarritosIT.java`:
+- [x] T013 [P] [US2] `backend/src/test/java/bookstore/carrito/CombinacionCarritosIT.java`:
   - `RULE-019 al iniciar sesión el carrito de visitante se combina con el de la cuenta (116,42 €)`;
   - `RULE-019 el mismo libro en los dos suma las cantidades con el importe de la cuenta (133,35 €)`;
   - `RULE-019 sin carrito de visitante se ve el de la cuenta sin cambios`;
   - `RULE-019 sin carrito de cuenta, el de visitante pasa tal cual`;
   - `FR-007 por encima de 99 unidades o 50 libros se avisa y no se pierde nada de la cuenta`;
   - `RULE-019 después de combinar, el carrito de visitante ya no existe`.
-- [ ] T014 [P] [US2] `backend/src/test/java/bookstore/carrito/ConcurrenciaSesionIT.java`:
+- [x] T014 [P] [US2] `backend/src/test/java/bookstore/carrito/ConcurrenciaSesionIT.java`:
   `RULE-019 dos inicios de sesión a la vez combinan una sola vez`.
-- [ ] T015 [P] [US2] `backend/src/test/java/bookstore/carrito/SesionCarritoIT.java`:
+- [x] T015 [P] [US2] `backend/src/test/java/bookstore/carrito/SesionCarritoIT.java`:
   - `RULE-022 FR-008 un cliente ve y cambia el mismo carrito desde dos navegadores`;
   - `RULE-022 FR-010 un cliente no ve el carrito de otra cuenta ni el de visitante de su navegador`.
-- [ ] T016 [P] [US2] `ContratoSesionIT`: `obtenerSesion`, `iniciarSesion` y `cerrarSesion` en
+- [x] T016 [P] [US2] `ContratoSesionIT`: `obtenerSesion`, `iniciarSesion` y `cerrarSesion` en
   `/v3/api-docs`. Vitest de `lib/sesion.ts` y de `FormularioSesion`:
   - etiquetas;
   - error con `role="alert"`;
   - botón desactivado mientras espera;
   - `volver` solo a rutas de la tienda.
-- [ ] T017 [P] [US2] En `carrito-persistente.spec.ts`,
+- [x] T017 [P] [US2] En `carrito-persistente.spec.ts`,
   `test('RULE-019 iniciar sesión combina el carrito y vuelve a la página')`. Usa una cuenta por ancho.
   Se vacía la cuenta, se añade el libro 1 × 2 como visitante en un contexto y se inicia sesión. En otro
   contexto se añade el libro 2 × 1 y se inicia sesión con la misma cuenta. Comprueba 116,42 €, «Hola,
@@ -168,23 +168,23 @@ cualquier navegador.
 
 ### Implementation for User Story 2
 
-- [ ] T018 [US2] `Autenticacion`, `Sesiones`, `CookieSesion` y `FiltroSesion` en
+- [x] T018 [US2] `Autenticacion`, `Sesiones`, `CookieSesion` y `FiltroSesion` en
   `bookstore.comun.identidad` (R3, R4):
   - bcrypt, mensaje único, bloqueo y token nuevo;
   - inactividad de 30 minutos.
 
   `ConfiguracionSeguridad` añade el filtro y abre `/api/sesion`.
-- [ ] T019 [US2] `CombinacionCarritos` (R6): orden de bloqueo cuenta → visitante, límites y avisos.
-- [ ] T020 [US2] `SesionControlador`: `GET` y `POST /api/sesion` según el contrato. Al iniciar sesión,
+- [x] T019 [US2] `CombinacionCarritos` (R6): orden de bloqueo cuenta → visitante, límites y avisos.
+- [x] T020 [US2] `SesionControlador`: `GET` y `POST /api/sesion` según el contrato. Al iniciar sesión,
   combina, crea la sesión y caduca la cookie `CARRITO`.
-- [ ] T021 [US2] `CarritoControlador`: con un `Cliente` en el contexto, el propietario es la cuenta
+- [x] T021 [US2] `CarritoControlador`: con un `Cliente` en el contexto, el propietario es la cuenta
   (R5). Con esto pasan T012–T015.
-- [ ] T022 [US2] `frontend/src/lib/sesion.ts` y `app/iniciar-sesion/page.tsx` con `FormularioSesion`:
+- [x] T022 [US2] `frontend/src/lib/sesion.ts` y `app/iniciar-sesion/page.tsx` con `FormularioSesion`:
   - `noindex`;
   - `volver` validado;
   - los avisos van a `sessionStorage`;
   - se emite `carrito-cambiado`.
-- [ ] T023 [US2] `EstadoSesion` en `Cabecera.tsx` («Iniciar sesión» o «Hola, …») y `AvisosSesion` en
+- [x] T023 [US2] `EstadoSesion` en `Cabecera.tsx` («Iniciar sesión» o «Hola, …») y `AvisosSesion` en
   el layout. Con esto pasan T016 y T017.
 
 ---
@@ -199,38 +199,38 @@ volver a iniciar sesión, el libro 1 × 2 sigue ahí.
 
 ### Tests for User Story 3 ⚠️ (antes de T026–T027)
 
-- [ ] T024 [P] [US3] En `SesionCarritoIT`:
+- [x] T024 [P] [US3] En `SesionCarritoIT`:
   - `RULE-022 al cerrar sesión el navegador queda como un visitante nuevo y la cuenta conserva su
     carrito`;
   - `RULE-022 tras cerrar sesión, una operación sobre una línea de la cuenta da 404 y no cambia nada`;
   - `FR-009 30 minutos sin actividad cierran la sesión`;
   - `RULE-022 iniciar sesión con otra cuenta no le pasa el carrito de la primera`;
   - `RULE-022 si la cuenta ya no existe, la sesión pasa a visitante` (analyze C1).
-- [ ] T025 [P] [US3] En `carrito-persistente.spec.ts`,
+- [x] T025 [P] [US3] En `carrito-persistente.spec.ts`,
   `test('RULE-022 cerrar sesión no deja el carrito a la vista')`, con el teclado y axe.
 
 ### Implementation for User Story 3
 
-- [ ] T026 [US3] `DELETE /api/sesion` en `SesionControlador`: borra la sesión y caduca `SESION` y
+- [x] T026 [US3] `DELETE /api/sesion` en `SesionControlador`: borra la sesión y caduca `SESION` y
   `CARRITO` (R7). Iniciar sesión cierra antes la sesión anterior del navegador.
-- [ ] T027 [US3] Botón «Cerrar sesión» en `EstadoSesion`. Emite `carrito-cambiado` con un carrito
+- [x] T027 [US3] Botón «Cerrar sesión» en `EstadoSesion`. Emite `carrito-cambiado` con un carrito
   vacío y refresca la página. Con esto pasan T024 y T025.
 
 ---
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T028 [P] `ModulosTest` y `ContratoOpenApiIT` en verde con `comun.identidad`. `README.md`: las
+- [x] T028 [P] `ModulosTest` y `ContratoOpenApiIT` en verde con `comun.identidad`. `README.md`: las
   cuentas de prueba y las variables nuevas los lleva F6 (#10).
-- [ ] T029 [P] FR-014: comprobar que no hay ninguna operación de pedido en `/v3/api-docs` ni en la
+- [x] T029 [P] FR-014: comprobar que no hay ninguna operación de pedido en `/v3/api-docs` ni en la
   interfaz. Se anota en la evidencia.
-- [ ] T030 Ejecutar [quickstart.md](quickstart.md) contra una pila desechable. Medir que iniciar sesión
+- [x] T030 Ejecutar [quickstart.md](quickstart.md) contra una pila desechable. Medir que iniciar sesión
   tarda menos de 2 s (SC-005) y guardar la salida en `docs/evidencias/004-quickstart.txt`.
-- [ ] T031 `docs/trazabilidad.md`:
+- [x] T031 `docs/trazabilidad.md`:
   - filas de 004 para RULE-019 y RULE-022, con los nombres reales de las pruebas;
   - RULE-029, como apoyo;
   - la fila 004 del resumen de cobertura P0.
-- [ ] T032 `docs/evidencias/004-pruebas.txt` con la salida real de `./mvnw verify`, `npm test`, lint,
+- [x] T032 `docs/evidencias/004-pruebas.txt` con la salida real de `./mvnw verify`, `npm test`, lint,
   `typecheck` y Playwright.
 - [ ] T033 Abrir la PR de 004 hacia `main` con la plantilla y pedir la revisión de `aggg15`. Al
   integrarla: etiqueta `004-implementada` y cerrar #5.
