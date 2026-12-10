@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Por defecto arranca el frontend en local; con E2E_BASE_URL se prueba un entorno ya levantado
-// (por ejemplo, el compose completo detrás del proxy).
+// Por defecto arranca el frontend en local con el catálogo simulado; con E2E_BASE_URL se prueba un
+// entorno ya levantado (por ejemplo, el compose completo detrás del proxy).
 const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
 
 export default defineConfig({
@@ -18,5 +18,12 @@ export default defineConfig({
   ],
   webServer: process.env.E2E_BASE_URL
     ? undefined
-    : { command: "npm run build && npm run start", url: baseURL, reuseExistingServer: !process.env.CI, timeout: 180_000 },
+    : {
+        command: "npm run build && npm run start",
+        url: baseURL,
+        reuseExistingServer: !process.env.CI,
+        timeout: 180_000,
+        // Sin backend todavía: catálogo simulado con la semilla del legacy (src/simulacion/).
+        env: { CATALOGO_SIMULADO: "1" },
+      },
 });
