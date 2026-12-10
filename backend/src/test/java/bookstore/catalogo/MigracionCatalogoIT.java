@@ -54,16 +54,28 @@ class MigracionCatalogoIT {
         assertThat(ids).containsExactly(11L, 15L, 18L, 22L, 26L, 30L);
     }
 
+    private static final String INSERTAR =
+            "insert into libro (isbn, titulo, precio_lista, descuento) values (?, 'Prueba', ?, ?)";
+
     @Test
-    @DisplayName("D07 el esquema rechaza ISBN repetido, precio negativo y descuento fuera de 0–100")
-    void restriccionesDeLibro() {
-        String insertar = "insert into libro (isbn, titulo, precio_lista, descuento) values (?, 'Prueba', ?, ?)";
+    @DisplayName("D07 el esquema rechaza un ISBN repetido")
+    void isbnRepetido() {
         String isbnExistente = jdbc.queryForObject("select isbn from libro where id = 1", String.class);
-        assertThatThrownBy(() -> jdbc.update(insertar, isbnExistente, 10, 0))
+        assertThatThrownBy(() -> jdbc.update(INSERTAR, isbnExistente, 10, 0))
                 .isInstanceOf(DataIntegrityViolationException.class);
-        assertThatThrownBy(() -> jdbc.update(insertar, "0000000001", -5, 0))
+    }
+
+    @Test
+    @DisplayName("D07 el esquema rechaza un precio negativo")
+    void precioNegativo() {
+        assertThatThrownBy(() -> jdbc.update(INSERTAR, "0000000001", -5, 0))
                 .isInstanceOf(DataIntegrityViolationException.class);
-        assertThatThrownBy(() -> jdbc.update(insertar, "0000000002", 10, 101))
+    }
+
+    @Test
+    @DisplayName("D07 el esquema rechaza un descuento fuera de 0–100")
+    void descuentoFueraDeRango() {
+        assertThatThrownBy(() -> jdbc.update(INSERTAR, "0000000002", 10, 101))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 }
