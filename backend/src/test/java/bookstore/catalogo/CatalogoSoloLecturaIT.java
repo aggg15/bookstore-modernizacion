@@ -1,9 +1,9 @@
 package bookstore.catalogo;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
+import jakarta.servlet.http.Cookie;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
@@ -41,7 +41,9 @@ class CatalogoSoloLecturaIT extends ApiCatalogoIT {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"id\":9,\"nombre\":\"Cambiada\",\"titulo\":\"Cambiado\"}");
                     if (conToken) {
-                        peticion = peticion.with(csrf());
+                        // Token CSRF válido, como lo envía el navegador (cookie y cabecera, D08).
+                        peticion = peticion.cookie(new Cookie("XSRF-TOKEN", "token-de-prueba"))
+                                .header("X-XSRF-TOKEN", "token-de-prueba");
                     }
                     int estado = mvc.perform(peticion).andReturn().getResponse().getStatus();
                     assertThat(estado)

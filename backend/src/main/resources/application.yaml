@@ -18,12 +18,21 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  jackson:
+    deserialization:
+      # 1.5 no es una cantidad válida (RULE-009): no se trunca a 1.
+      accept-float-as-int: false
 
 server:
   port: 8080
   error:
     include-stacktrace: never
     include-message: never
+
+bookstore:
+  carrito:
+    # Atributo Secure de la cookie CARRITO (research.md R3 de 003): true detrás de HTTPS.
+    cookie-segura: ${CARRITO_COOKIE_SEGURA:false}
 
 management:
   endpoints:
