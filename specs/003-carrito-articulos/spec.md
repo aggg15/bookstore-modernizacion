@@ -30,6 +30,19 @@ revisión de las P0 (`docs/memoria.md` §2.3):
 - Q: Si un libro ya está en el carrito y se vuelve a añadir, ¿qué pasa? → A: Se suma a su línea, que
   conserva su importe unitario (FR-005).
 
+Sesión de `/speckit-clarify`:
+
+- Q: Hasta que llegue 004, ¿el carrito debe sobrevivir a que el visitante cierre el navegador o a que
+  se reinicie el servidor? → A: Sobrevive a los reinicios del servidor, porque la tienda lo guarda, y
+  sigue ligado a la sesión del navegador. El identificador de visitante que sobrevive a cerrar el
+  navegador, la caducidad y la combinación siguen siendo de 004, según el reparto acordado (FR-013).
+- Q: Al pulsar «Añadir al carrito» en la ficha, ¿cómo se indica la cantidad? → A: Con un campo en la
+  propia ficha que empieza en 1. Se añade sin salir de la ficha y se confirma con un enlace a «Mi
+  carrito» (FR-001).
+- Q: ¿Qué cuenta el número que acompaña a «Mi carrito»? → A: Las unidades, es decir, la suma de las
+  cantidades. Con el libro 1 × 2 y el libro 2 × 1 muestra 3 (FR-017).
+- Q: ¿Cuántos libros distintos (líneas) puede tener un carrito como máximo? → A: 50 (FR-016).
+
 ## Alcance
 
 - **Dentro:** el carrito del visitante actual. Incluye:
@@ -39,13 +52,14 @@ revisión de las P0 (`docs/memoria.md` §2.3):
   - quitar una línea;
   - el enlace «Mi carrito».
 - **Fuera (004, `abcb5-ua`):**
-  - conservar el carrito más allá del navegador;
+  - conservar el carrito cuando se cierra el navegador (identificador de visitante duradero);
   - asociarlo a un usuario;
   - su caducidad;
   - combinarlo al iniciar sesión;
   - la identidad mínima que eso necesita.
 
-  003 debe dejar el carrito listo para que 004 lo haga persistente sin cambiar su comportamiento.
+  003 ya guarda el carrito en la tienda (FR-013). 004 solo cambia a quién pertenece y cuánto dura,
+  sin rehacer cómo se guarda.
 - **Fuera del proyecto:** confirmar el pedido (Pedidos no se moderniza; P02). El vaciado del carrito al
   confirmar (frontera Carrito → Pedidos) no se implementa.
 
@@ -130,8 +144,8 @@ quitarlo, deja de aparecer y la página del carrito dice que está vacío, con t
 
 1. **Given** un visitante sin carrito o con el carrito sin líneas, **When** abre cualquier página,
    **Then** no ve el enlace «Mi carrito» (RULE-029, conservada).
-2. **Given** un carrito con al menos una línea, **When** abre cualquier página, **Then** ve «Mi
-   carrito» y el número de artículos (RULE-029).
+2. **Given** un carrito con el libro 1 × 2 y el libro 2 × 1, **When** abre cualquier página, **Then**
+   ve «Mi carrito» con el número 3, la suma de las cantidades (RULE-029).
 3. **Given** un carrito al que se le quita la última línea, **When** se muestra, **Then** dice que el
    carrito está vacío y el total es 0,00 € (RULE-005).
    - **Cambio intencionado:** en el legacy el total sale vacío.
@@ -161,8 +175,13 @@ quitarlo, deja de aparecer y la página del carrito dice que está vacío, con t
 
 **Añadir (US1)**
 
-- **FR-001**: Cualquier visitante DEBE poder añadir un libro del catálogo a su carrito indicando una
-  cantidad. El libro lo identifica la tienda, no un precio que envíe el navegador (RULE-009, RULE-020).
+- **FR-001**: Cualquier visitante DEBE poder añadir un libro del catálogo a su carrito desde la ficha
+  del libro, con un campo de cantidad que empieza en 1. El libro lo identifica la tienda, no un precio
+  que envíe el navegador (RULE-009, RULE-020).
+  - Tras añadir, el visitante sigue en la ficha y ve una confirmación con la cantidad añadida y un
+    enlace a «Mi carrito». La confirmación se anuncia a los lectores de pantalla.
+  - **Cambio intencionado:** en el legacy la cantidad se escribe en una página aparte, sin valor por
+    defecto, y después se vuelve a la ficha.
 - **FR-002**: El carrito DEBE crearse al añadir el primer libro, y cada visitante DEBE tener uno
   solo, aunque lleguen dos altas a la vez (RULE-019).
   - **Cambio intencionado:** corrige el defecto de la tarjeta (doble clic, dos carritos).
@@ -219,19 +238,30 @@ quitarlo, deja de aparecer y la página del carrito dice que está vacío, con t
   - Usarlo no requiere cuenta (RULE-010). **Cambio intencionado:** en el legacy el botón «Buy» solo se
     ve con sesión iniciada, aunque el servidor no lo comprueba. El alcance acordado de 004 incluye el
     carrito de visitante (`docs/agrupamiento.md`).
-  - Que el carrito sobreviva al navegador, a la caducidad o al inicio de sesión lo decide 004 (P03).
+  - La tienda DEBE guardar el carrito y sus líneas, de modo que un reinicio del servicio no lo pierda.
+    Mientras el visitante siga en la misma sesión del navegador, recupera su carrito tal como estaba.
+    **Cambio intencionado:** en el legacy el carrito vive en memoria y se pierde al reiniciar
+    (RULE-022).
+  - Que el carrito sobreviva al cierre del navegador (identificador de visitante duradero), su
+    caducidad y la combinación al iniciar sesión los decide 004 (P03). 003 no fija una caducidad
+    propia.
 - **FR-014**: Toda operación que modifica el carrito DEBE aceptarse solo si viene de la propia tienda,
   con protección frente a peticiones de otros sitios (D08). Una petición sin esa protección se
   rechaza y no cambia nada.
 - **FR-015**: Cuando una operación se rechaza (cantidad no válida, libro inexistente, línea ajena o ya
   quitada), el visitante DEBE ver un mensaje que diga qué ha pasado, sin detalles internos, y el
   carrito no cambia.
-- **FR-016**: Un carrito DEBE admitir como máximo 50 líneas. Añadir una más se rechaza con un mensaje.
+- **FR-016**: Un carrito DEBE admitir como máximo 50 líneas, es decir, 50 libros distintos. Añadir un
+  libro nuevo a un carrito con 50 se rechaza con un mensaje. Añadir más cantidad de un libro que ya
+  está sigue el límite de FR-003.
+  - **Cambio intencionado:** el legacy no tiene límite.
 
 **Navegación y accesibilidad (US3)**
 
 - **FR-017**: El enlace «Mi carrito» DEBE mostrarse en las páginas de la tienda solo cuando el carrito
-  tiene al menos una línea, con el número de artículos (RULE-029, conservada).
+  tiene al menos una línea (RULE-029, conservada), junto con el número de unidades, que es la suma de
+  las cantidades.
+  - **Cambio intencionado:** el legacy muestra solo el enlace, sin número.
 - **FR-018**: Todas las acciones del carrito DEBEN poder hacerse con el teclado. Los cambios de
   importe y total se anuncian a los lectores de pantalla, y la página se usa sin desplazamiento
   horizontal a 375, 768 y 1280 px (constitución VI).
@@ -260,8 +290,9 @@ quitarlo, deja de aparecer y la página del carrito dice que está vacío, con t
   segundo; cambiar una cantidad o quitar una línea también tarda menos de 1 segundo.
 - **SC-003**: Ninguna cantidad fuera de los límites de FR-003 llega a guardarse: 0, −3, vacío, «abc»,
   «1.5» y 100 se rechazan todos.
-- **SC-004**: Ningún visitante puede ver ni cambiar el carrito de otro. Probado con dos visitantes a
-  la vez sobre todas las operaciones.
+- **SC-004**: Un carrito con líneas se recupera intacto tras reiniciar el servicio, en la misma
+  sesión del navegador. Ningún visitante puede ver ni cambiar el carrito de otro: probado con dos
+  visitantes a la vez sobre todas las operaciones.
 - **SC-005**: Cada regla P0 de 003 (RULE-004, 005, 009, 010, 019, 020, 021, 022 y 026) figura en
   `docs/trazabilidad.md` con su estado y una prueba automática que la nombra.
 - **SC-006**: El recorrido completo (añadir dos libros, «+», «−», escribir una cantidad, quitar una
@@ -276,11 +307,9 @@ quitarlo, deja de aparecer y la página del carrito dice que está vacío, con t
   sitio). 003 define qué hace. Si la ficha no estuviera lista, la US1 se prueba desde la página del
   carrito o directamente contra el servicio.
 - **Visitante:** en 003 es quien usa la tienda desde un navegador, tenga o no cuenta. Hasta 004, el
-  carrito dura lo que dura el navegador abierto.
+  carrito dura lo que dura la sesión de ese navegador, aunque se reinicie el servicio (FR-013).
 - **Formato:** importes en euros con formato español (coma decimal, «€» detrás), como en 001 y 002.
   El legacy usa «€ 1,234.50»; es un cambio de presentación, no de valor.
-- **Límite de líneas:** 50 por carrito (FR-016) es un valor razonable para una librería y evita
-  abusos. Se puede cambiar en clarify si el grupo lo decide.
 - **Pedidos:** confirmar el pedido no existe en el sistema nuevo, así que el carrito no se vacía por
   ese motivo (P02).
 - **Reparto:** responsable `aggg15`, revisa `abcb5-ua` (`docs/agrupamiento.md`).
