@@ -1,8 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Por defecto arranca el frontend en local con el catálogo simulado; con E2E_BASE_URL se prueba un
-// entorno ya levantado (por ejemplo, el compose completo detrás del proxy).
+// Por defecto arranca el frontend en local contra el doble de la API; con E2E_BASE_URL se prueba un
+// entorno ya levantado (el compose completo detrás del proxy).
 const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:3000";
+const PUERTO_DOBLE = 3101;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -16,14 +17,22 @@ export default defineConfig({
     { name: "tableta-768", use: { ...devices["Desktop Chrome"], viewport: { width: 768, height: 1024 } } },
     { name: "escritorio-1280", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },
   ],
+  // Sin E2E_BASE_URL: el frontend contra el doble de la API (e2e/doble-api/), que solo existe en
+  // las pruebas. Con E2E_BASE_URL: la pila completa de compose.yaml.
   webServer: process.env.E2E_BASE_URL
     ? undefined
-    : {
-        command: "npm run build && npm run start",
-        url: baseURL,
-        reuseExistingServer: !process.env.CI,
-        timeout: 180_000,
-        // Sin backend todavía: catálogo simulado con la semilla del legacy (src/simulacion/).
-        env: { CATALOGO_SIMULADO: "1" },
-      },
+    : [
+        {
+          command: `node e2e/doble-api/servidor.mjs ${PUERTO_DOBLE}`,
+          url: `http://localhost:${PUERTO_DOBLE}/salud`,
+          reuseExistingServer: !process.env.CI,
+        },
+        {
+          command: "npm run build && npm run start",
+          url: `${baseURL}/salud`,
+          reuseExistingServer: !process.env.CI,
+          timeout: 180_000,
+          env: { API_URL: `http://localhost:${PUERTO_DOBLE}` },
+        },
+      ],
 });
