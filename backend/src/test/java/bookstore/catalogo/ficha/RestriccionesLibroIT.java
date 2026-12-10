@@ -45,11 +45,16 @@ class RestriccionesLibroIT {
     }
 
     @Test
-    @DisplayName("RULE-014 un libro sin título o sin ISBN se rechaza")
-    void obligatorios() {
+    @DisplayName("RULE-014 un libro sin título se rechaza")
+    void sinTitulo() {
         assertThatThrownBy(() -> jdbc.update(
                 "insert into libro (isbn, titulo, precio_lista, descuento) values ('9999999993', null, 10, 0)"))
                 .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    @DisplayName("RULE-014 un libro sin ISBN se rechaza")
+    void sinIsbn() {
         assertThatThrownBy(() -> jdbc.update(
                 "insert into libro (isbn, titulo, precio_lista, descuento) values (null, 'Sin ISBN', 10, 0)"))
                 .isInstanceOf(DataIntegrityViolationException.class);
