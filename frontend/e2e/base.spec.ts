@@ -26,4 +26,10 @@ test.describe("maquetación común", () => {
     await expect(page.getByRole("heading", { name: "Página no encontrada" })).toBeVisible();
     await comprobarAccesibilidad(page);
   });
+
+  test("la ruta de salud responde sin depender de la API (T042)", async ({ request }) => {
+    const respuesta = await request.get("/salud");
+    expect(respuesta.status()).toBe(200);
+    expect(await respuesta.json()).toEqual({ estado: "ok" });
+  });
 });
