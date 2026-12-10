@@ -8,7 +8,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.DisplayName;
@@ -106,7 +105,7 @@ class AnadirAlCarritoIT extends ApiCarritoIT {
     @Test
     @DisplayName("RULE-010 un visitante sin cuenta puede añadir")
     void sinCuenta() throws Exception {
-        mvc.perform(post("/api/carrito/lineas").with(csrf().asHeader())
+        mvc.perform(conCsrf(post("/api/carrito/lineas"))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"libroId\":1,\"cantidad\":1}"))
                 .andExpect(status().isOk())
                 .andExpect(cookie().exists(CookieCarrito.NOMBRE))

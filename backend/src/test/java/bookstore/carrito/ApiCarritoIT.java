@@ -1,6 +1,5 @@
 package bookstore.carrito;
 
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -16,6 +15,7 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -31,6 +31,19 @@ abstract class ApiCarritoIT {
     @Autowired protected MockMvc mvc;
     @Autowired protected JdbcTemplate jdbc;
 
+    private Cookie xsrf;
+
+    /**
+     * Añade el token CSRF como lo hace el navegador (D08): la cookie {@code XSRF-TOKEN} que emite el
+     * servidor y su valor en la cabecera {@code X-XSRF-TOKEN}.
+     */
+    protected MockHttpServletRequestBuilder conCsrf(MockHttpServletRequestBuilder peticion) throws Exception {
+        if (xsrf == null) {
+            xsrf = mvc.perform(get("/api/carrito")).andReturn().getResponse().getCookie("XSRF-TOKEN");
+        }
+        return peticion.cookie(xsrf).header("X-XSRF-TOKEN", xsrf.getValue());
+    }
+
     /** Un visitante nuevo: la cookie que emite {@code GET /api/carrito} sin cookie. */
     protected Cookie visitante() throws Exception {
         return mvc.perform(get("/api/carrito")).andReturn().getResponse().getCookie(CookieCarrito.NOMBRE);
@@ -42,7 +55,7 @@ abstract class ApiCarritoIT {
 
     /** Añade con un cuerpo JSON literal, para probar también cuerpos no válidos. */
     protected ResultActions anadirJson(Cookie visitante, String cuerpo) throws Exception {
-        return mvc.perform(post("/api/carrito/lineas").cookie(visitante).with(csrf().asHeader())
+        return mvc.perform(conCsrf(post("/api/carrito/lineas")).cookie(visitante)
                 .contentType(MediaType.APPLICATION_JSON).content(cuerpo));
     }
 
@@ -51,20 +64,20 @@ abstract class ApiCarritoIT {
     }
 
     protected ResultActions incrementar(Cookie visitante, long lineaId) throws Exception {
-        return mvc.perform(post("/api/carrito/lineas/{id}/incremento", lineaId).cookie(visitante).with(csrf().asHeader()));
+        return mvc.perform(conCsrf(post("/api/carrito/lineas/{id}/incremento", lineaId)).cookie(visitante));
     }
 
     protected ResultActions decrementar(Cookie visitante, long lineaId) throws Exception {
-        return mvc.perform(post("/api/carrito/lineas/{id}/decremento", lineaId).cookie(visitante).with(csrf().asHeader()));
+        return mvc.perform(conCsrf(post("/api/carrito/lineas/{id}/decremento", lineaId)).cookie(visitante));
     }
 
     protected ResultActions cambiarCantidad(Cookie visitante, long lineaId, String cantidad) throws Exception {
-        return mvc.perform(put("/api/carrito/lineas/{id}/cantidad", lineaId).cookie(visitante).with(csrf().asHeader())
+        return mvc.perform(conCsrf(put("/api/carrito/lineas/{id}/cantidad", lineaId)).cookie(visitante)
                 .contentType(MediaType.APPLICATION_JSON).content("{\"cantidad\":" + cantidad + "}"));
     }
 
     protected ResultActions quitar(Cookie visitante, long lineaId) throws Exception {
-        return mvc.perform(delete("/api/carrito/lineas/{id}", lineaId).cookie(visitante).with(csrf().asHeader()));
+        return mvc.perform(conCsrf(delete("/api/carrito/lineas/{id}", lineaId)).cookie(visitante));
     }
 
     /** Id de la línea del libro en el carrito del visitante. */

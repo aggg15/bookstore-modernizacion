@@ -1,7 +1,11 @@
 package bookstore.carrito;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.startsWith;
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -84,11 +88,9 @@ class AislamientoCarritoIT extends ApiCarritoIT {
     @DisplayName("FR-013 cookie de sesión HttpOnly y respuestas sin caché")
     void cookieYCache() throws Exception {
         mvc.perform(get("/api/carrito"))
-                .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("CARRITO=")))
-                .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("HttpOnly")))
-                .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("SameSite=Lax")))
-                .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("Path=/api")))
-                .andExpect(header().string(HttpHeaders.SET_COOKIE, not(containsString("Max-Age"))))
+                .andExpect(header().stringValues(HttpHeaders.SET_COOKIE, hasItem(allOf(startsWith("CARRITO="),
+                        containsString("; Path=/api"), containsString("; HttpOnly"), containsString("; SameSite=Lax")))))
+                .andExpect(header().stringValues(HttpHeaders.SET_COOKIE, everyItem(not(containsString("Max-Age")))))
                 .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("no-store")));
     }
 
@@ -98,6 +100,6 @@ class AislamientoCarritoIT extends ApiCarritoIT {
         mvc.perform(get("/api/carrito").cookie(new Cookie(CookieCarrito.NOMBRE, "x' or 1=1")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.lineas", hasSize(0)))
-                .andExpect(header().string(HttpHeaders.SET_COOKIE, containsString("CARRITO=")));
+                .andExpect(header().stringValues(HttpHeaders.SET_COOKIE, hasItem(startsWith("CARRITO="))));
     }
 }
