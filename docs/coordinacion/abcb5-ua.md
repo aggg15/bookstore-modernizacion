@@ -17,28 +17,17 @@ objetivo es que los dos sigamos el mismo proceso. Si eres un agente de IA, lee p
 - **F1 · Análisis (#1).** Cerrada.
   - La PR #7 está integrada y etiquetada `v0-analisis`.
   - Las reglas P0 de las cuatro especificaciones están revisadas en `docs/memoria.md` §2.3.
-- **F2 · Constitución (#9).** `aggg15` ha redactado `.specify/memory/constitution.md` (1.0.0) en la
-  rama `000-constitucion`. **Tu aprobación de esa PR es la ratificación.**
-- **F3–F5 · Especificaciones.** Sin empezar. Tus especificaciones son **002** (ficha de libro, #3) y
+- **F2 · Constitución (#9).** Revisada por ti sin cambios pendientes. La fecha de ratificación
+  (2026-12-10) está en el último commit de la #15: **tu aprobación de ese commit es la ratificación.**
+- **F3–F5 · Especificaciones.** 001 especificada (borrador en `001-catalogo-navegacion`); 002 en tu
+  PR #18; frontend base en tu PR #19. Tus especificaciones son **002** (ficha de libro, #3) y
   **004** (carrito persistente, #5). Revisas las de `aggg15`: 001 (#2) y 003 (#4).
 
-## Tarea 0 · Revisar la propuesta de reparto (PR #17)
+## Tarea 0 · Propuesta de reparto (PR #17) · hecha
 
-`aggg15` propone repartir mejor el trabajo, porque hasta ahora casi todo el código y el trabajo común
-lo ha hecho `aggg15`. La propuesta está en `docs/agrupamiento.md`, sección «Propuesta de
-reequilibrio del trabajo», y te da tareas de desarrollo:
+Aprobada e integrada el 2026-12-10. El reparto vigente está en `docs/agrupamiento.md`.
 
-- en 001: el frontend base, `compose.yaml` y `.env.example`, y Playwright con el primer recorrido de
-  Catálogo, en la rama `001-base-frontend`, con una PR hacia `001-catalogo-navegacion`;
-- liderar F6;
-- los apartados comunes de la memoria que faltan.
-
-La propuesta solo vale si apruebas la PR #17. Si quieres cambiar algo, pídelo en la revisión.
-
-Tu agente **no** debe empezar esas tareas hasta que la #17 esté integrada, y entonces las hace
-desde tu cuenta. El agente de `aggg15` no hará trabajo asignado a ti.
-
-## Tarea 1 · Revisar y ratificar la constitución (ahora)
+## Tarea 1 · Revisar y ratificar la constitución (falta aprobar el último commit)
 
 1. Lee la PR de `000-constitucion` y comprueba la puerta F2, que está en la issue #9 y en
    `docs/plan-de-trabajo.pdf`:

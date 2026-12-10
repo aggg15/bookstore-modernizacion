@@ -40,8 +40,8 @@ Los nombres de las carpetas son orientativos: los fija `/speckit-specify` al cre
 
 ## Propuesta de reequilibrio del trabajo (2026-12-10)
 
-**Estado: propuesta de `aggg15`, pendiente de que `abcb5-ua` la apruebe.** Queda acordada cuando
-`abcb5-ua` apruebe la PR que la introduce. Hasta entonces sigue en vigor el reparto anterior.
+**Estado: acordada el 2026-12-10.** La propuso `aggg15` y la aprobó `abcb5-ua` en la PR #17, con
+los comentarios de su revisión. Sustituye al reparto anterior en lo que cambia.
 
 **Motivo.** Antes de F3, el trabajo hecho en el repositorio está muy descompensado. A 2026-12-10, en
 las ramas remotas y sin contar merges:
