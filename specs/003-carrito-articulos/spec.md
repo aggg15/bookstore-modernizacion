@@ -225,9 +225,10 @@ quitarlo, deja de aparecer y la página del carrito dice que está vacío, con t
   - **Cambio intencionado:** se parte de la cantidad guardada, no de la mostrada.
   - «+» no puede pasar del máximo de FR-003.
 - **FR-011**: El visitante DEBE poder escribir directamente la cantidad de una línea, con los límites
-  de FR-003.
+  de FR-003 (sin RULE propia: amplía RULE-021 y aplica RULE-009).
   - **Cambio intencionado:** el legacy solo ofrece «+» y «−».
-- **FR-012**: El visitante DEBE poder quitar una línea con una sola acción.
+- **FR-012**: El visitante DEBE poder quitar una línea con una sola acción (sin RULE propia: amplía
+  RULE-021, que solo quita la línea al llegar a 0).
   - **Cambio intencionado:** en el legacy solo se quita bajando la cantidad a 0.
   - Quitar la última línea deja el carrito vacío; no da error.
 
@@ -250,10 +251,10 @@ quitarlo, deja de aparecer y la página del carrito dice que está vacío, con t
   rechaza y no cambia nada.
 - **FR-015**: Cuando una operación se rechaza (cantidad no válida, libro inexistente, línea ajena o ya
   quitada), el visitante DEBE ver un mensaje que diga qué ha pasado, sin detalles internos, y el
-  carrito no cambia.
+  carrito no cambia (sin RULE: comportamiento nuevo; errores según D08).
 - **FR-016**: Un carrito DEBE admitir como máximo 50 líneas, es decir, 50 libros distintos. Añadir un
   libro nuevo a un carrito con 50 se rechaza con un mensaje. Añadir más cantidad de un libro que ya
-  está sigue el límite de FR-003.
+  está sigue el límite de FR-003 (sin RULE: límite nuevo decidido en *Clarifications*).
   - **Cambio intencionado:** el legacy no tiene límite.
 
 **Navegación y accesibilidad (US3)**
@@ -264,7 +265,7 @@ quitarlo, deja de aparecer y la página del carrito dice que está vacío, con t
   - **Cambio intencionado:** el legacy muestra solo el enlace, sin número.
 - **FR-018**: Todas las acciones del carrito DEBEN poder hacerse con el teclado. Los cambios de
   importe y total se anuncian a los lectores de pantalla, y la página se usa sin desplazamiento
-  horizontal a 375, 768 y 1280 px (constitución VI).
+  horizontal a 375, 768 y 1280 px (sin RULE: lo exige la constitución VI).
 
 ### Key Entities *(include if feature involves data)*
 

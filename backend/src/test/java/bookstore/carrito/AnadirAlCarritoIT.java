@@ -103,6 +103,15 @@ class AnadirAlCarritoIT extends ApiCarritoIT {
     }
 
     @Test
+    @DisplayName("RULE-026 un precio enviado por el cliente se ignora (constitución IV)")
+    void precioDelClienteIgnorado() throws Exception {
+        anadirJson(visitante(), "{\"libroId\":1,\"cantidad\":2,\"importeUnitario\":\"0.01\",\"total\":\"0.02\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.lineas[0].importeUnitario").value("26.67"))
+                .andExpect(jsonPath("$.total").value("53.34"));
+    }
+
+    @Test
     @DisplayName("RULE-010 un visitante sin cuenta puede añadir")
     void sinCuenta() throws Exception {
         mvc.perform(conCsrf(post("/api/carrito/lineas"))

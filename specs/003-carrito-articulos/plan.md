@@ -80,7 +80,7 @@ Son una transacción corta por operación, con la fila del carrito bloqueada.
 | Principio | Cómo lo cumple 003 | Estado |
 |---|---|---|
 | I. Legacy de solo lectura | 003 no genera datos a partir del legacy. Las comparaciones con el legacy en ejecución (`RULE-021`, `RULE-005`) se hacen en instancias aparte, sin escribir en `legacy/`. | ✅ |
-| II. Pila fijada y monolito modular | Versiones de D12, sin dependencias nuevas. Módulo `carrito` que solo usa `catalogo.api` (`CatalogoConsultas`, R2). `ModulosTest` lo verifica. La interfaz solo usa la API y no calcula importes. | ✅ |
+| II. Pila fijada y monolito modular | Versiones de D12, sin dependencias nuevas. Módulo `carrito` que solo usa interfaces publicadas del catálogo: `catalogo :: api` (`CatalogoConsultas`, R2) y `catalogo :: precio` (escala y redondeo de D06). `ModulosTest` lo verifica. La interfaz solo usa la API y no calcula importes. | ✅ |
 | III. RULE → FR → prueba | Cada P0 (RULE-004, 005, 009, 010, 019, 020, 021, 022 y 026) tiene una prueba nombrada, que en `tasks.md` irá antes de su implementación (R10). Filas en `docs/trazabilidad.md` (SC-005). | ✅ |
 | IV. Importes exactos en el servidor | `numeric(10,2)`, `BigDecimal` con escala 2. El importe unitario sale de `CalculadoraPrecios` (D06). Línea y total se calculan en `CalculadoraImportesCarrito`. El cliente solo envía `libroId` y `cantidad` (R5). | ✅ |
 | V. Seguridad en el backend | Denegación por defecto; se abren solo las 6 operaciones. CSRF por cookie. Cookie `CARRITO` `HttpOnly` con su hash en la base de datos. 404 sin revelar carritos ajenos. `no-store` (R7). | ✅ |
@@ -122,7 +122,7 @@ backend/src/
 │   │   ├── CarritoServicio.java                                      # reglas, límites y bloqueo (R4)
 │   │   ├── CalculadoraImportesCarrito.java                           # RULE-004, RULE-005 (R5)
 │   │   ├── Carrito.java, LineaCarrito.java, CarritoRepositorio.java
-│   │   └── api/CarritoVista.java, LineaVista.java                    # objetos del contrato
+│   │   └── api/CarritoVista.java, LineaVista.java, NuevaLinea.java, NuevaCantidad.java  # contrato
 │   ├── comun/seguridad/ConfiguracionSeguridad.java                   # abre las 6 operaciones (R7)
 │   └── comun/errores/ManejadorErrores.java                           # 409 y cuerpo mal formado
 ├── main/resources/db/migration/V20__carrito_esquema.sql

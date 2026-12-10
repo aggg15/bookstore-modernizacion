@@ -25,6 +25,8 @@ ninguna dependencia nueva: las versiones son las de D12 (research R1 de 001).
     `bookstore.catalogo.api.CatalogoConsultas#libroParaCarrito(long id)`, que devuelve
     `Optional<LibroParaCarrito(id, titulo, miniatura, precioVenta)>`.
   - La implementa `catalogo` con `CalculadoraPrecios` (RULE-001, D06).
+  - `carrito` usa además la escala y el redondeo de `CalculadoraPrecios` (`catalogo :: precio`, D06),
+    que también es interfaz publicada.
   - `carrito` no accede a entidades ni a repositorios del catálogo; `ModulosTest` (Spring Modulith) lo
     comprueba.
 - **Motivo:** principio II, que exige límites explícitos entre módulos. El precio se calcula en un solo

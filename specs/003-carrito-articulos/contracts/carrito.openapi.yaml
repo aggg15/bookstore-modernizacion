@@ -7,7 +7,8 @@ info:
     pertenece a la cookie de sesión HttpOnly `CARRITO` (research R3): la emite GET /carrito si falta y
     la envía el navegador. Las operaciones que modifican exigen la cabecera X-XSRF-TOKEN (D08). Cada
     operación devuelve el carrito completo. Los importes son cadenas con dos decimales calculadas en el
-    servidor (RULE-004, RULE-005, D06); el cliente solo envía el libro y la cantidad. Los errores son
+    servidor (RULE-004, RULE-005, D06); el cliente solo envía el libro y la cantidad, y cualquier otro
+    campo del cuerpo (por ejemplo, un precio) se ignora (constitución IV). Los errores son
     application/problem+json, con los esquemas Problema y ErrorDeCampo de 001.
 servers:
   - url: /api
@@ -165,14 +166,12 @@ components:
     NuevaLinea:
       type: object
       required: [libroId, cantidad]
-      additionalProperties: false
       properties:
         libroId: { type: integer, format: int64, minimum: 1 }
         cantidad: { type: integer, minimum: 1, maximum: 99 }
     NuevaCantidad:
       type: object
       required: [cantidad]
-      additionalProperties: false
       properties:
         cantidad: { type: integer, minimum: 1, maximum: 99 }
     LineaCarrito:
