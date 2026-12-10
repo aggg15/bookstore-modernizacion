@@ -35,12 +35,24 @@ observaciones O06, O09, O10 y O11."
   importes, total y el enlace «Mi carrito». 004 no cambia esas reglas.
 - **Fuera del proyecto:**
   - confirmar el pedido (Pedidos no se moderniza, P02);
-  - administración de usuarios, grupos y permisos, y el perfil del cliente (Identidad completa);
+  - crear cuentas desde la tienda («Sign Up»), la administración de usuarios, grupos y permisos, y
+    el perfil del cliente (Identidad completa);
   - recuperar o cambiar la contraseña.
 
 ## Clarifications
 
-_Pendiente de `/speckit-clarify`._
+### Session 2026-12-10
+
+Decididas por `abcb5-ua` al redactar la especificación, porque eran las decisiones abiertas P03 y P05
+de `docs/decisiones.md`:
+
+- Q: ¿Cuánto tiempo sin cambios tarda en caducar un carrito, y caduca también el de un cliente?
+  → A: El de visitante caduca a los 30 días sin cambios; el de cliente no caduca (FR-003, P03).
+- Q: ¿Se pueden crear cuentas desde la tienda, como el «Sign Up» del legacy? → A: No. Solo hay
+  cuentas de prueba creadas al instalar la tienda y explicadas en el `README.md` (FR-005, P05).
+- Q: Al iniciar sesión, ¿cómo se combinan el carrito de visitante y el de la cuenta, y qué pasa si
+  el mismo libro está en los dos? → A: Se juntan las líneas. Si un libro está en los dos, se suman
+  las cantidades y la línea conserva el importe unitario que tenía en la cuenta (FR-006, P03).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -97,7 +109,8 @@ sesión con el mismo cliente en otro navegador y ver el mismo carrito.
    **When** inicia sesión, **Then** el carrito de la cuenta tiene las dos líneas y el total es 116,42 €,
    y el carrito de visitante deja de existir (FR-006).
 4. **Given** un visitante con el libro 1 × 3 y una cuenta con el libro 1 × 2, **When** inicia sesión,
-   **Then** el carrito se combina según FR-006.
+   **Then** el carrito de la cuenta tiene una sola línea del libro 1 con cantidad 5, al importe
+   unitario que tenía en la cuenta, y el total es 133,35 € (FR-006).
 5. **Given** un visitante con el carrito vacío y una cuenta con líneas, **When** inicia sesión,
    **Then** ve el carrito de la cuenta, sin cambios.
 6. **Given** un cliente con sesión en un navegador, **When** inicia sesión en otro navegador, **Then**
@@ -140,7 +153,9 @@ que no aparece «Mi carrito» ni el nombre del cliente; volver a iniciar sesión
   carrito resultante pasaría de 50 libros distintos, se aplica FR-007 y el cliente ve un aviso de qué
   se ha ajustado.
 - **Precio distinto en los dos carritos:** el mismo libro puede tener un importe unitario distinto en
-  cada carrito, porque cada línea congela el precio del momento (RULE-020 de 003). Se aplica FR-006.
+  cada carrito, porque cada línea congela el precio del momento (RULE-020 de 003). La línea combinada
+  conserva el importe de la cuenta (FR-006). Un libro que solo estaba en el carrito de visitante pasa
+  con su propio importe unitario.
 - **Iniciar sesión dos veces seguidas** (doble clic, dos pestañas): la combinación se hace una sola
   vez; las unidades no se suman dos veces.
 - **Visitante sin carrito que inicia sesión:** ve el carrito de su cuenta; no se crea un carrito vacío.
@@ -167,9 +182,10 @@ que no aparece «Mi carrito» ni el nombre del cliente; volver a iniciar sesión
 - **FR-002**: El identificador que liga el carrito al navegador del visitante DEBE ser opaco e
   imposible de adivinar, y la tienda NO DEBE guardarlo de forma que quien lea sus datos pueda
   suplantar al visitante (amplía FR-013 de 003).
-- **FR-003**: El carrito de un visitante DEBE caducar tras [NEEDS CLARIFICATION: ¿cuánto tiempo sin
-  cambios caduca el carrito de un visitante, y caduca también el de un cliente?] sin cambios. Un
-  carrito caducado deja de verse y la tienda lo elimina (P03).
+- **FR-003**: El carrito de un visitante DEBE caducar a los 30 días sin cambios. Un carrito
+  caducado deja de verse y la tienda lo elimina. El carrito de un cliente no caduca (P03).
+  - Cualquier cambio en el carrito (añadir, cambiar una cantidad, quitar) vuelve a contar los 30 días;
+    solo verlo no.
 - **FR-004**: Usar el carrito DEBE seguir sin requerir cuenta (RULE-010, decidido en 003).
   - **Cambio intencionado:** en el legacy «Buy» solo se ve con sesión iniciada (O06).
 
@@ -177,8 +193,9 @@ que no aparece «Mi carrito» ni el nombre del cliente; volver a iniciar sesión
 
 - **FR-005**: Un cliente DEBE poder iniciar sesión con su nombre de usuario y su contraseña, y cerrar
   sesión desde cualquier página. Mientras tiene sesión, la tienda muestra que está identificado.
-  - Las cuentas disponibles son [NEEDS CLARIFICATION: ¿se pueden crear cuentas desde la tienda
-    («Sign Up» del legacy) o solo hay cuentas de prueba creadas al instalarla?].
+  - Solo existen las cuentas de prueba creadas al instalar la tienda, explicadas en el `README.md`
+    (P05). **Cambio intencionado:** el legacy permite crear cuentas («Sign Up»); el alta de cuentas
+    es de Identidad, que no se moderniza.
   - Las cuentas del legacy NO se migran: sus contraseñas están guardadas en claro (O11, P05). Las
     contraseñas se guardan con un algoritmo de resumen adaptativo, nunca en claro ni de forma
     reversible.
@@ -188,9 +205,11 @@ que no aparece «Mi carrito» ni el nombre del cliente; volver a iniciar sesión
 **Carrito de la cuenta y combinación (US2)**
 
 - **FR-006**: Al iniciar sesión, el carrito de visitante de ese navegador DEBE combinarse con el
-  carrito guardado de la cuenta: [NEEDS CLARIFICATION: ¿cómo se combinan dos carritos con líneas,
-  y qué pasa si el mismo libro está en los dos?]. Después, el carrito de visitante deja de existir y el
-  navegador usa el carrito de la cuenta (P03).
+  carrito guardado de la cuenta, que pasa a tener las líneas de los dos (P03). Después, el carrito de
+  visitante deja de existir y el navegador usa el carrito de la cuenta.
+  - Si un libro está en los dos, queda una sola línea con la suma de las cantidades y el importe
+    unitario que tenía en la cuenta (como la regla de 003 de sumar a la línea existente, FR-005).
+  - Las líneas que pasan del carrito de visitante van detrás de las de la cuenta, en su orden de alta.
   - **Cambio intencionado:** en el legacy no hay carrito de cuenta; el carrito sigue en la sesión
     HTTP al iniciar sesión.
 - **FR-007**: El carrito combinado DEBE respetar los límites de 003: como mucho 99 unidades por línea
@@ -234,7 +253,8 @@ que no aparece «Mi carrito» ni el nombre del cliente; volver a iniciar sesión
 - **Cuenta de cliente**: nombre de usuario único y resumen de la contraseña. No guarda datos
   personales más allá de los necesarios para identificarse. No se migra del legacy (P05).
 - **Sesión**: une un navegador a una cuenta mientras dura. Caduca por inactividad o al cerrarla.
-- **Identificador de visitante**: une un navegador sin sesión a su carrito; dura lo que fija FR-003.
+- **Identificador de visitante**: une un navegador sin sesión a su carrito; dura 30 días desde el
+  último cambio del carrito (FR-003).
 - **Carrito** (de 003): pasa a pertenecer a un visitante **o** a una cuenta, nunca a los dos. Guarda
   la fecha de su último cambio, para la caducidad.
 - **Línea del carrito** (de 003): sin cambios; la combinación mueve o suma líneas según FR-006.
@@ -261,8 +281,8 @@ que no aparece «Mi carrito» ni el nombre del cliente; volver a iniciar sesión
 
 - **Base de 003:** el carrito ya está en la tienda y pertenece a la sesión del navegador (003 FR-013,
   research R3). 004 lo amplía sin rehacer cómo se guardan las líneas ni las reglas de importes.
-- **Usuarios de prueba:** el `README.md` explica con qué cuentas se prueba la tienda (enunciado §6.5).
-  Sus contraseñas no se toman del legacy.
+- **Usuarios de prueba:** el `README.md` explica con qué cuentas se prueba la tienda.
+  Sus contraseñas no se toman del legacy y se configuran al instalar, no se escriben en el repositorio.
 - **Un rol:** todas las cuentas son de cliente. El grupo «Administrators» del legacy no se usa porque
   la administración no se moderniza.
 - **Sesión:** 30 minutos de inactividad es el valor habitual de los servidores de aplicaciones y el

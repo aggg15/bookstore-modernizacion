@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,7 +31,7 @@
 
 ## Notes
 
-- Quedan 3 marcas [NEEDS CLARIFICATION] (FR-003 caducidad, FR-005 alta de cuentas, FR-006
-  combinación). Son las decisiones abiertas P03 y P05 de `docs/decisiones.md` y las decide la
-  responsable de 004, `abcb5-ua`.
+- Las 3 marcas [NEEDS CLARIFICATION] (FR-003 caducidad, FR-005 alta de cuentas, FR-006
+  combinación) eran P03 y P05 de `docs/decisiones.md`; las decidió la
+  responsable de 004, `abcb5-ua`, el 2026-12-10 (spec, *Clarifications*).
 - Las referencias a `docs/` y `analysis/` son fuentes de trazabilidad, no detalles de implementación.
