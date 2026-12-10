@@ -104,3 +104,37 @@ test("RULE-021 axe con los controles de las líneas en los tres anchos", async (
   await comprobarAccesibilidad(page);
   await comprobarSinDesbordeHorizontal(page);
 });
+
+test("RULE-029 «Mi carrito» solo con líneas y con las unidades", async ({ page }) => {
+  const cabecera = page.getByRole("navigation", { name: "Principal" });
+  await page.goto("/");
+  await expect(cabecera.getByRole("link", { name: "Inicio" })).toBeVisible();
+  await expect(cabecera.getByRole("link", { name: /Mi carrito/ })).toHaveCount(0);
+
+  await anadir(page, 1, 2);
+  await anadir(page, 2, 1);
+  for (const ruta of ["/", "/categorias/9"]) {
+    await page.goto(ruta);
+    const enlace = cabecera.getByRole("link", { name: "Mi carrito, 3 artículos" });
+    await expect(enlace).toHaveText("Mi carrito (3)");
+    await expect(enlace).toHaveAttribute("href", "/carrito");
+  }
+
+  // Al vaciar el carrito desde su página, el indicador se actualiza sin recargar y desaparece.
+  await cabecera.getByRole("link", { name: "Mi carrito, 3 artículos" }).click();
+  await page.getByRole("button", { name: `Quitar ${TITULO_1} del carrito` }).click();
+  await expect(cabecera.getByRole("link", { name: "Mi carrito, 1 artículo" })).toHaveText("Mi carrito (1)");
+  await page.getByRole("button", { name: `Quitar ${TITULO_2} del carrito` }).click();
+  await expect(cabecera.getByRole("link", { name: /Mi carrito/ })).toHaveCount(0);
+});
+
+test("RULE-005 carrito vacío con total 0,00 €", async ({ page }, info) => {
+  await page.goto("/carrito");
+  await expect(page.getByText("Tu carrito está vacío")).toBeVisible();
+  await expect(page.getByTestId("total-carrito")).toContainText("0,00 €");
+  await expect(page.getByRole("table", { name: "Libros en tu carrito" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Ver el catálogo" })).toHaveAttribute("href", "/");
+  await comprobarAccesibilidad(page);
+  await comprobarSinDesbordeHorizontal(page);
+  await page.screenshot({ path: `${CAPTURAS}/carrito-vacio-${info.project.name}.png`, fullPage: true });
+});
