@@ -86,7 +86,6 @@ jobs:
           path: |
             backend/target/surefire-reports/
             backend/target/failsafe-reports/
-            backend/target/failsafe-reports/
             backend/build/test-results/
           if-no-files-found: ignore
 
