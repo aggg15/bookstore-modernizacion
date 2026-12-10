@@ -1,6 +1,7 @@
 package bookstore.catalogo.libros;
 
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
@@ -9,6 +10,9 @@ import org.springframework.data.repository.query.Param;
 
 /** Lecturas de libros, siempre por {@code titulo COLLATE "C"} y después por id (RULE-031, R5). */
 public interface LibroRepositorio extends Repository<Libro, Long> {
+
+    /** Un libro por su id (lo usa la consulta para el carrito, 003). */
+    Optional<Libro> findById(Long id);
 
     /** Los de la categoría y, si es raíz, los de sus subcategorías (FR-004, RULE-007). */
     @Query(value = """

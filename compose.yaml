@@ -27,6 +27,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-bookstore}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-bookstore}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env (ver .env.example)}
+      CARRITO_COOKIE_SEGURA: ${CARRITO_COOKIE_SEGURA:-false}
     depends_on:
       db:
         condition: service_healthy

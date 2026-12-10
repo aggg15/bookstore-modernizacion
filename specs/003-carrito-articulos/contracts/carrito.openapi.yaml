@@ -1,0 +1,221 @@
+openapi: 3.1.0
+info:
+  title: BookStore · Carrito · artículos e importes (003)
+  version: 0.1.0
+  description: >
+    Carrito del visitante actual. No requiere cuenta (RULE-010, Cambio intencionado). El carrito
+    pertenece a la cookie de sesión HttpOnly `CARRITO` (research R3): la emite GET /carrito si falta y
+    la envía el navegador. Las operaciones que modifican exigen la cabecera X-XSRF-TOKEN (D08). Cada
+    operación devuelve el carrito completo. Los importes son cadenas con dos decimales calculadas en el
+    servidor (RULE-004, RULE-005, D06); el cliente solo envía el libro y la cantidad, y cualquier otro
+    campo del cuerpo (por ejemplo, un precio) se ignora (constitución IV). Los errores son
+    application/problem+json, con los esquemas Problema y ErrorDeCampo de 001.
+servers:
+  - url: /api
+tags:
+  - name: carrito
+paths:
+  /carrito:
+    get:
+      tags: [carrito]
+      operationId: obtenerCarrito
+      summary: El carrito del visitante, o uno vacío con total 0.00 (FR-007, FR-009, FR-017)
+      responses:
+        '200':
+          description: >
+            Carrito actual. Si la petición no trae la cookie CARRITO, la respuesta la incluye
+            (Set-Cookie, sin Max-Age) y el carrito está vacío.
+          headers:
+            Set-Cookie:
+              schema: { type: string }
+              description: 'CARRITO=<opaco>; Path=/api; HttpOnly; SameSite=Lax (Secure según CARRITO_COOKIE_SEGURA)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Carrito' }
+              examples:
+                vacio:
+                  value: { lineas: [], unidades: 0, total: '0.00', moneda: EUR, limites: { cantidadMaxima: 99, lineasMaximas: 50 } }
+                dosLibros:
+                  value:
+                    lineas:
+                      - { id: 1, libroId: 1, titulo: 'Materials, Structures, and Standards : All the Details Architects Need to Know But Can Never Find', miniatura: /imagenes/libros/1-mini.jpg, importeUnitario: '26.67', cantidad: 2, importeLinea: '53.34' }
+                      - { id: 2, libroId: 2, titulo: Architectural Graphic Standards for Residential Construction, miniatura: /imagenes/libros/2-mini.jpg, importeUnitario: '63.08', cantidad: 1, importeLinea: '63.08' }
+                    unidades: 3
+                    total: '116.42'
+                    moneda: EUR
+                    limites: { cantidadMaxima: 99, lineasMaximas: 50 }
+  /carrito/lineas:
+    post:
+      tags: [carrito]
+      operationId: anadirAlCarrito
+      summary: >
+        Añade un libro con una cantidad. Crea el carrito si no existe (RULE-019). Si el libro ya está,
+        suma la cantidad a su línea, que conserva su importe unitario (FR-005); si no, crea la línea
+        con el precio de venta actual (RULE-020, D06).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NuevaLinea' }
+            example: { libroId: 1, cantidad: 2 }
+      responses:
+        '200': { $ref: '#/components/responses/CarritoActual' }
+        '400': { $ref: '#/components/responses/Invalido' }
+        '403': { $ref: '#/components/responses/SinCsrf' }
+        '404':
+          description: El libro no existe
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+              example: { title: Libro no encontrado, status: 404, detail: No existe el libro 999. }
+        '409': { $ref: '#/components/responses/Limite' }
+  /carrito/lineas/{lineaId}/incremento:
+    post:
+      tags: [carrito]
+      operationId: incrementarLinea
+      summary: «+» suma 1 a la cantidad guardada (RULE-021); como mucho 99
+      parameters: [{ $ref: '#/components/parameters/LineaId' }]
+      responses:
+        '200': { $ref: '#/components/responses/CarritoActual' }
+        '403': { $ref: '#/components/responses/SinCsrf' }
+        '404': { $ref: '#/components/responses/LineaNoEncontrada' }
+        '409': { $ref: '#/components/responses/Limite' }
+  /carrito/lineas/{lineaId}/decremento:
+    post:
+      tags: [carrito]
+      operationId: decrementarLinea
+      summary: «−» resta 1 a la cantidad guardada; si era 1, quita la línea (RULE-021)
+      parameters: [{ $ref: '#/components/parameters/LineaId' }]
+      responses:
+        '200': { $ref: '#/components/responses/CarritoActual' }
+        '403': { $ref: '#/components/responses/SinCsrf' }
+        '404': { $ref: '#/components/responses/LineaNoEncontrada' }
+  /carrito/lineas/{lineaId}/cantidad:
+    put:
+      tags: [carrito]
+      operationId: cambiarCantidad
+      summary: Fija la cantidad de una línea, entre 1 y 99 (FR-011)
+      parameters: [{ $ref: '#/components/parameters/LineaId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NuevaCantidad' }
+            example: { cantidad: 5 }
+      responses:
+        '200': { $ref: '#/components/responses/CarritoActual' }
+        '400': { $ref: '#/components/responses/Invalido' }
+        '403': { $ref: '#/components/responses/SinCsrf' }
+        '404': { $ref: '#/components/responses/LineaNoEncontrada' }
+  /carrito/lineas/{lineaId}:
+    delete:
+      tags: [carrito]
+      operationId: quitarLinea
+      summary: Quita una línea; el carrito puede quedar vacío (FR-012)
+      parameters: [{ $ref: '#/components/parameters/LineaId' }]
+      responses:
+        '200': { $ref: '#/components/responses/CarritoActual' }
+        '403': { $ref: '#/components/responses/SinCsrf' }
+        '404': { $ref: '#/components/responses/LineaNoEncontrada' }
+components:
+  parameters:
+    LineaId:
+      name: lineaId
+      in: path
+      required: true
+      schema: { type: integer, format: int64, minimum: 1 }
+  responses:
+    CarritoActual:
+      description: El carrito después de la operación
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Carrito' }
+    Invalido:
+      description: Cantidad o libro no válidos; el carrito no cambia (RULE-009)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+          example:
+            title: Parámetros no válidos
+            status: 400
+            errores: [{ campo: cantidad, mensaje: Debe ser un número entero entre 1 y 99. }]
+    SinCsrf:
+      description: Falta o no coincide el token CSRF; no cambia nada (FR-014)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    LineaNoEncontrada:
+      description: >
+        La línea no existe o no es de este carrito; no se distingue (RULE-022, FR-015)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+          example: { title: La línea ya no está en el carrito, status: 404 }
+    Limite:
+      description: Se superaría la cantidad máxima por línea (99) o el número máximo de líneas (50)
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+          examples:
+            cantidad: { value: { title: Cantidad máxima alcanzada, status: 409, detail: Una línea admite como máximo 99 unidades. } }
+            lineas: { value: { title: Carrito lleno, status: 409, detail: El carrito admite como máximo 50 libros distintos. } }
+  schemas:
+    Decimal2:
+      type: string
+      pattern: '^-?\d+\.\d{2}$'
+    NuevaLinea:
+      type: object
+      required: [libroId, cantidad]
+      properties:
+        libroId: { type: integer, format: int64, minimum: 1 }
+        cantidad: { type: integer, minimum: 1, maximum: 99 }
+    NuevaCantidad:
+      type: object
+      required: [cantidad]
+      properties:
+        cantidad: { type: integer, minimum: 1, maximum: 99 }
+    LineaCarrito:
+      type: object
+      required: [id, libroId, titulo, miniatura, importeUnitario, cantidad, importeLinea]
+      properties:
+        id: { type: integer, format: int64 }
+        libroId: { type: integer, format: int64 }
+        titulo: { type: string }
+        miniatura: { type: [string, 'null'] }
+        importeUnitario: { $ref: '#/components/schemas/Decimal2' }
+        cantidad: { type: integer, minimum: 1, maximum: 99 }
+        importeLinea: { $ref: '#/components/schemas/Decimal2' }
+    Carrito:
+      type: object
+      required: [lineas, unidades, total, moneda, limites]
+      properties:
+        lineas:
+          type: array
+          description: En orden de alta (FR-009)
+          maxItems: 50
+          items: { $ref: '#/components/schemas/LineaCarrito' }
+        unidades: { type: integer, description: Suma de las cantidades (FR-017) }
+        total: { $ref: '#/components/schemas/Decimal2' }
+        moneda: { type: string, const: EUR }
+        limites:
+          type: object
+          required: [cantidadMaxima, lineasMaximas]
+          properties:
+            cantidadMaxima: { type: integer, const: 99 }
+            lineasMaximas: { type: integer, const: 50 }
+    ErrorDeCampo:
+      type: object
+      required: [campo, mensaje]
+      properties:
+        campo: { type: string }
+        mensaje: { type: string }
+    Problema:
+      type: object
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        errores:
+          type: array
+          items: { $ref: '#/components/schemas/ErrorDeCampo' }
