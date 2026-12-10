@@ -12,6 +12,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -61,5 +62,16 @@ class SesionControlador {
         cookieCarrito.borrar(respuesta);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .body(new ResultadoSesion(cliente.nombreUsuario(), combinado.carrito(), combinado.avisos()));
+    }
+
+    /**
+     * Cierra la sesión (FR-009, research R7): borra la sesión y caduca {@code SESION} y {@code CARRITO}.
+     * El navegador queda como un visitante nuevo; el carrito de la cuenta se conserva.
+     */
+    @DeleteMapping
+    ResponseEntity<Void> cerrarSesion(HttpServletRequest peticion, HttpServletResponse respuesta) {
+        sesiones.cerrar(peticion, respuesta);
+        cookieCarrito.borrar(respuesta);
+        return ResponseEntity.noContent().cacheControl(CacheControl.noStore()).build();
     }
 }
