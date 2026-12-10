@@ -1,0 +1,72 @@
+import { expect, test } from "@playwright/test";
+import { CAPTURAS, comprobarAccesibilidad, comprobarSinDesbordeHorizontal } from "./accesibilidad";
+
+// Recorrido de la ficha de libro (002, T017 y T023). Solo contra la pila completa: el doble de la API
+// de e2e/doble-api/ cubre el contrato de 001 y no se amplía para no repetir más reglas (analyze N1 de 001).
+test.describe("Ficha de libro", () => {
+  test.skip(!process.env.E2E_BASE_URL, "Necesita la pila completa (E2E_BASE_URL)");
+
+  test("RULE-026 importes del libro 2 en formato español: 63,08 € y 56,5 %", async ({ page }, info) => {
+    await page.goto("/libros/2");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Architectural Graphic Standards for Residential Construction");
+    const precio = page.getByRole("region", { name: "Precio" });
+    await expect(precio.getByTestId("precio-venta")).toHaveText("Precio de venta: 63,08 €");
+    await expect(precio).toContainText("145,00 €");
+    await expect(precio).toContainText("56,5 %");
+    await expect(precio).toContainText("81,92 €");
+    // SC-005: el precio de venta se ve sin desplazarse.
+    const caja = await precio.getByTestId("precio-venta").boundingBox();
+    const alto = page.viewportSize()!.height;
+    expect(caja!.y + caja!.height).toBeLessThanOrEqual(alto);
+    await comprobarAccesibilidad(page);
+    await comprobarSinDesbordeHorizontal(page);
+    await page.screenshot({ path: `${CAPTURAS}/ficha-libro-2-${info.project.name}.png`, fullPage: true });
+  });
+
+  test("RULE-013 el ISBN se muestra con 10 caracteres y sin espacios", async ({ page }) => {
+    await page.goto("/libros/1");
+    await expect(page.getByTestId("isbn")).toHaveText("1592531938");
+  });
+
+  test("RULE-001 la ficha del libro 1 coincide con el legacy: 26,67 € con 11,1 % y ahorro 3,33 €", async ({ page }) => {
+    await page.goto("/libros/1");
+    const precio = page.getByRole("region", { name: "Precio" });
+    await expect(precio.getByTestId("precio-venta")).toContainText("26,67 €");
+    await expect(precio).toContainText("11,1 %");
+    await expect(precio).toContainText("3,33 €");
+    await expect(page.getByText("Sin valoraciones")).toBeVisible();
+  });
+
+  test("RULE-018 el libro 11 muestra sus comentarios en orden y su reseña, sin editar ni borrar", async ({ page }, info) => {
+    await page.goto("/libros/11");
+    const comentarios = page.getByRole("list", { name: "Comentarios" }).getByRole("listitem");
+    await expect(comentarios).toHaveCount(4);
+    const fechas = await page.getByRole("list", { name: "Comentarios" }).locator("time").evaluateAll((ts) => ts.map((t) => t.getAttribute("datetime")!));
+    expect([...fechas].sort()).toEqual(fechas);
+    await expect(page.getByRole("list", { name: "Reseñas editoriales" }).getByRole("listitem")).toHaveCount(1);
+    await expect(page.getByRole("link", { name: /editar|borrar|edit|delete/i })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /editar|borrar|edit|delete/i })).toHaveCount(0);
+    await comprobarAccesibilidad(page);
+    await comprobarSinDesbordeHorizontal(page);
+    await page.screenshot({ path: `${CAPTURAS}/ficha-libro-11-${info.project.name}.png`, fullPage: true });
+  });
+
+  test("del listado de «Art» a la ficha y vuelta a la categoría", async ({ page }) => {
+    await page.goto("/categorias/9");
+    await page.getByRole("link", { name: "Collage Unleashed" }).click();
+    await expect(page).toHaveURL(/\/libros\/22$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Collage Unleashed");
+    await expect(page.getByTestId("precio-venta")).toContainText("25,22 €");
+    await page.getByRole("navigation", { name: "Ruta de navegación" }).getByRole("link", { name: "Art" }).click();
+    await expect(page).toHaveURL(/\/categorias\/9$/);
+  });
+
+  test("libro inexistente: 404 con mensaje y vuelta a la portada", async ({ page }) => {
+    for (const ruta of ["/libros/99999", "/libros/abc"]) {
+      const respuesta = await page.goto(ruta);
+      expect(respuesta?.status()).toBe(404);
+      await expect(page.getByRole("heading", { name: "Libro no encontrado" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Volver a la portada" })).toBeVisible();
+    }
+  });
+});

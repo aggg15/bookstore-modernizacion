@@ -11,8 +11,9 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * Denegación por defecto (constitución V, research.md R7). En 001 solo hay lecturas públicas del
- * catálogo (RULE-017): todo lo demás se rechaza. La identidad (inicio de sesión) llega con 004.
+ * Denegación por defecto (constitución V, research.md R7). Están abiertas las lecturas del catálogo
+ * (001, RULE-017) y las operaciones del carrito del visitante (003); todo lo demás se rechaza. La
+ * identidad (inicio de sesión) llega con 004.
  * CSRF con la cookie {@code XSRF-TOKEN} y la cabecera {@code X-XSRF-TOKEN} (D08), que usa el frontend.
  */
 @Configuration(proxyBeanMethods = false)
@@ -27,6 +28,13 @@ public class ConfiguracionSeguridad {
         return http
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(HttpMethod.GET, "/api/catalogo/**").permitAll()
+                        // Carrito sin cuenta (RULE-010, research.md R7 de 003): solo sus 6 operaciones.
+                        .requestMatchers(HttpMethod.GET, "/api/carrito").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/carrito/lineas",
+                                "/api/carrito/lineas/{lineaId}/incremento",
+                                "/api/carrito/lineas/{lineaId}/decremento").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/api/carrito/lineas/{lineaId}/cantidad").permitAll()
+                        .requestMatchers(HttpMethod.DELETE, "/api/carrito/lineas/{lineaId}").permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health", "/v3/api-docs/**",
                                 "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()

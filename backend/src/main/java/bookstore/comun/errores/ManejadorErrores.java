@@ -16,6 +16,9 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import org.springframework.beans.TypeMismatchException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import tools.jackson.core.JacksonException;
 
 /**
  * Errores como {@code application/problem+json} (D08, constitución V): título y detalle en español, sin
@@ -30,6 +33,13 @@ public class ManejadorErrores extends ResponseEntityExceptionHandler {
     @ExceptionHandler(RecursoNoEncontrado.class)
     ProblemDetail noEncontrado(RecursoNoEncontrado e) {
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+        problema.setTitle(e.titulo());
+        return problema;
+    }
+
+    @ExceptionHandler(Conflicto.class)
+    ProblemDetail conflicto(Conflicto e) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
         problema.setTitle(e.titulo());
         return problema;
     }
@@ -63,6 +73,30 @@ public class ManejadorErrores extends ResponseEntityExceptionHandler {
             TypeMismatchException e, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         String campo = e instanceof MethodArgumentTypeMismatchException m ? m.getName() : e.getPropertyName();
         return ResponseEntity.badRequest().body(noValidos(List.of(error(campo, "Debe ser un número entero."))));
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(
+            MethodArgumentNotValidException e, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        List<Map<String, String>> errores = e.getBindingResult().getFieldErrors().stream()
+                .map(err -> error(err.getField(), err.getDefaultMessage()))
+                .toList();
+        return ResponseEntity.badRequest().body(noValidos(errores));
+    }
+
+    /**
+     * Cuerpo JSON mal formado o con un tipo incorrecto ({@code "abc"} o {@code 1.5} donde va un entero):
+     * 400 con el campo afectado, sin los detalles del analizador (constitución V).
+     */
+    @Override
+    protected ResponseEntity<Object> handleHttpMessageNotReadable(
+            HttpMessageNotReadableException e, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        Map<String, String> error = e.getMostSpecificCause() instanceof JacksonException j
+                        && j.getPath() != null && !j.getPath().isEmpty()
+                        && j.getPath().getLast().getPropertyName() != null
+                ? error(j.getPath().getLast().getPropertyName(), "Debe ser un número entero.")
+                : error("cuerpo", "El cuerpo de la petición no es un JSON válido.");
+        return ResponseEntity.badRequest().body(noValidos(List.of(error)));
     }
 
     private static ProblemDetail noValidos(List<Map<String, String>> errores) {
