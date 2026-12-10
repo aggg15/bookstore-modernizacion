@@ -77,7 +77,7 @@ Requisitos y criterios de éxito → tareas (prueba · implementación):
 
 **Purpose**: partir del código de 001 y declarar el módulo.
 
-- [ ] T001 (aggg15) Integrar `main`, ya con 001 (#20), en la rama `003-carrito-articulos` (R1).
+- [x] T001 (aggg15) Integrar `main`, ya con 001 (#20), en la rama `003-carrito-articulos` (R1).
   Comprobar que `./mvnw verify` y `npm test` siguen en verde. Si #20 no está integrada todavía,
   integrar `001-catalogo-navegacion` y anotarlo en la PR.
 - [ ] T002 (aggg15) Crear `backend/src/main/java/bookstore/carrito/package-info.java`:
