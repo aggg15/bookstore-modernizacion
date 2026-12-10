@@ -80,7 +80,7 @@ Requisitos y criterios de éxito → tareas (prueba · implementación):
 - [x] T001 (aggg15) Integrar `main`, ya con 001 (#20), en la rama `003-carrito-articulos` (R1).
   Comprobar que `./mvnw verify` y `npm test` siguen en verde. Si #20 no está integrada todavía,
   integrar `001-catalogo-navegacion` y anotarlo en la PR.
-- [ ] T002 (aggg15) Crear `backend/src/main/java/bookstore/carrito/package-info.java`:
+- [x] T002 (aggg15) Crear `backend/src/main/java/bookstore/carrito/package-info.java`:
   - `@ApplicationModule(displayName = "Carrito", allowedDependencies = {"catalogo :: api", "comun"})`;
   - así `ModulosTest` falla si `carrito` usa algo del catálogo que no sea su API publicada (R2).
 
@@ -93,23 +93,23 @@ empieza sin esta fase.
 
 ### Pruebas (antes de la implementación)
 
-- [ ] T003 [P] (aggg15) Prueba `backend/src/test/java/bookstore/carrito/CalculadoraImportesCarritoTest.java`:
+- [x] T003 [P] (aggg15) Prueba `backend/src/test/java/bookstore/carrito/CalculadoraImportesCarritoTest.java`:
   - `@DisplayName("RULE-004 importe de línea = importe unitario × cantidad")`: 26.67 × 2 = `53.34`;
     55.15 × 2 = `110.30` (D06, Cambio intencionado frente a 110.31);
   - `@DisplayName("RULE-005 total = suma de las líneas; vacío = 0.00")`: 53.34 + 63.08 = `116.42`;
     sin líneas, `0.00`;
   - `@DisplayName("RULE-026 importes con escala 2")`: todos los resultados con `scale() == 2`.
-- [ ] T004 [P] (aggg15) Prueba `backend/src/test/java/bookstore/carrito/ImportesPropiedadesTest.java`
+- [x] T004 [P] (aggg15) Prueba `backend/src/test/java/bookstore/carrito/ImportesPropiedadesTest.java`
   con `@DisplayName("SC-001 en 100 carritos al azar el total es la suma exacta de las líneas")`:
   - semilla fija;
   - precios de venta reales de los 60 libros, copiados de la semilla como constantes de la prueba;
   - entre 1 y 50 líneas, con cantidades de 1 a 99.
-- [ ] T005 [P] (aggg15) Prueba `backend/src/test/java/bookstore/catalogo/ConsultasCatalogoIT.java` con
+- [x] T005 [P] (aggg15) Prueba `backend/src/test/java/bookstore/catalogo/ConsultasCatalogoIT.java` con
   `@DisplayName("RULE-001 el catálogo da al carrito el precio de venta redondeado")`:
   - `libroParaCarrito(1)` → título del libro 1, `/imagenes/libros/1-mini.jpg`, `26.67`;
   - `libroParaCarrito(11)` → `55.15`;
   - `libroParaCarrito(999)` → vacío.
-- [ ] T006 [P] (aggg15) Prueba `backend/src/test/java/bookstore/carrito/MigracionCarritoIT.java` con
+- [x] T006 [P] (aggg15) Prueba `backend/src/test/java/bookstore/carrito/MigracionCarritoIT.java` con
   `@DisplayName("FR-003 FR-005 el esquema impide cantidades fuera de 1–99 y dos líneas del mismo libro")`.
   Con inserciones directas, cada una en su propia prueba (una sentencia fallida por transacción), son
   rechazadas:
@@ -120,7 +120,7 @@ empieza sin esta fase.
 
 ### Implementación
 
-- [ ] T007 (aggg15) Escribir `backend/src/main/resources/db/migration/V20__carrito_esquema.sql` según
+- [x] T007 (aggg15) Escribir `backend/src/main/resources/db/migration/V20__carrito_esquema.sql` según
   [data-model.md](data-model.md).
   - `carrito(id bigint identity PK, propietario_hash char(64) NOT NULL UNIQUE, creado_en timestamptz
     NOT NULL DEFAULT now())`.
@@ -135,13 +135,13 @@ empieza sin esta fase.
     - `UNIQUE (carrito_id, libro_id)` e índice sobre `carrito_id`.
 
   Con esto pasa T006.
-- [ ] T008 (aggg15) Añadir a `backend/src/main/java/bookstore/catalogo/api/` el record `LibroParaCarrito(long
+- [x] T008 (aggg15) Añadir a `backend/src/main/java/bookstore/catalogo/api/` el record `LibroParaCarrito(long
   id, String titulo, String miniatura, BigDecimal precioVenta)` y la interfaz `CatalogoConsultas`
   (`Optional<LibroParaCarrito> libroParaCarrito(long id)`).
   - La implementa `backend/src/main/java/bookstore/catalogo/libros/ConsultasCatalogo.java`, de solo
     lectura, con `CalculadoraPrecios`.
   - Con esto pasa T005.
-- [ ] T009 (aggg15) Escribir `backend/src/main/java/bookstore/carrito/CalculadoraImportesCarrito.java`:
+- [x] T009 (aggg15) Escribir `backend/src/main/java/bookstore/carrito/CalculadoraImportesCarrito.java`:
   - `importeLinea(unitario, cantidad)`;
   - `total(lineas)`, con `0.00` si no hay líneas;
   - `unidades(lineas)`;
