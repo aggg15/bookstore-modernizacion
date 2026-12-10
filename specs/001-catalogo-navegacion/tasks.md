@@ -406,7 +406,7 @@ Caravaggio Masterpiece».
   - Diseño: decisiones D06–D12, modelo y API;
   - Implementación: ciclo Spec Kit con los commits citados;
   - Pruebas: cobertura de las P0 y comparación con el legacy.
-- [ ] T047 (aggg15) Pasar `/speckit-analyze` y guardar el informe en
+- [x] T047 (aggg15) Pasar `/speckit-analyze` y guardar el informe en
   `specs/001-catalogo-navegacion/analysis/`. Sin hallazgos CRITICAL abiertos.
 - [x] T048 (aggg15) Dejar constancia de RULE-025 como **Descartada (fuera de alcance:
   Administración)** en `docs/trazabilidad.md` y `docs/memoria.md` §2.3, con sus defectos comprobados

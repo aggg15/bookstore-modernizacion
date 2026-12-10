@@ -144,12 +144,12 @@ frontend/                                  # base de abcb5-ua (#19)
 ├── src/app/categorias/[id]/page.tsx       # categoría (FR-003 a FR-006)
 ├── src/app/buscar/page.tsx                # búsqueda (FR-007 a FR-011)
 ├── src/lib/catalogo.ts                    # tipos y llamadas según el contrato
-├── src/simulacion/                        # doble de pruebas temporal (#21); se retira en T041 (analyze C1)
+├── e2e/doble-api/                         # doble HTTP de la API, solo para las pruebas (#22, T041)
 ├── public/imagenes/libros/                # 120 imágenes copiadas por tools/copiar-portadas.sh
 └── e2e/catalogo.spec.ts                   # recorrido de Catálogo con axe en tres anchos
 
 tools/generar-datos-catalogo.py            # genera V2 a partir de data.sql (aggg15)
-tools/generar-simulacion-catalogo.py       # datos de la simulación (abcb5-ua, temporal hasta T041)
+tools/generar-simulacion-catalogo.py       # datos del doble de pruebas (abcb5-ua)
 tools/copiar-portadas.sh                   # copia las portadas del legacy (aggg15)
 compose.yaml, .env.example                 # abcb5-ua (proxy: /api → backend, / → frontend)
 ```

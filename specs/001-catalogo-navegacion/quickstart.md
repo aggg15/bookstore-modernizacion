@@ -24,11 +24,13 @@ Resultado esperado: todo en verde. Las pruebas de las reglas aparecen con su ide
 ## 2. Arranque de la pila
 
 ```bash
-docker compose up -d --build
-docker compose ps                # todos los servicios «healthy»
+cp .env.example .env             # y poner una contraseña propia
+docker compose up -d --build --wait
+docker compose ps                # los 4 servicios «healthy»
 ```
 
-Flyway aplica V1–V3 al arrancar el backend. La API queda en `http://localhost:<puerto del proxy>/api`.
+Flyway aplica V1–V3 al arrancar el backend. La API queda en `http://localhost:8000/api` (`PUERTO_WEB`
+en `.env`); Actuator y OpenAPI no se publican a través del proxy.
 
 ## 3. Comprobaciones de la API (con `curl` y `jq`)
 
