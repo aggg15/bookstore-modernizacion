@@ -211,8 +211,13 @@ ninguna dependencia nueva: las versiones son las de D12 (research R1 de 001).
 
 ## R11 · Reparto de 003
 
-- **Decisión:** `aggg15` es responsable de toda la especificación: backend, migración, página del
-  carrito, indicador, componente de la ficha, pruebas y documentación. `abcb5-ua` revisa la PR y coloca
-  `AnadirAlCarrito` en su ficha (FR-011 de 002).
-- **Motivo:** el reparto de `docs/agrupamiento.md` (003 de `aggg15`). `abcb5-ua` tiene 002 y 004, y 004
-  incluye la identidad y la persistencia duradera.
+- **Decisión (propuesta, pendiente de confirmar en #4):** el mismo esquema que 001 (#17).
+  - `aggg15` hace el backend, la migración y la documentación.
+  - `abcb5-ua` hace la interfaz en `003-frontend-carrito`, con PR hacia la rama de 003: `lib/carrito.ts`,
+    la página, el indicador, `AnadirAlCarrito`, Vitest y Playwright.
+  - `abcb5-ua` coloca además el componente en su ficha.
+  - Ambas pistas avanzan en paralelo contra el contrato ([reparto.md](reparto.md)).
+- **Motivo:** el reparto equitativo pedido en #17. `docs/agrupamiento.md` asigna 003 a `aggg15` como
+  responsable, y eso se mantiene: `aggg15` coordina, abre la PR y responde de la especificación.
+- **Alternativas:** que `aggg15` lo haga todo y `abcb5-ua` solo revise. Se descarta porque
+  desequilibra la autoría, como pasó al principio de 001.

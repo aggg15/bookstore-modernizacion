@@ -151,13 +151,16 @@ frontend/src/
 
 ## Reparto de 003
 
+Es una propuesta pendiente de que `abcb5-ua` la confirme en #4. El detalle y las pistas en paralelo
+están en [reparto.md](reparto.md).
+
 | Trabajo | Responsable | Revisor |
 |---|---|---|
-| Plan, contrato, modelo, migración V20 y backend del carrito | `aggg15` | `abcb5-ua` |
-| `CatalogoConsultas` en el catálogo (R2) | `aggg15` | `abcb5-ua` |
-| Página `/carrito`, `IndicadorCarrito` y `AnadirAlCarrito` con sus pruebas | `aggg15` | `abcb5-ua` |
+| Plan, contrato, modelo, migración V20 y backend del carrito, incluido `CatalogoConsultas` (R2) | `aggg15` | `abcb5-ua` |
+| `lib/carrito.ts`, página `/carrito`, `IndicadorCarrito` y `AnadirAlCarrito`, con Vitest (rama `003-frontend-carrito`) | `abcb5-ua` | `aggg15` |
+| Recorridos Playwright del carrito con axe | `abcb5-ua` | `aggg15` |
 | Colocar `AnadirAlCarrito` en la ficha (FR-011 de 002) | `abcb5-ua` | `aggg15` |
-| Recorrido Playwright del carrito y filas de trazabilidad | `aggg15` | `abcb5-ua` |
+| Guía de validación, trazabilidad, D13, analyze y PR final | `aggg15` | `abcb5-ua` |
 
 ## Complexity Tracking
 

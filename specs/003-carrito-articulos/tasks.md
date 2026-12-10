@@ -52,8 +52,11 @@ Requisitos y criterios de éxito → tareas (prueba · implementación):
 | SC-005 | T037 |
 | SC-006 | T027, T033 |
 
-**Responsables**: `aggg15` hace todo 003, salvo T042, que es de `abcb5-ua` (plan, «Reparto de 003»).
-Revisa `abcb5-ua`.
+**Responsables**: según [reparto.md](reparto.md) (propuesta pendiente de confirmar en #4).
+- `aggg15` hace el backend y la documentación (pista A).
+- `abcb5-ua` hace la interfaz (pista B, rama `003-frontend-carrito`), coloca el componente en la ficha
+  (T042) e integra la PR final (T043).
+- Cada uno revisa lo del otro.
 
 **Organization**: por historia de usuario.
 
@@ -216,7 +219,7 @@ línea de `26.67 × 2 = 53.34`, total `53.34`. En `/carrito` se ve lo mismo.
 - [ ] T017 [P] [US1] (aggg15) Prueba `backend/src/test/java/bookstore/carrito/ContratoCarritoIT.java`:
   `/v3/api-docs` expone las 6 operaciones de [contracts/carrito.openapi.yaml](contracts/carrito.openapi.yaml)
   con sus `operationId`.
-- [ ] T018 [P] [US1] (aggg15) Pruebas de frontend.
+- [ ] T018 [P] [US1] (abcb5-ua) Pruebas de frontend.
   - `frontend/src/components/carrito/AnadirAlCarrito.test.tsx` (Vitest): el campo empieza en 1,
     admite de 1 a 99, el botón se desactiva mientras espera, la confirmación tiene `role="status"` y
     enlaza a «Mi carrito», y un 409 o 400 muestra el `title` del problema.
@@ -245,19 +248,19 @@ línea de `26.67 × 2 = 53.34`, total `53.34`. En `/carrito` se ve lo mismo.
 - [ ] T022 [US1] (aggg15) En `backend/src/main/java/bookstore/comun/seguridad/ConfiguracionSeguridad.java`,
   permitir sin cuenta solo las 6 operaciones del carrito (R7) y mantener `denyAll` para el resto. Con
   esto pasan T014–T017.
-- [ ] T023 [P] [US1] (aggg15) `frontend/src/lib/carrito.ts`:
+- [ ] T023 [P] [US1] (abcb5-ua) `frontend/src/lib/carrito.ts`:
   - tipos del contrato;
   - `obtenerCarrito`, `anadirAlCarrito`, `incrementar`, `decrementar`, `cambiarCantidad` y `quitar`
     con `pedirApi`, siempre desde el navegador;
   - un evento `carrito-cambiado` en `window` tras cada cambio.
-- [ ] T024 [US1] (aggg15) `frontend/src/components/carrito/AnadirAlCarrito.tsx` (componente de cliente,
+- [ ] T024 [US1] (abcb5-ua) `frontend/src/components/carrito/AnadirAlCarrito.tsx` (componente de cliente,
   FR-001, clarify Q2):
   - campo numérico con etiqueta, `min=1`, `max=99` y valor inicial 1;
   - botón «Añadir al carrito»;
   - confirmación «Añadido: N × título», con enlace a `/carrito`.
 
   Con esto pasa T018 (Vitest).
-- [ ] T025 [US1] (aggg15) Página `frontend/src/app/carrito/page.tsx` con `TablaCarrito.tsx`,
+- [ ] T025 [US1] (abcb5-ua) Página `frontend/src/app/carrito/page.tsx` con `TablaCarrito.tsx`,
   `LineaCarrito.tsx` y `ResumenCarrito.tsx` en `frontend/src/components/carrito/`:
   - tabla con `caption`, en orden de alta, con la miniatura y el título enlazado a la ficha;
   - importe unitario, cantidad, importe de línea y total, formateados con `lib/formato.ts`;
@@ -289,7 +292,7 @@ y `53.34`.
   - `@DisplayName("FR-012 quitar una línea")`: `DELETE` → desaparece y el total se recalcula;
   - una línea ya quitada (`DELETE` dos veces, o «+» tras quitarla) → 404 «La línea ya no está en el
     carrito».
-- [ ] T027 [P] [US2] (aggg15) En `frontend/e2e/carrito.spec.ts`, `test('RULE-021 «+», «−», escribir y
+- [ ] T027 [P] [US2] (abcb5-ua) En `frontend/e2e/carrito.spec.ts`, `test('RULE-021 «+», «−», escribir y
   quitar')`:
   - con el teclado: «+», «−», escribir 5 y confirmar, y «Quitar»;
   - importes y total actualizados, con el anuncio en la región `aria-live`;
@@ -305,7 +308,7 @@ y `53.34`.
   - `POST …/decremento` (`decrementarLinea`);
   - `PUT …/cantidad` (`cambiarCantidad`);
   - `DELETE …/lineas/{lineaId}` (`quitarLinea`).
-- [ ] T030 [US2] (aggg15) En `LineaCarrito.tsx`:
+- [ ] T030 [US2] (abcb5-ua) En `LineaCarrito.tsx`:
   - botones «−» y «+» con nombre accesible («Quitar una unidad de …» / «Añadir una unidad de …»);
   - campo de cantidad (1–99) que se confirma con Intro o al salir;
   - botón «Quitar»;
@@ -327,15 +330,15 @@ vaciarlo desaparece, y `/carrito` dice «Tu carrito está vacío» con total 0,0
 
 - [ ] T031 [P] [US3] (aggg15) En `AnadirAlCarritoIT`, `@DisplayName("RULE-029 unidades = suma de las
   cantidades")`: 1 × 2 y 2 × 1 → `unidades = 3`; vacío → `0`.
-- [ ] T032 [P] [US3] (aggg15) En `frontend/e2e/carrito.spec.ts`, `test('RULE-029 «Mi carrito» solo con
+- [ ] T032 [P] [US3] (abcb5-ua) En `frontend/e2e/carrito.spec.ts`, `test('RULE-029 «Mi carrito» solo con
   líneas y con las unidades')`: sin líneas no está en la cabecera; tras añadir, aparece «Mi carrito
   (3)» en la portada y en `/categorias/9`; tras vaciar, desaparece.
-- [ ] T033 [P] [US3] (aggg15) En `frontend/e2e/carrito.spec.ts`, `test('RULE-005 carrito vacío con total
+- [ ] T033 [P] [US3] (abcb5-ua) En `frontend/e2e/carrito.spec.ts`, `test('RULE-005 carrito vacío con total
   0,00 €')`, con axe.
 
 ### Implementation for User Story 3
 
-- [ ] T034 [US3] (aggg15) `frontend/src/components/carrito/IndicadorCarrito.tsx` (componente de cliente):
+- [ ] T034 [US3] (abcb5-ua) `frontend/src/components/carrito/IndicadorCarrito.tsx` (componente de cliente):
   - pide `GET /api/carrito` al montarse, lo que además emite la cookie (R4);
   - se actualiza con el evento `carrito-cambiado`;
   - solo se muestra con unidades > 0;
@@ -343,7 +346,7 @@ vaciarlo desaparece, y `/carrito` dice «Tu carrito está vacío» con total 0,0
 
   En `frontend/src/components/maqueta/Cabecera.tsx`, sustituir el enlace fijo «Mi carrito» por este
   componente. Con esto pasa T032.
-- [ ] T035 [US3] (aggg15) Estado vacío en `/carrito`: «Tu carrito está vacío», total 0,00 € y enlace al
+- [ ] T035 [US3] (abcb5-ua) Estado vacío en `/carrito`: «Tu carrito está vacío», total 0,00 € y enlace al
   catálogo. Con esto pasa T033.
 
 ---
@@ -358,7 +361,7 @@ vaciarlo desaparece, y `/carrito` dice «Tu carrito está vacío» con total 0,0
     estado (Conservada o Cambio intencionado, según `spec.md`);
   - además, RULE-029 y RULE-031;
   - la fila 003 del resumen de cobertura P0.
-- [ ] T038 (aggg15) Apartados de 003 en `docs/memoria.md`: §3.2 (diseño y frontera con 004), §4.2
+- [ ] T038 (aggg15, con la parte de interfaz de abcb5-ua) Apartados de 003 en `docs/memoria.md`: §3.2 (diseño y frontera con 004), §4.2
   (ciclo Spec Kit con sus commits) y §5.2 (pruebas y comparación con el legacy: 116,42 €; 110,31 € →
   110,30 €; las líneas que antes se duplicaban; 0 y −3).
 - [ ] T039 (aggg15) Cuando `abcb5-ua` confirme la frontera en #4 y 001 esté en `main`, registrar D13 en
@@ -366,8 +369,8 @@ vaciarlo desaparece, y `/carrito` dice «Tu carrito está vacío» con total 0,0
   al usuario, lo caduca y lo combina (R3).
 - [ ] T040 (aggg15) Pasar `/speckit-analyze` y guardar el informe en
   `specs/003-carrito-articulos/analysis/`. Sin hallazgos CRITICAL abiertos.
-- [ ] T041 (aggg15) Abrir la PR de 003 hacia `main` con la plantilla. Avisar a `abcb5-ua` de que
-  `AnadirAlCarrito` está listo (T042).
+- [ ] T041 (aggg15) Abrir la PR de 003 hacia `main` con la plantilla, cuando la PR de
+  `003-frontend-carrito` esté integrada en la rama de 003.
 - [ ] T042 (abcb5-ua) Colocar `AnadirAlCarrito` en la ficha de 002 (su FR-011), con `libroId` del libro
   mostrado. Añadir a su recorrido de la ficha `test('RULE-019 añadir desde la ficha')`. Depende de T024
   y de que 002 esté integrada.
