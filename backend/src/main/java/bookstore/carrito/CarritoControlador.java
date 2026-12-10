@@ -69,14 +69,14 @@ class CarritoControlador {
         return sinCache(servicio.quitar(propietario(peticion, respuesta), lineaId));
     }
 
-    /** Hash del propietario; si la petición no trae una cookie válida, se emite una nueva. */
-    String propietario(HttpServletRequest peticion, HttpServletResponse respuesta) {
+    /** El visitante de la cookie; si la petición no trae una cookie válida, se emite una nueva. */
+    Propietario propietario(HttpServletRequest peticion, HttpServletResponse respuesta) {
         String token = cookie.leer(peticion).orElseGet(() -> {
             String nuevo = cookie.nuevo();
             cookie.escribir(respuesta, nuevo);
             return nuevo;
         });
-        return CookieCarrito.hash(token);
+        return new Propietario.Visitante(CookieCarrito.hash(token));
     }
 
     static ResponseEntity<CarritoVista> sinCache(CarritoVista carrito) {

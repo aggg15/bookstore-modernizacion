@@ -25,8 +25,12 @@ class Carrito {
     private Long id;
 
     @JdbcTypeCode(Types.CHAR)
-    @Column(name = "propietario_hash", nullable = false, updatable = false, columnDefinition = "char(64)")
+    @Column(name = "propietario_hash", updatable = false, columnDefinition = "char(64)")
     private String propietarioHash;
+
+    /** Cuenta dueña del carrito (004, research R5); nulo en los carritos de visitante. */
+    @Column(name = "usuario_id", updatable = false)
+    private Long usuarioId;
 
     /** En orden de alta (FR-009, RULE-031). */
     @OneToMany(mappedBy = "carrito", cascade = CascadeType.ALL, orphanRemoval = true)

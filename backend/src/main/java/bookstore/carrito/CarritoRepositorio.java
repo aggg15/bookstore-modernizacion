@@ -8,22 +8,56 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
 
-/** Acceso a los carritos por el hash de su propietario (research.md R3 y R4). */
+/** Acceso a los carritos por su propietario: visitante o cuenta (research.md R3 y R4 de 003, R5 de 004). */
 interface CarritoRepositorio extends Repository<Carrito, Long> {
 
     /** Crea el carrito si no existe; dos altas simultáneas acaban en el mismo (RULE-019). */
+    default void crearSiNoExiste(Propietario propietario) {
+        switch (propietario) {
+            case Propietario.Visitante v -> crearDeVisitante(v.hash());
+            case Propietario.Cuenta c -> crearDeCuenta(c.usuarioId());
+        }
+    }
+
+    /** El carrito con su fila bloqueada hasta el final de la transacción (RULE-021). */
+    default Optional<Carrito> bloquear(Propietario propietario) {
+        return switch (propietario) {
+            case Propietario.Visitante v -> bloquearDeVisitante(v.hash());
+            case Propietario.Cuenta c -> bloquearDeCuenta(c.usuarioId());
+        };
+    }
+
+    /** El carrito, sin bloquear, para leerlo. */
+    default Optional<Carrito> buscar(Propietario propietario) {
+        return switch (propietario) {
+            case Propietario.Visitante v -> buscarDeVisitante(v.hash());
+            case Propietario.Cuenta c -> buscarDeCuenta(c.usuarioId());
+        };
+    }
+
     @Modifying
     @Query(value = """
             insert into carrito (propietario_hash) values (:hash)
             on conflict (propietario_hash) do nothing""", nativeQuery = true)
-    void crearSiNoExiste(@Param("hash") String hash);
+    void crearDeVisitante(@Param("hash") String hash);
 
-    /** El carrito con su fila bloqueada hasta el final de la transacción (RULE-021). */
+    @Modifying
+    @Query(value = """
+            insert into carrito (usuario_id) values (:usuarioId)
+            on conflict (usuario_id) do nothing""", nativeQuery = true)
+    void crearDeCuenta(@Param("usuarioId") long usuarioId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from Carrito c where c.propietarioHash = :hash")
-    Optional<Carrito> bloquear(@Param("hash") String hash);
+    Optional<Carrito> bloquearDeVisitante(@Param("hash") String hash);
 
-    /** El carrito, sin bloquear, para leerlo. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select c from Carrito c where c.usuarioId = :usuarioId")
+    Optional<Carrito> bloquearDeCuenta(@Param("usuarioId") long usuarioId);
+
     @Query("select c from Carrito c where c.propietarioHash = :hash")
-    Optional<Carrito> buscarPorHash(@Param("hash") String hash);
+    Optional<Carrito> buscarDeVisitante(@Param("hash") String hash);
+
+    @Query("select c from Carrito c where c.usuarioId = :usuarioId")
+    Optional<Carrito> buscarDeCuenta(@Param("usuarioId") long usuarioId);
 }
