@@ -78,5 +78,6 @@ Testcontainers) y el frontend (`npm ci`, lint, pruebas y build) en cuanto exista
 
 ## Entrega
 
-Dos zip de 100 MB como máximo entre los dos: `Proyecto2SDD_GXX.zip` y `Demo2SDD_GXX.zip`. Sin
-`node_modules`, `target`, `build`, `.next`, `legacy/` ni `SECRETS.local.md`.
+Dos zip de 100 MB como máximo entre los dos: `Proyecto2SDD_G27.zip` y `Demo2SDD_G27.zip` (grupo G27). Sin
+`node_modules`, `target`, `build`, `.next`, `legacy/` ni `SECRETS.local.md`. Los genera y comprueba
+`bash tools/empaquetar-entrega.sh G27`.

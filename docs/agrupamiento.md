@@ -5,8 +5,8 @@ módulo, justificado en [decisiones](decisiones.md#d02)).
 
 | Integrante | Usuario GitHub | Nombre académico |
 |---|---|---|
-| 1 | `aggg15` (propietario del repositorio) | _pendiente de completar_ |
-| 2 | `abcb5-ua` | _pendiente de completar_ |
+| 1 | `aggg15` (propietario del repositorio) | Antonio García Gómez |
+| 2 | `abcb5-ua` | Ana Bernabeu Castillo |
 
 Claude Code no es integrante del grupo. Los nombres académicos no se deducen de los usuarios de GitHub.
 
