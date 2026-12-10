@@ -370,7 +370,7 @@ vaciarlo desaparece, y `/carrito` dice «Tu carrito está vacío» con total 0,0
   al usuario, lo caduca y lo combina (R3).
 - [x] T040 (aggg15) Pasar `/speckit-analyze` y guardar el informe en
   `specs/003-carrito-articulos/analysis/`. Sin hallazgos CRITICAL abiertos.
-- [ ] T041 (aggg15) Abrir la PR de 003 hacia `main` con la plantilla, cuando la PR de
+- [x] T041 (aggg15) Abrir la PR de 003 hacia `main` con la plantilla (#24), cuando la PR de
   `003-frontend-carrito` esté integrada en la rama de 003.
 - [ ] T042 (abcb5-ua) Colocar `AnadirAlCarrito` en la ficha de 002 (su FR-011), con `libroId` del libro
   mostrado. Añadir a su recorrido de la ficha `test('RULE-019 añadir desde la ficha')`. Depende de T024
