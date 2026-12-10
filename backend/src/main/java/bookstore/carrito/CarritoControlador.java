@@ -1,0 +1,57 @@
+package bookstore.carrito;
+
+import bookstore.carrito.api.CarritoVista;
+import bookstore.carrito.api.NuevaLinea;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * API del carrito (contracts/carrito.openapi.yaml). El propietario es la cookie {@code CARRITO}
+ * (research.md R3): si no viene, se emite una nueva. Cada operación devuelve el carrito completo y sin
+ * caché. Los nombres de los métodos son los {@code operationId} del contrato.
+ */
+@RestController
+@RequestMapping("/api/carrito")
+class CarritoControlador {
+
+    private final CarritoServicio servicio;
+    private final CookieCarrito cookie;
+
+    CarritoControlador(CarritoServicio servicio, CookieCarrito cookie) {
+        this.servicio = servicio;
+        this.cookie = cookie;
+    }
+
+    @GetMapping
+    ResponseEntity<CarritoVista> obtenerCarrito(HttpServletRequest peticion, HttpServletResponse respuesta) {
+        return sinCache(servicio.obtener(propietario(peticion, respuesta)));
+    }
+
+    @PostMapping("/lineas")
+    ResponseEntity<CarritoVista> anadirAlCarrito(@Valid @RequestBody NuevaLinea nueva,
+            HttpServletRequest peticion, HttpServletResponse respuesta) {
+        return sinCache(servicio.anadir(propietario(peticion, respuesta), nueva.libroId(), nueva.cantidad()));
+    }
+
+    /** Hash del propietario; si la petición no trae una cookie válida, se emite una nueva. */
+    String propietario(HttpServletRequest peticion, HttpServletResponse respuesta) {
+        String token = cookie.leer(peticion).orElseGet(() -> {
+            String nuevo = cookie.nuevo();
+            cookie.escribir(respuesta, nuevo);
+            return nuevo;
+        });
+        return CookieCarrito.hash(token);
+    }
+
+    static ResponseEntity<CarritoVista> sinCache(CarritoVista carrito) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(carrito);
+    }
+}
