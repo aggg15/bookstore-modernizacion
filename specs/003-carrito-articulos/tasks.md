@@ -220,7 +220,7 @@ línea de `26.67 × 2 = 53.34`, total `53.34`. En `/carrito` se ve lo mismo.
 - [x] T017 [P] [US1] (aggg15) Prueba `backend/src/test/java/bookstore/carrito/ContratoCarritoIT.java`:
   `/v3/api-docs` expone las 6 operaciones de [contracts/carrito.openapi.yaml](contracts/carrito.openapi.yaml)
   con sus `operationId`.
-- [ ] T018 [P] [US1] (abcb5-ua) Pruebas de frontend.
+- [x] T018 [P] [US1] (abcb5-ua) Pruebas de frontend.
   - `frontend/src/components/carrito/AnadirAlCarrito.test.tsx` (Vitest): el campo empieza en 1,
     admite de 1 a 99, el botón se desactiva mientras espera, la confirmación tiene `role="status"` y
     enlaza a «Mi carrito», y un 409 o 400 muestra el `title` del problema.
@@ -249,19 +249,19 @@ línea de `26.67 × 2 = 53.34`, total `53.34`. En `/carrito` se ve lo mismo.
 - [x] T022 [US1] (aggg15) En `backend/src/main/java/bookstore/comun/seguridad/ConfiguracionSeguridad.java`,
   permitir sin cuenta solo las 6 operaciones del carrito (R7) y mantener `denyAll` para el resto. Con
   esto pasan T014–T017.
-- [ ] T023 [P] [US1] (abcb5-ua) `frontend/src/lib/carrito.ts`:
+- [x] T023 [P] [US1] (abcb5-ua) `frontend/src/lib/carrito.ts`:
   - tipos del contrato;
   - `obtenerCarrito`, `anadirAlCarrito`, `incrementar`, `decrementar`, `cambiarCantidad` y `quitar`
     con `pedirApi`, siempre desde el navegador;
   - un evento `carrito-cambiado` en `window` tras cada cambio.
-- [ ] T024 [US1] (abcb5-ua) `frontend/src/components/carrito/AnadirAlCarrito.tsx` (componente de cliente,
+- [x] T024 [US1] (abcb5-ua) `frontend/src/components/carrito/AnadirAlCarrito.tsx` (componente de cliente,
   FR-001, clarify Q2):
   - campo numérico con etiqueta, `min=1`, `max=99` y valor inicial 1;
   - botón «Añadir al carrito»;
   - confirmación «Añadido: N × título», con enlace a `/carrito`.
 
   Con esto pasa T018 (Vitest).
-- [ ] T025 [US1] (abcb5-ua) Página `frontend/src/app/carrito/page.tsx` con `TablaCarrito.tsx`,
+- [x] T025 [US1] (abcb5-ua) Página `frontend/src/app/carrito/page.tsx` con `TablaCarrito.tsx`,
   `LineaCarrito.tsx` y `ResumenCarrito.tsx` en `frontend/src/components/carrito/`:
   - tabla con `caption`, en orden de alta, con la miniatura y el título enlazado a la ficha;
   - importe unitario, cantidad, importe de línea y total, formateados con `lib/formato.ts`;
@@ -293,7 +293,7 @@ y `53.34`.
   - `@DisplayName("FR-012 quitar una línea")`: `DELETE` → desaparece y el total se recalcula;
   - una línea ya quitada (`DELETE` dos veces, o «+» tras quitarla) → 404 «La línea ya no está en el
     carrito».
-- [ ] T027 [P] [US2] (abcb5-ua) En `frontend/e2e/carrito.spec.ts`, `test('RULE-021 «+», «−», escribir y
+- [x] T027 [P] [US2] (abcb5-ua) En `frontend/e2e/carrito.spec.ts`, `test('RULE-021 «+», «−», escribir y
   quitar')`:
   - con el teclado: «+», «−», escribir 5 y confirmar, y «Quitar»;
   - importes y total actualizados, con el anuncio en la región `aria-live`;
@@ -309,7 +309,7 @@ y `53.34`.
   - `POST …/decremento` (`decrementarLinea`);
   - `PUT …/cantidad` (`cambiarCantidad`);
   - `DELETE …/lineas/{lineaId}` (`quitarLinea`).
-- [ ] T030 [US2] (abcb5-ua) En `LineaCarrito.tsx`:
+- [x] T030 [US2] (abcb5-ua) En `LineaCarrito.tsx`:
   - botones «−» y «+» con nombre accesible («Quitar una unidad de …» / «Añadir una unidad de …»);
   - campo de cantidad (1–99) que se confirma con Intro o al salir;
   - botón «Quitar»;
@@ -331,15 +331,15 @@ vaciarlo desaparece, y `/carrito` dice «Tu carrito está vacío» con total 0,0
 
 - [x] T031 [P] [US3] (aggg15) En `AnadirAlCarritoIT`, `@DisplayName("RULE-029 unidades = suma de las
   cantidades")`: 1 × 2 y 2 × 1 → `unidades = 3`; vacío → `0`.
-- [ ] T032 [P] [US3] (abcb5-ua) En `frontend/e2e/carrito.spec.ts`, `test('RULE-029 «Mi carrito» solo con
+- [x] T032 [P] [US3] (abcb5-ua) En `frontend/e2e/carrito.spec.ts`, `test('RULE-029 «Mi carrito» solo con
   líneas y con las unidades')`: sin líneas no está en la cabecera; tras añadir, aparece «Mi carrito
   (3)» en la portada y en `/categorias/9`; tras vaciar, desaparece.
-- [ ] T033 [P] [US3] (abcb5-ua) En `frontend/e2e/carrito.spec.ts`, `test('RULE-005 carrito vacío con total
+- [x] T033 [P] [US3] (abcb5-ua) En `frontend/e2e/carrito.spec.ts`, `test('RULE-005 carrito vacío con total
   0,00 €')`, con axe.
 
 ### Implementation for User Story 3
 
-- [ ] T034 [US3] (abcb5-ua) `frontend/src/components/carrito/IndicadorCarrito.tsx` (componente de cliente):
+- [x] T034 [US3] (abcb5-ua) `frontend/src/components/carrito/IndicadorCarrito.tsx` (componente de cliente):
   - pide `GET /api/carrito` al montarse, lo que además emite la cookie (R4);
   - se actualiza con el evento `carrito-cambiado`;
   - solo se muestra con unidades > 0;
@@ -347,7 +347,7 @@ vaciarlo desaparece, y `/carrito` dice «Tu carrito está vacío» con total 0,0
 
   En `frontend/src/components/maqueta/Cabecera.tsx`, sustituir el enlace fijo «Mi carrito» por este
   componente. Con esto pasa T032.
-- [ ] T035 [US3] (abcb5-ua) Estado vacío en `/carrito`: «Tu carrito está vacío», total 0,00 € y enlace al
+- [x] T035 [US3] (abcb5-ua) Estado vacío en `/carrito`: «Tu carrito está vacío», total 0,00 € y enlace al
   catálogo. Con esto pasa T033.
 
 ---
