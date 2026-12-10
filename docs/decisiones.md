@@ -12,6 +12,10 @@ concretan en la sección *Clarifications* de su `spec.md`; aquí se recogen las 
 | D03 | 2026-11-25 | El legacy no se versiona. Cada clon lo copia en `legacy/BookStore` con `tools/preparar-legacy.sh`, que lo verifica contra `tools/legacy-BookStore.sha256` (1536 ficheros). | Ocupa 59 MB (47 MB de JAR) y no puede ir en el zip ni en el historial de `.git`; el manifiesto garantiza que los dos integrantes citan las mismas líneas. |
 | D04 | 2026-11-25 | Protección del legacy: regla `deny Edit(/legacy/**)` en `.claude/settings.json` (la del enunciado) y comprobación en CI de que no hay ficheros de `legacy/` en Git. | Regla de oro del enunciado. La regla de Claude Code no cubre scripts que escriban por su cuenta: no ejecutar herramientas que modifiquen `legacy/`. |
 | D05 | 2026-11-25 | Reparto mixto de dos especificaciones por persona (ver [agrupamiento](agrupamiento.md)). | Ambos integrantes trabajan en los dos módulos. |
+| D06 | 2026-12-10 | **P04:** importes en euros. El precio de venta (RULE-001) se calcula con `BigDecimal` y se redondea a 2 decimales HALF_UP al calcularlo; ese valor es el que se muestra en 002 y el importe unitario de las líneas del carrito en 003, cuyos importes y total se calculan sobre él. Propuesta de `abcb5-ua` (#17), confirmada por `aggg15`. | Las líneas y el total cuadran con los precios que ve el cliente. **Cambio intencionado:** el legacy guarda el precio sin redondear (55.1544) y redondea al mostrar, así que 2 × 55.1544 se ve 110.31 y ahora será 2 × 55.15 = 110.30. 003 lo documenta. En los 60 libros, HALF_UP y HALF_EVEN dan el mismo resultado. |
+| D07 | 2026-12-10 | La migración de 001 (V1–V9) crea también las tablas que usa 002 (libro, autor, libro–autor, comentario y reseña), con `trim` del ISBN y las restricciones de RULE-014: ISBN único, precio de lista ≥ 0 y descuento entre 0 y 100. | Petición de `abcb5-ua` (#17) para que 002 no dependa de otra migración. Los 60 libros del legacy cumplen las tres restricciones (comprobado sobre `data.sql`). |
+| D08 | 2026-12-10 | Spring Security con `CookieCsrfTokenRepository` (cookie `XSRF-TOKEN`, cabecera `X-XSRF-TOKEN`) y errores de la API en formato `application/problem+json`. Se concreta en el plan de 001. | El cliente del frontend base (#19) ya cuenta con ello; es el esquema estándar para una SPA servida tras el mismo proxy. |
+| D09 | 2026-12-10 | Una PR con el CI en verde y la aprobación del otro integrante se integra ese mismo día. | Propuesta de `abcb5-ua` (#17), aceptada por `aggg15`: evitar días perdidos en trámites. |
 
 ## Decisiones pendientes (apartado 13 de `arquitectura-destino.md`)
 
@@ -22,7 +26,7 @@ Se resuelven con `/speckit-clarify` en la especificación indicada y se registra
 | P01 | Next.js frente a React con Vite (uso público de la tienda y posicionamiento) | 001 | Abierta |
 | P02 | Alcance funcional de pedidos, estados e informes | Fuera de alcance (Pedidos e Informes no se modernizan); confirmar en 004 qué pasa con «Confirm» | Abierta |
 | P03 | Política de carritos de visitantes, expiración y combinación al iniciar sesión | 004 | Abierta |
-| P04 | Moneda, precisión y reglas de redondeo | 002 (precio y ahorro) y 003 (importes) | Abierta |
+| P04 | Moneda, precisión y reglas de redondeo | 002 (precio y ahorro) y 003 (importes) | Cerrada: D06 |
 | P05 | Migración de usuarios y credenciales | 004 (pieza mínima de identidad) | Abierta |
 | P06 | Entorno de producción, copias de seguridad y objetivos de recuperación | 001 (compose) | Abierta |
 | P07 | Versiones exactas de las dependencias y estrategia de actualización | 001 (plan) | Abierta |
