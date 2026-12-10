@@ -179,9 +179,9 @@ línea de `26.67 × 2 = 53.34`, total `53.34`. En `/carrito` se ve lo mismo.
 
 ### Tests for User Story 1
 
-- [ ] T013 [P] [US1] (aggg15) Base de pruebas `backend/src/test/java/bookstore/carrito/ApiCarritoIT.java`
+- [x] T013 [P] [US1] (aggg15) Base de pruebas `backend/src/test/java/bookstore/carrito/ApiCarritoIT.java`
   (MockMvc y Testcontainers), con ayudas para pedir con una cookie `CARRITO` dada y con CSRF.
-- [ ] T014 [P] [US1] (aggg15) Prueba `backend/src/test/java/bookstore/carrito/AnadirAlCarritoIT.java`:
+- [x] T014 [P] [US1] (aggg15) Prueba `backend/src/test/java/bookstore/carrito/AnadirAlCarritoIT.java`:
   - `@DisplayName("RULE-019 el carrito se crea con el primer libro y se reutiliza")`: `GET` sin
     cookie → vacío y `Set-Cookie: CARRITO`, sin fila en `carrito`. El primer `POST` crea un carrito;
     el segundo `POST` lo reutiliza;
@@ -200,12 +200,12 @@ línea de `26.67 × 2 = 53.34`, total `53.34`. En `/carrito` se ve lo mismo.
   - libro 999 → 404 «Libro no encontrado» y no se crea el carrito;
   - `@DisplayName("FR-016 como mucho 50 libros distintos")`: con 50 líneas (libros 1–50), el libro
     51 → 409 «Carrito lleno».
-- [ ] T015 [P] [US1] (aggg15) Prueba `backend/src/test/java/bookstore/carrito/CarritoConcurrenciaIT.java`
+- [x] T015 [P] [US1] (aggg15) Prueba `backend/src/test/java/bookstore/carrito/CarritoConcurrenciaIT.java`
   (`webEnvironment = RANDOM_PORT`, peticiones HTTP reales en paralelo y sin `@Transactional`):
   - `@DisplayName("RULE-019 diez altas simultáneas con la misma cookie crean un solo carrito")`: 10
     `POST` del libro 1 × 1 → 1 carrito, 1 línea, cantidad 10;
   - `@DisplayName("RULE-021 dos «+» simultáneos suman 2 a la cantidad guardada")`.
-- [ ] T016 [P] [US1] (aggg15) Prueba `backend/src/test/java/bookstore/carrito/AislamientoCarritoIT.java`:
+- [x] T016 [P] [US1] (aggg15) Prueba `backend/src/test/java/bookstore/carrito/AislamientoCarritoIT.java`:
   - `@DisplayName("RULE-022 un visitante no ve ni cambia el carrito de otro")`: con las cookies A y
     B, `GET` con B no ve las líneas de A, y `incremento`, `decremento`, `cantidad` y `DELETE` con B
     sobre una línea de A → 404 sin cambios;
@@ -216,7 +216,7 @@ línea de `26.67 × 2 = 53.34`, total `53.34`. En `/carrito` se ve lo mismo.
   - la cookie lleva `HttpOnly`, `SameSite=Lax`, `Path=/api` y no lleva `Max-Age`; las respuestas
     llevan `Cache-Control: no-store`;
   - `CatalogoSoloLecturaIT` de 001 sigue pasando.
-- [ ] T017 [P] [US1] (aggg15) Prueba `backend/src/test/java/bookstore/carrito/ContratoCarritoIT.java`:
+- [x] T017 [P] [US1] (aggg15) Prueba `backend/src/test/java/bookstore/carrito/ContratoCarritoIT.java`:
   `/v3/api-docs` expone las 6 operaciones de [contracts/carrito.openapi.yaml](contracts/carrito.openapi.yaml)
   con sus `operationId`.
 - [ ] T018 [P] [US1] (abcb5-ua) Pruebas de frontend.
@@ -229,23 +229,23 @@ línea de `26.67 × 2 = 53.34`, total `53.34`. En `/carrito` se ve lo mismo.
 
 ### Implementation for User Story 1
 
-- [ ] T019 [P] [US1] (aggg15) Objetos del contrato en `backend/src/main/java/bookstore/carrito/api/`:
+- [x] T019 [P] [US1] (aggg15) Objetos del contrato en `backend/src/main/java/bookstore/carrito/api/`:
   - `CarritoVista(lineas, unidades, total, moneda, limites)`;
   - `LineaVista(id, libroId, titulo, miniatura, importeUnitario, cantidad, importeLinea)`;
   - los importes, como cadenas de dos decimales.
-- [ ] T020 [US1] (aggg15) `backend/src/main/java/bookstore/carrito/CarritoServicio.java`:
+- [x] T020 [US1] (aggg15) `backend/src/main/java/bookstore/carrito/CarritoServicio.java`:
   - `obtener(hash)`: vacío si no hay carrito;
   - `anadir(hash, libroId, cantidad)`:
     - crear el carrito si no existe y bloquearlo;
     - pedir el libro a `CatalogoConsultas` (404 si no existe);
     - sumar a la línea existente (409 si pasa de 99) o crear la línea con el precio actual (409 si ya
       hay 50 líneas).
-- [ ] T021 [US1] (aggg15) `backend/src/main/java/bookstore/carrito/CarritoControlador.java`:
+- [x] T021 [US1] (aggg15) `backend/src/main/java/bookstore/carrito/CarritoControlador.java`:
   - `GET /api/carrito` (`obtenerCarrito`), que emite la cookie si falta;
   - `POST /api/carrito/lineas` (`anadirAlCarrito`), con `@Valid` y `@Min(1) @Max(99)` sobre la
     cantidad y mensajes en español;
   - `Cache-Control: no-store` en todas las respuestas.
-- [ ] T022 [US1] (aggg15) En `backend/src/main/java/bookstore/comun/seguridad/ConfiguracionSeguridad.java`,
+- [x] T022 [US1] (aggg15) En `backend/src/main/java/bookstore/comun/seguridad/ConfiguracionSeguridad.java`,
   permitir sin cuenta solo las 6 operaciones del carrito (R7) y mantener `denyAll` para el resto. Con
   esto pasan T014–T017.
 - [ ] T023 [P] [US1] (abcb5-ua) `frontend/src/lib/carrito.ts`:
@@ -282,7 +282,7 @@ y `53.34`.
 
 ### Tests for User Story 2
 
-- [ ] T026 [P] [US2] (aggg15) Prueba `backend/src/test/java/bookstore/carrito/CantidadesIT.java`:
+- [x] T026 [P] [US2] (aggg15) Prueba `backend/src/test/java/bookstore/carrito/CantidadesIT.java`:
   - `@DisplayName("RULE-021 «+» suma 1 y «−» resta 1 a la cantidad guardada")`: 3 → 4 → 3;
   - `@DisplayName("RULE-021 «−» en 1 quita la línea")`: el carrito sigue existiendo y, si queda vacío,
     su total es `0.00`;
@@ -300,10 +300,10 @@ y `53.34`.
 
 ### Implementation for User Story 2
 
-- [ ] T028 [US2] (aggg15) En `CarritoServicio`, añadir `incrementar`, `decrementar`, `cambiarCantidad`
+- [x] T028 [US2] (aggg15) En `CarritoServicio`, añadir `incrementar`, `decrementar`, `cambiarCantidad`
   y `quitar`. Todas bloquean el carrito y buscan la línea **dentro** del carrito del propietario (404 si
   no está, R4 y R6). Con esto pasan T026 y el segundo caso de T015.
-- [ ] T029 [US2] (aggg15) En `CarritoControlador`, añadir:
+- [x] T029 [US2] (aggg15) En `CarritoControlador`, añadir:
   - `POST …/lineas/{lineaId}/incremento` (`incrementarLinea`);
   - `POST …/decremento` (`decrementarLinea`);
   - `PUT …/cantidad` (`cambiarCantidad`);
@@ -328,7 +328,7 @@ vaciarlo desaparece, y `/carrito` dice «Tu carrito está vacío» con total 0,0
 
 ### Tests for User Story 3
 
-- [ ] T031 [P] [US3] (aggg15) En `AnadirAlCarritoIT`, `@DisplayName("RULE-029 unidades = suma de las
+- [x] T031 [P] [US3] (aggg15) En `AnadirAlCarritoIT`, `@DisplayName("RULE-029 unidades = suma de las
   cantidades")`: 1 × 2 y 2 × 1 → `unidades = 3`; vacío → `0`.
 - [ ] T032 [P] [US3] (abcb5-ua) En `frontend/e2e/carrito.spec.ts`, `test('RULE-029 «Mi carrito» solo con
   líneas y con las unidades')`: sin líneas no está en la cabecera; tras añadir, aparece «Mi carrito
