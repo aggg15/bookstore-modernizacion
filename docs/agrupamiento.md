@@ -73,7 +73,8 @@ quedan, se propone lo siguiente.
 | Frontend base: aplicación Next.js + TypeScript + Tailwind, maquetación y navegación comunes, cliente de la API, estados de carga, error y vacío, y base accesible (WCAG 2.2 AA, axe, 375/768/1280 px) | `abcb5-ua` | `aggg15` |
 | `compose.yaml` (proxy, frontend, backend y PostgreSQL 18 con volumen y comprobaciones de salud), `.env.example` y su paso en el CI | `abcb5-ua` | `aggg15` |
 | Configuración de Playwright y el primer recorrido de Catálogo | `abcb5-ua` | `aggg15` |
-| Funcionalidad de 001 (portada, categorías, relacionadas y búsqueda), en backend y frontend, sobre esa base | `aggg15` | `abcb5-ua` |
+| Funcionalidad de 001 en el backend: API de portada, categorías, relacionadas y búsqueda | `aggg15` | `abcb5-ua` |
+| Pantallas de 001 (portada, categoría y búsqueda) contra el contrato. Cambio del 2026-12-10: lo propuso `abcb5-ua` en #17 y lo aceptó `aggg15` | `abcb5-ua` | `aggg15` |
 
 Para que cada parte la revise la otra persona:
 
