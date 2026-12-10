@@ -88,6 +88,7 @@ async function iniciarSesionDesdeCabecera(page: Page, usuario: string, contrasen
 }
 
 test("RULE-019 iniciar sesión combina el carrito y vuelve a la página", async ({ browser, baseURL }, info) => {
+  test.slow(); // dos navegadores, dos inicios de sesión y dos análisis axe: tarda unos 15 s
   const usuario = cuenta(1, info.project.name);
   await vaciarCuenta(browser, baseURL, usuario);
 
