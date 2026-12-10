@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Cargando } from "@/components/estado/Cargando";
 import { MensajeError } from "@/components/estado/MensajeError";
+import { Vacio } from "@/components/estado/Vacio";
+import Link from "next/link";
 import { ErrorApi } from "@/lib/api";
 import { type Carrito, obtenerCarrito, textoDeError } from "@/lib/carrito";
 import type { Operar } from "./LineaCarrito";
@@ -86,7 +88,18 @@ export function CarritoPagina() {
           {aviso}
         </p>
       )}
-      <TablaCarrito carrito={carrito} operar={operar} />
+      {carrito.lineas.length > 0 ? (
+        <TablaCarrito carrito={carrito} operar={operar} />
+      ) : (
+        <div className="mt-4">
+          <Vacio>
+            Tu carrito está vacío.{" "}
+            <Link href="/" className="font-medium text-marca underline">
+              Ver el catálogo
+            </Link>
+          </Vacio>
+        </div>
+      )}
       <ResumenCarrito total={carrito.total} unidades={carrito.unidades} />
     </>
   );
