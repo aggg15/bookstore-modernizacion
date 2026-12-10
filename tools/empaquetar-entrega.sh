@@ -6,7 +6,8 @@
 #
 # - El proyecto sale de un clon nuevo de la rama en GitHub (lo integrado, no la copia de trabajo),
 #   con .git y sin legacy/; node_modules, target, build, .next y SECRETS.local.md no están en Git.
-# - La demo sale de entrega/demo/ (vídeos .mp4 y la página HTML de apoyo).
+# - La demo sale de entrega/demo/ (vídeos .mp4, no versionados) y de docs/demo/ (página HTML de
+#   apoyo, versionada), que se copia encima.
 # - Comprueba los entregables 1–5 del apartado 8.1, que no entra nada prohibido y que los dos zip
 #   juntos no pasan de 100 MB. Si algo falla, lo dice y termina con error.
 set -euo pipefail
@@ -81,7 +82,8 @@ prohibido=$(cd "$D" && find . \( -name node_modules -o -name target -o -name bui
 
 (cd "$TMP" && zip -q -r -X "$SALIDA/$PROYECTO.zip" "$PROYECTO")
 
-echo "== $DEMO.zip desde entrega/demo/"
+echo "== $DEMO.zip desde entrega/demo/ (vídeos) y docs/demo/ (página HTML, versionada)"
+if [[ -d $D/docs/demo ]]; then mkdir -p "$SALIDA/demo" && cp -R "$D/docs/demo/." "$SALIDA/demo/"; fi
 if compgen -G "$SALIDA/demo/*" >/dev/null; then
   n=$(find "$SALIDA/demo" -name '*.mp4' | wc -l | tr -d ' ')
   [[ $n -gt 0 ]] && bien "$n vídeos .mp4" || falla "no hay vídeos .mp4 en entrega/demo/"
