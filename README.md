@@ -47,14 +47,25 @@ cd /ruta/a/BookStoreNuevoOpencode && docker compose up -d --build
 
 ## Arranque de la aplicación modernizada
 
-_Pendiente: se completará con la especificación 001._ El objetivo es arrancar en una máquina limpia con:
+En una máquina limpia, con Docker:
 
 ```sh
-cp .env.example .env
-docker compose up -d --build
+cp .env.example .env              # y poner una contraseña propia en POSTGRES_PASSWORD
+docker compose up -d --build --wait
 ```
 
-Usuarios de prueba y cómo ejecutar las pruebas: _pendiente_.
+La aplicación queda en <http://localhost:8000> (`PUERTO_WEB` lo cambia). `compose.yaml` levanta PostgreSQL
+18.7 con volumen, el backend (Flyway crea el esquema y carga los datos del legacy), el frontend y un
+proxy nginx sin root (`/api` → backend, el resto → frontend). Solo el proxy publica un puerto.
+
+Pruebas:
+
+- Backend: `cd backend && ./mvnw verify` (Testcontainers con PostgreSQL).
+- Frontend: `cd frontend && npm test` y `npm run e2e` (Playwright con axe en 375/768/1280 px, contra
+  un doble de la API). Con la pila arrancada, `E2E_BASE_URL=http://localhost:8000 npm run e2e`.
+- Comparación con el legacy en `http://localhost:8088`: `python3 -I docs/evidencias/001-comparar-legacy.py`.
+
+Usuarios de prueba: _pendiente (004)_.
 
 ## Documentación
 
