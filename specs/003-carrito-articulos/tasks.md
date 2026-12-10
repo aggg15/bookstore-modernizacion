@@ -55,7 +55,8 @@ Requisitos y criterios de éxito → tareas (prueba · implementación):
 **Responsables**: según [reparto.md](reparto.md) (propuesta pendiente de confirmar en #4).
 - `aggg15` hace el backend y la documentación (pista A).
 - `abcb5-ua` hace la interfaz (pista B, rama `003-frontend-carrito`), coloca el componente en la ficha
-  (T042) e integra la PR final (T043).
+  (T042) e integra la PR final (T043). Contrato en TypeScript, errores, textos y recorridos:
+  [guia-interfaz.md](guia-interfaz.md).
 - Cada uno revisa lo del otro.
 
 **Organization**: por historia de usuario.

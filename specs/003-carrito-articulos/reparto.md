@@ -3,7 +3,8 @@
 **Estado:** propuesta de `aggg15`, pendiente de que `abcb5-ua` la confirme en #4. Sigue el mismo
 esquema que 001 (#17): `aggg15` hace el backend y `abcb5-ua` hace la interfaz.
 
-El detalle de cada tarea está en [tasks.md](tasks.md); este fichero solo dice quién hace qué, en qué
+El detalle de cada tarea está en [tasks.md](tasks.md), y lo que necesita la interfaz para conectarse
+al backend, en [guia-interfaz.md](guia-interfaz.md); este fichero solo dice quién hace qué, en qué
 orden y qué se puede hacer a la vez. Las tareas terminadas se marcan `[x]` en `tasks.md`.
 
 ## Resumen
