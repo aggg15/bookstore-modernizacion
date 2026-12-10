@@ -366,13 +366,20 @@ Caravaggio Masterpiece».
     `MensajeError` con «Reintentar» (FR-017, caso «Fallo del servicio»; analyze G1).
   - Conservar siempre las capturas de los tres anchos como artefacto del CI (constitución VI;
     analyze U1).
-- [ ] T041 (abcb5-ua) **Condición para integrar #20 (analyze C1).** Cuando T040 esté en verde, sacar la simulación (`src/simulacion/`,
+  - Hecho por adelantado (#22): el recorrido de fallo con el doble de la API (categoría 500) y las
+    capturas como artefacto en cada ejecución. Falta ejecutarlo contra la pila real.
+- [x] T041 (abcb5-ua) **Condición para integrar #20 (analyze C1).** Cuando T040 esté en verde, sacar la simulación (`src/simulacion/`,
   `CATALOGO_SIMULADO`) del código que va en la imagen, o eliminarla. La interfaz no repite reglas de
   negocio (constitución II; revisión de #21, comentario 1).
-- [ ] T042 [P] (abcb5-ua) Ruta ligera de salud del frontend que no dependa de la API (por ejemplo
+  - Hecho antes de T040 (#22): la interfaz siempre llama a la API; las pruebas usan un doble HTTP en
+    `frontend/e2e/doble-api/`, excluido de la imagen por `.dockerignore`.
+- [x] T042 [P] (abcb5-ua) Ruta ligera de salud del frontend que no dependa de la API (por ejemplo
   `/salud`), usada en el `HEALTHCHECK` y en `compose.yaml` (revisión de #19).
 - [ ] T043 [P] (abcb5-ua) Que el texto de «Categoría no encontrada» llegue en el HTML inicial, no solo
   en el payload RSC (revisión de #21, comentario 2).
+  - Abierta: en Next 16.5.1 cualquier `notFound()` en una página dinámica envía el 404 con un HTML
+    de error vacío y el texto solo en el payload RSC (comprobado con una ruta mínima); solo las
+    rutas inexistentes traen el texto en el HTML. Prueba en `e2e/catalogo.spec.ts` con `test.fixme`.
 
 ### Validación y documentación (aggg15)
 
