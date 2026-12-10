@@ -97,6 +97,26 @@ test.describe("Catálogo", () => {
     }
   });
 
+  // T043 sigue abierta: en Next 16.5.1 cualquier notFound() en una página dinámica envía el 404 con
+  // un HTML de error vacío y el texto solo en el payload RSC (comprobado con una ruta mínima). Solo
+  // las rutas que no existen traen el texto en el HTML. Cuando se resuelva, quitar el fixme.
+  test.fixme("el 404 de categoría trae su texto en el HTML inicial, sin JavaScript (T043)", async ({ request }) => {
+    const respuesta = await request.get("/categorias/99");
+    expect(respuesta.status()).toBe(404);
+    const html = await respuesta.text();
+    expect(html).toMatch(/<h1[^>]*>Categoría no encontrada<\/h1>/);
+  });
+
+  test("fallo del servicio: mensaje comprensible con «Reintentar», sin detalles técnicos (FR-017)", async ({ page }) => {
+    // Con el doble de la API, la categoría 500 responde 500 (e2e/doble-api/servidor.mjs).
+    test.skip(!!process.env.E2E_BASE_URL, "Solo con el doble de la API");
+    await page.goto("/categorias/500");
+    await expect(page.getByRole("alert").filter({ hasText: "No se ha podido cargar la página" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Reintentar" })).toBeVisible();
+    await expect(page.locator("body")).not.toContainText(/Error interno|stack|at \w+ \(/);
+    await comprobarAccesibilidad(page);
+  });
+
   test("todo el recorrido se puede hacer con el teclado", async ({ page }) => {
     await page.goto("/");
     const art = page.getByRole("region", { name: "Categorías" }).getByRole("link", { name: "Art", exact: true });
