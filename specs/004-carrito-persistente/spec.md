@@ -17,7 +17,8 @@ observaciones O06, O09, O10 y O11."
 - `analysis/BookStore/BUSINESS_RULES.md`: P0 RULE-019 y RULE-022 (corregidas en la revisión humana) y
   RULE-010; además RULE-029.
 - `docs/memoria.md` §2.3: revisión de las P0 de 004 contra la aplicación en ejecución (8088).
-- `docs/decisiones.md`: P02, P03 y P05 (abiertas), D08 (CSRF por cookie); O06, O09, O10 y O11.
+- `docs/decisiones.md`: P02, P03 y P05 (abiertas al especificar; después cerradas en D20, D14 y D15),
+  D08 (CSRF por cookie); O06, O09, O10 y O11.
 - `legacy/BookStore/docs/arquitectura-destino.md` §7 (carrito persistente) y §8 (seguridad).
 - `specs/003-carrito-articulos/spec.md` (FR-013 y su research R3): 003 ya guarda el carrito en la
   tienda, ligado a la sesión del navegador. 004 cambia a quién pertenece y cuánto dura.

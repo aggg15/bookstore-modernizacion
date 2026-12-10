@@ -26,6 +26,7 @@ concretan en la sección *Clarifications* de su `spec.md`; aquí se recogen las 
 | D17 | 2026-12-10 | Cuentas de prueba `cliente1`–`cliente9` creadas al arrancar, con la contraseña de la variable `CUENTAS_PRUEBA_CONTRASENA` guardada con bcrypt. `.env.example` trae un valor de ejemplo, como `POSTGRES_PASSWORD`. Decisión de `abcb5-ua` en el plan de 004. | F6 pide arrancar con `cp .env.example .env` sin pasos manuales, y D15 que no se migren las cuentas del legacy. La contraseña no está en el código ni en la base de datos; el ejemplo es configuración local, igual que la de PostgreSQL. Hay nueve cuentas para que los recorridos en tres anchos no compartan carrito. R4. |
 | D18 | 2026-12-10 | La identidad mínima va en `bookstore.comun.identidad`, dentro del módulo abierto `comun`. Iniciar y cerrar sesión (`/api/sesion`) está en `carrito`, porque combina carritos. Decisión de `abcb5-ua` en el plan de 004. | No es un tercer módulo funcional (CLAUDE.md, `docs/agrupamiento.md`). La usan Carrito (004) y Catálogo (historia 3 de 002) sin dependencias nuevas entre módulos. R9. |
 | D19 | 2026-12-10 | Las referencias de `valoracion.usuario_id` y `comentario.autor_id` (V10 de 002) a `usuario` se crean en `V30` de 004, no en el rango de 002. Decisión de `abcb5-ua` en el plan de 004. | Flyway ejecuta las versiones en orden: una V12 con esas referencias fallaría en una base nueva, porque `usuario` aún no existe. La historia 3 de 002 ya no necesita ninguna migración. R10. |
+| D20 | 2026-12-10 | Pedidos e Informes no se modernizan: la tienda nueva no ofrece «Confirmar pedido» ni ninguna operación de pedido, y el carrito no se vacía por una compra. Decisión de `abcb5-ua` al implementar 004 (FR-014). | Cierra P02, que dejaba a 004 confirmar qué pasa con «Confirm». El enunciado limita la modernización a Catálogo y Carrito (CLAUDE.md). Comprobado en `/v3/api-docs` sin rutas de pedido (`docs/evidencias/004-quickstart.txt`). |
 
 ## Decisiones pendientes (apartado 13 de `arquitectura-destino.md`)
 
@@ -34,7 +35,7 @@ Se resuelven con `/speckit-clarify` en la especificación indicada y se registra
 | ID | Decisión pendiente | Dónde se resuelve | Estado |
 |---|---|---|---|
 | P01 | Next.js frente a React con Vite (uso público de la tienda y posicionamiento) | 001 | Cerrada: D10 |
-| P02 | Alcance funcional de pedidos, estados e informes | Fuera de alcance (Pedidos e Informes no se modernizan); confirmar en 004 qué pasa con «Confirm» | Abierta |
+| P02 | Alcance funcional de pedidos, estados e informes | Fuera de alcance (Pedidos e Informes no se modernizan); confirmar en 004 qué pasa con «Confirm» | Cerrada: D20 |
 | P03 | Política de carritos de visitantes, expiración y combinación al iniciar sesión | 004 | Cerrada: D14 |
 | P04 | Moneda, precisión y reglas de redondeo | 002 (precio y ahorro) y 003 (importes) | Cerrada: D06 |
 | P05 | Migración de usuarios y credenciales | 004 (pieza mínima de identidad) | Cerrada: D15 |

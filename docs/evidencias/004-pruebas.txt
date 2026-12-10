@@ -1,0 +1,146 @@
+# 004 · Carrito persistente · salida real de las pruebas
+# Rama 004-carrito-persistente, commit 6189f5d (código; esta evidencia va en el commit siguiente). Fecha: 2026-12-10.
+# Backend: ./mvnw verify con JDK 25 (eclipse-temurin:25.0.5_8-jdk) y Testcontainers (postgres:18.7-alpine3.25).
+# Playwright: contra la pila desechable (docker compose -p bs-ana, PUERTO_WEB=18040) y contra el doble de la API.
+
+## Backend · ./mvnw verify (una línea por clase; 0 fallos)
+openjdk version "25.0.5" 2026-10-20 LTS
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.carrito.CalculadoraImportesCarritoTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.carrito.ImportesPropiedadesTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.catalogo.precio.CalculadoraPreciosTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.ModulosTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0 -- in 004 · V30 · identidad mínima y dueño del carrito
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0 -- in 004 · identidad mínima · iniciar sesión
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0 -- in 004 · US2 · dos inicios de sesión a la vez
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0 -- in 004 · el carrito pertenece a la cuenta
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.carrito.CarritoConcurrenciaIT
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.carrito.AislamientoCarritoIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.carrito.ContratoCarritoIT
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.carrito.CantidadesIT
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.carrito.AnadirAlCarritoIT
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0 -- in 004 · US2 · combinar el carrito al iniciar sesión
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.carrito.ContratoSesionIT
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0 -- in 004 · US1 · el carrito del visitante sigue ahí al volver
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0 -- in FR-003 FR-005 el esquema impide cantidades fuera de 1–99 y dos líneas del mismo libro
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.catalogo.DestacadosApiIT
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.catalogo.ficha.TextosLegiblesIT
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.catalogo.ficha.FichaLibroApiIT
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.catalogo.ficha.RestriccionesLibroIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.catalogo.ficha.PermisosFichaIT
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0 -- in RULE-016 la base de datos impide un tercer nivel, una categoría padre de sí misma y los ciclos
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.catalogo.ConsultasCatalogoIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.catalogo.CatalogoSoloLecturaIT
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.catalogo.MigracionCatalogoIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.catalogo.ContratoOpenApiIT
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.catalogo.BusquedaApiIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.catalogo.RelacionadasApiIT
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0 -- in bookstore.catalogo.CategoriasApiIT
+[INFO] Tests run: 138, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+## Pruebas nuevas de 004 (nombres visibles, @DisplayName)
+### MigracionIdentidadIT
+- 004 · V30 · identidad mínima y dueño del carrito
+- FR-009 existen las tablas usuario y sesion, y la sesión se borra con su usuario
+- RULE-019 un carrito es de un visitante o de una cuenta: no de los dos
+- RULE-019 un carrito es de un visitante o de una cuenta: no de ninguno
+- RULE-019 una cuenta tiene un solo carrito
+- D19 una valoración es de un usuario que existe
+- D19 el autor de un comentario es un usuario que existe
+### AutenticacionIT
+- 004 · identidad mínima · iniciar sesión
+- FR-005 con usuario y contraseña correctos se inicia sesión
+- FR-005 usuario inexistente y contraseña incorrecta dan el mismo 401
+- FR-005 falta el usuario o la contraseña: 400 y no se inicia sesión
+- FR-011 tras 5 fallos la cuenta se bloquea 15 minutos, aunque la contraseña sea correcta
+- FR-012 cada inicio de sesión emite un token nuevo y la base de datos solo guarda su hash
+- FR-012 sin token CSRF no se inicia ni se cierra sesión
+- FR-012 con sesión, el token CSRF no cambia en cada petición
+- SC-007 las contraseñas de las cuentas de prueba se guardan con bcrypt y nunca en claro
+### PersistenciaVisitanteIT
+- 004 · US1 · el carrito del visitante sigue ahí al volver
+- RULE-022 la cookie CARRITO dura 30 días y se renueva al cambiar el carrito
+- RULE-022 RULE-010 tras cerrar el navegador, la misma cookie recupera el carrito sin cuenta
+- FR-003 un carrito de visitante sin cambios en 30 días caduca y se borra
+- FR-003 un carrito de visitante con 29 días sin cambios sigue ahí
+- FR-003 ver el carrito no renueva la caducidad; cambiarlo sí
+- RULE-029 FR-003 la tarea de caducidad borra los carritos de visitante caducados y no los de cuenta
+### CombinacionCarritosIT
+- 004 · US2 · combinar el carrito al iniciar sesión
+- RULE-019 al iniciar sesión el carrito de visitante se combina con el de la cuenta (116,42 €)
+- RULE-019 RULE-020 el mismo libro en los dos suma las cantidades con el importe de la cuenta (133,35 €)
+- RULE-019 sin carrito de visitante se ve el de la cuenta sin cambios
+- RULE-019 sin carrito de cuenta, el de visitante pasa tal cual
+- FR-007 por encima de 99 unidades se queda en 99 y se avisa de las que no caben
+- FR-007 por encima de 50 libros se avisa y no se pierde ninguna línea de la cuenta
+- RULE-019 después de combinar, el carrito de visitante ya no existe
+- RULE-019 un intento fallido no combina nada
+### ConcurrenciaSesionIT
+- 004 · US2 · dos inicios de sesión a la vez
+- RULE-019 dos inicios de sesión a la vez combinan una sola vez
+### SesionCarritoIT
+- 004 · el carrito pertenece a la cuenta
+- RULE-022 FR-008 un cliente ve y cambia el mismo carrito desde dos navegadores
+- RULE-022 FR-010 un cliente no ve ni cambia el carrito de otra cuenta
+- RULE-022 FR-010 con sesión no se usa ningún carrito de visitante, aunque llegue su cookie
+- RULE-022 al cerrar sesión el navegador queda como un visitante nuevo y la cuenta conserva su carrito
+- RULE-022 tras cerrar sesión, una operación sobre una línea de la cuenta da 404 y no cambia nada
+- RULE-022 cerrar sesión sin sesión responde 204 y no cambia nada
+- FR-009 30 minutos sin actividad cierran la sesión
+- RULE-022 iniciar sesión con otra cuenta no le pasa el carrito de la primera
+- RULE-022 si la cuenta ya no existe, la sesión pasa a visitante
+### ContratoSesionIT
+- Contrato: /v3/api-docs expone las 3 operaciones de contracts/sesion.openapi.yaml (004)
+
+## Frontend
+$ npm test
+ Test Files  10 passed (10)
+      Tests  49 passed (49)
+
+$ npm run lint
+(sin avisos ni errores)
+
+$ npm run typecheck
+Generating route types...
+✓ Types generated successfully
+(sin errores)
+
+### Vitest de 004
+ ✓ src/lib/sesion.test.ts > lib/sesion (004, contracts/sesion.openapi.yaml) > obtenerSesion pide GET /api/sesion sin caché
+ ✓ src/lib/sesion.test.ts > lib/sesion (004, contracts/sesion.openapi.yaml) > RULE-019 iniciarSesion envía las credenciales con CSRF y emite el carrito combinado
+ ✓ src/lib/sesion.test.ts > lib/sesion (004, contracts/sesion.openapi.yaml) > sin cookie XSRF-TOKEN, la pide antes con GET /api/sesion
+ ✓ src/lib/sesion.test.ts > lib/sesion (004, contracts/sesion.openapi.yaml) > RULE-022 cerrarSesion llama a DELETE y deja el carrito vacío
+ ✓ src/lib/sesion.test.ts > lib/sesion (004, contracts/sesion.openapi.yaml) > FR-005 tras iniciar sesión vuelve solo a páginas de la tienda: /libros/1 → /libros/1
+ ✓ src/lib/sesion.test.ts > lib/sesion (004, contracts/sesion.openapi.yaml) > FR-005 tras iniciar sesión vuelve solo a páginas de la tienda: /carrito?x=1 → /carrito?x=1
+ ✓ src/lib/sesion.test.ts > lib/sesion (004, contracts/sesion.openapi.yaml) > FR-005 tras iniciar sesión vuelve solo a páginas de la tienda: null → /
+ ✓ src/lib/sesion.test.ts > lib/sesion (004, contracts/sesion.openapi.yaml) > FR-005 tras iniciar sesión vuelve solo a páginas de la tienda:  → /
+ ✓ src/lib/sesion.test.ts > lib/sesion (004, contracts/sesion.openapi.yaml) > FR-005 tras iniciar sesión vuelve solo a páginas de la tienda: https://otro.example/ → /
+ ✓ src/lib/sesion.test.ts > lib/sesion (004, contracts/sesion.openapi.yaml) > FR-005 tras iniciar sesión vuelve solo a páginas de la tienda: //otro.example/ → /
+ ✓ src/lib/sesion.test.ts > lib/sesion (004, contracts/sesion.openapi.yaml) > FR-005 tras iniciar sesión vuelve solo a páginas de la tienda: /\otro.example → /
+ ✓ src/lib/sesion.test.ts > lib/sesion (004, contracts/sesion.openapi.yaml) > FR-005 tras iniciar sesión vuelve solo a páginas de la tienda: javascript:alert(1) → /
+ ✓ src/lib/sesion.test.ts > lib/sesion (004, contracts/sesion.openapi.yaml) > FR-005 tras iniciar sesión vuelve solo a páginas de la tienda: /iniciar-sesion?volver=/carrito → /
+ ✓ src/lib/sesion.test.ts > lib/sesion (004, contracts/sesion.openapi.yaml) > FR-007 los avisos se guardan para la página de destino y se leen una sola vez
+ ✓ src/components/sesion/FormularioSesion.test.tsx > FormularioSesion (004 FR-005, FR-013) > campos con etiqueta y autocompletado
+ ✓ src/components/sesion/FormularioSesion.test.tsx > FormularioSesion (004 FR-005, FR-013) > RULE-019 el botón se desactiva mientras espera: no hay doble inicio de sesión
+ ✓ src/components/sesion/FormularioSesion.test.tsx > FormularioSesion (004 FR-005, FR-013) > FR-005 FR-007 al iniciar sesión guarda los avisos y vuelve a la página de origen
+ ✓ src/components/sesion/FormularioSesion.test.tsx > FormularioSesion (004 FR-005, FR-013) > FR-005 una dirección de vuelta de otro sitio lleva a la portada
+ ✓ src/components/sesion/FormularioSesion.test.tsx > FormularioSesion (004 FR-005, FR-013) > FR-013 el error se anuncia con role=alert, sin detalles internos, y se puede reintentar
+      Tests  19 passed (19)
+
+## Playwright contra la pila (E2E_BASE_URL=http://localhost:18040; 6 omitidas: solo con el doble)
+✓ [movil-375] › e2e\carrito-persistente.spec.ts:30:1 › RULE-022 el carrito del visitante sigue ahí tras cerrar el navegador
+✓ [movil-375] › e2e\carrito-persistente.spec.ts:131:1 › RULE-022 cerrar sesión no deja el carrito a la vista
+✓ [movil-375] › e2e\carrito-persistente.spec.ts:90:1 › RULE-019 iniciar sesión combina el carrito y vuelve a la página
+✓ [tableta-768] › e2e\carrito-persistente.spec.ts:30:1 › RULE-022 el carrito del visitante sigue ahí tras cerrar el navegador
+✓ [tableta-768] › e2e\carrito-persistente.spec.ts:131:1 › RULE-022 cerrar sesión no deja el carrito a la vista
+✓ [tableta-768] › e2e\carrito-persistente.spec.ts:90:1 › RULE-019 iniciar sesión combina el carrito y vuelve a la página
+✓ [escritorio-1280] › e2e\carrito-persistente.spec.ts:30:1 › RULE-022 el carrito del visitante sigue ahí tras cerrar el navegador
+✓ [escritorio-1280] › e2e\carrito-persistente.spec.ts:131:1 › RULE-022 cerrar sesión no deja el carrito a la vista
+✓ [escritorio-1280] › e2e\carrito-persistente.spec.ts:90:1 › RULE-019 iniciar sesión combina el carrito y vuelve a la página
+  6 skipped
+  75 passed (1.8m)
+
+## Playwright contra el doble de la API (sin E2E_BASE_URL; las de la pila se omiten)
+  45 skipped
+  36 passed (33.7s)
