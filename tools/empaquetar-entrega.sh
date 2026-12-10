@@ -23,6 +23,12 @@ trap 'rm -rf "$TMP"' EXIT
 FALLOS=0
 falla() { echo "  ✗ $*"; FALLOS=$((FALLOS + 1)); }
 bien() { echo "  ✓ $*"; }
+# comprimir ZIP CARPETA: con zip si está; si no (Git Bash en Windows no lo trae), con Python 3.
+comprimir() {
+  if command -v zip >/dev/null; then zip -q -r -X "$1" "$2"
+  elif py=$(command -v python3 || command -v python); then "$py" -m zipfile -c "$1" "$2"
+  else echo "Hace falta zip o Python 3 para crear $1" >&2; exit 2; fi
+}
 
 PROYECTO=Proyecto2SDD_$GRUPO
 DEMO=Demo2SDD_$GRUPO
@@ -80,7 +86,7 @@ prohibido=$(cd "$D" && find . \( -name node_modules -o -name target -o -name bui
 [[ -z $prohibido ]] && bien "sin node_modules, target, build, .next, legacy/, .env ni SECRETS.local.md" \
   || falla "contiene: $prohibido"
 
-(cd "$TMP" && zip -q -r -X "$SALIDA/$PROYECTO.zip" "$PROYECTO")
+(cd "$TMP" && comprimir "$SALIDA/$PROYECTO.zip" "$PROYECTO")
 
 echo "== $DEMO.zip desde entrega/demo/ (vídeos) y docs/demo/ (página HTML, versionada)"
 if [[ -d $D/docs/demo ]]; then mkdir -p "$SALIDA/demo" && cp -R "$D/docs/demo/." "$SALIDA/demo/"; fi
@@ -90,7 +96,7 @@ if compgen -G "$SALIDA/demo/*" >/dev/null; then
   [[ -n $(find "$SALIDA/demo" -maxdepth 1 -name '*.html') ]] && bien "página HTML de apoyo" \
     || falla "falta la página HTML de apoyo en entrega/demo/"
   mkdir -p "$TMP/$DEMO" && cp -R "$SALIDA/demo/." "$TMP/$DEMO/"
-  (cd "$TMP" && zip -q -r -X "$SALIDA/$DEMO.zip" "$DEMO")
+  (cd "$TMP" && comprimir "$SALIDA/$DEMO.zip" "$DEMO")
 else
   falla "entrega/demo/ está vacía: no se genera $DEMO.zip"
 fi
