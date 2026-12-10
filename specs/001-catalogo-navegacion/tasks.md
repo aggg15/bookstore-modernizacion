@@ -378,9 +378,10 @@ Caravaggio Masterpiece».
     `frontend/e2e/doble-api/`, excluido de la imagen por `.dockerignore`.
 - [x] T042 [P] (abcb5-ua) Ruta ligera de salud del frontend que no dependa de la API (por ejemplo
   `/salud`), usada en el `HEALTHCHECK` y en `compose.yaml` (revisión de #19).
-- [ ] T043 [P] (abcb5-ua) Que el texto de «Categoría no encontrada» llegue en el HTML inicial, no solo
+- [x] T043 [P] (abcb5-ua) Que el texto de «Categoría no encontrada» llegue en el HTML inicial, no solo
   en el payload RSC (revisión de #21, comentario 2).
-  - Abierta: en Next 16.5.1 cualquier `notFound()` en una página dinámica envía el 404 con un HTML
+  - **Decisión (aggg15 y abcb5-ua, revisión de #22): se deja así.** El estado 404 es correcto y el
+    mensaje se ve con JavaScript; no se añade un `proxy.ts`. Motivo: en Next 16.5.1 cualquier `notFound()` en una página dinámica envía el 404 con un HTML
     de error vacío y el texto solo en el payload RSC (comprobado con una ruta mínima); solo las
     rutas inexistentes traen el texto en el HTML. Prueba en `e2e/catalogo.spec.ts` con `test.fixme`.
 
