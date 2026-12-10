@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import bookstore.ContenedoresPrueba;
 import jakarta.servlet.http.Cookie;
+import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -31,17 +32,14 @@ abstract class ApiCarritoIT {
     @Autowired protected MockMvc mvc;
     @Autowired protected JdbcTemplate jdbc;
 
-    private Cookie xsrf;
-
     /**
-     * Añade el token CSRF como lo hace el navegador (D08): la cookie {@code XSRF-TOKEN} que emite el
-     * servidor y su valor en la cabecera {@code X-XSRF-TOKEN}.
+     * Añade el token CSRF como lo hace el navegador (D08, doble envío): la cookie {@code XSRF-TOKEN} y su
+     * valor en la cabecera {@code X-XSRF-TOKEN}. No se usa {@code csrf()} de spring-security-test porque
+     * sustituye el repositorio de tokens del contexto compartido con otras pruebas.
      */
-    protected MockHttpServletRequestBuilder conCsrf(MockHttpServletRequestBuilder peticion) throws Exception {
-        if (xsrf == null) {
-            xsrf = mvc.perform(get("/api/carrito")).andReturn().getResponse().getCookie("XSRF-TOKEN");
-        }
-        return peticion.cookie(xsrf).header("X-XSRF-TOKEN", xsrf.getValue());
+    protected MockHttpServletRequestBuilder conCsrf(MockHttpServletRequestBuilder peticion) {
+        String token = UUID.randomUUID().toString();
+        return peticion.cookie(new Cookie("XSRF-TOKEN", token)).header("X-XSRF-TOKEN", token);
     }
 
     /** Un visitante nuevo: la cookie que emite {@code GET /api/carrito} sin cookie. */
