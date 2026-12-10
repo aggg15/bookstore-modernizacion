@@ -15,3 +15,10 @@ npm run e2e          # Playwright: axe y anchos de 375, 768 y 1280 px
 
 Las pruebas que verifican una regla llevan su `RULE-xxx` en el nombre (constitución III).
 Los importes llegan del backend como cadenas decimales y solo se formatean (`src/lib/formato.ts`).
+
+## Datos simulados del catálogo
+
+Mientras no existe el backend, `CATALOGO_SIMULADO=1` hace que `src/lib/catalogo.ts` use
+`src/simulacion/`, que implementa el contrato de 001 sobre la semilla del legacy. Los datos se
+regeneran con `python3 tools/generar-simulacion-catalogo.py` (lee `legacy/` sin escribir en él).
+`npm run e2e` arranca el frontend con esa variable; con `E2E_BASE_URL` se prueba la pila real.
