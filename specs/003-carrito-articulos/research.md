@@ -25,6 +25,8 @@ ninguna dependencia nueva: las versiones son las de D12 (research R1 de 001).
     `bookstore.catalogo.api.CatalogoConsultas#libroParaCarrito(long id)`, que devuelve
     `Optional<LibroParaCarrito(id, titulo, miniatura, precioVenta)>`.
   - La implementa `catalogo` con `CalculadoraPrecios` (RULE-001, D06).
+  - `carrito` usa además la escala y el redondeo de `CalculadoraPrecios` (`catalogo :: precio`, D06),
+    que también es interfaz publicada.
   - `carrito` no accede a entidades ni a repositorios del catálogo; `ModulosTest` (Spring Modulith) lo
     comprueba.
 - **Motivo:** principio II, que exige límites explícitos entre módulos. El precio se calcula en un solo
@@ -53,9 +55,7 @@ ninguna dependencia nueva: las versiones son las de D12 (research R1 de 001).
   - la combinación al iniciar sesión.
 
   Lo hará con sus migraciones (V30–V39), añadiendo columnas o tablas sin cambiar el comportamiento de
-  003. Esta frontera se comunicó en #4. Se registrará como decisión en `docs/decisiones.md` cuando
-  `abcb5-ua` la confirme, y se integrará después de 001 para no chocar con D06–D12, que aún no están en
-  `main`.
+  003. `abcb5-ua` la confirmó en #4 y está registrada como **D13** en `docs/decisiones.md`.
 - **Motivo:** el backend no guarda sesión en memoria (`STATELESS` en 001) y la pregunta 1 de clarify
   exige sobrevivir a reinicios. Un token propio, con su hash en la tabla, es lo mínimo que lo consigue
   y deja a 004 un punto de extensión claro.
