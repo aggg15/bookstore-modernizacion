@@ -237,5 +237,4 @@ legacy.
   - El revisor de cada PR comprueba los principios afectados con la plantilla de PR.
 - **Ratificación:** la ratifica `abcb5-ua` al aprobar la PR que la introduce.
 
-**Version**: 1.0.0 | **Ratified**: TODO(RATIFICATION_DATE): día en que `abcb5-ua` apruebe la PR |
-**Last Amended**: 2026-12-09
+**Version**: 1.0.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10
