@@ -1,0 +1,1051 @@
+{
+ "origen": "legacy/BookStore/WEB-INF/descr/sql/data.sql (generado por tools/generar-simulacion-catalogo.py)",
+ "categorias": [
+  {
+   "id": 1,
+   "nombre": "Arts & Entertainment",
+   "padreId": null
+  },
+  {
+   "id": 2,
+   "nombre": "Business & Technology",
+   "padreId": null
+  },
+  {
+   "id": 4,
+   "nombre": "Fiction",
+   "padreId": null
+  },
+  {
+   "id": 7,
+   "nombre": "Nonfiction",
+   "padreId": null
+  },
+  {
+   "id": 8,
+   "nombre": "Architecture",
+   "padreId": 1
+  },
+  {
+   "id": 9,
+   "nombre": "Art",
+   "padreId": 1
+  },
+  {
+   "id": 10,
+   "nombre": "Graphic Design",
+   "padreId": 1
+  },
+  {
+   "id": 11,
+   "nombre": "Business & Investing",
+   "padreId": 2
+  },
+  {
+   "id": 12,
+   "nombre": "Computers & Internet",
+   "padreId": 2
+  },
+  {
+   "id": 15,
+   "nombre": "Literature & Fiction",
+   "padreId": 4
+  },
+  {
+   "id": 16,
+   "nombre": "Mystery & Thrillers",
+   "padreId": 4
+  },
+  {
+   "id": 17,
+   "nombre": "Romance",
+   "padreId": 4
+  },
+  {
+   "id": 23,
+   "nombre": "History",
+   "padreId": 7
+  },
+  {
+   "id": 24,
+   "nombre": "Politics",
+   "padreId": 7
+  }
+ ],
+ "relaciones": [
+  [
+   8,
+   9
+  ],
+  [
+   10,
+   9
+  ],
+  [
+   4,
+   15
+  ],
+  [
+   4,
+   16
+  ],
+  [
+   4,
+   17
+  ],
+  [
+   7,
+   23
+  ],
+  [
+   7,
+   24
+  ],
+  [
+   9,
+   10
+  ],
+  [
+   9,
+   8
+  ],
+  [
+   15,
+   16
+  ],
+  [
+   16,
+   15
+  ],
+  [
+   15,
+   17
+  ],
+  [
+   17,
+   15
+  ],
+  [
+   9,
+   23
+  ],
+  [
+   23,
+   9
+  ],
+  [
+   11,
+   12
+  ],
+  [
+   12,
+   11
+  ],
+  [
+   10,
+   12
+  ],
+  [
+   12,
+   10
+  ],
+  [
+   16,
+   17
+  ],
+  [
+   17,
+   16
+  ],
+  [
+   23,
+   24
+  ],
+  [
+   24,
+   23
+  ]
+ ],
+ "libros": [
+  {
+   "id": 1,
+   "titulo": "Materials, Structures, and Standards : All the Details Architects Need to Know But Can Never Find",
+   "isbn": "1592531938",
+   "autores": [
+    {
+     "id": 1,
+     "nombre": "Julia McMorrough"
+    }
+   ],
+   "precioVenta": "26.67",
+   "destacado": false,
+   "categoriaId": 8
+  },
+  {
+   "id": 2,
+   "titulo": "Architectural Graphic Standards for Residential Construction",
+   "isbn": "0471241091",
+   "autores": [
+    {
+     "id": 2,
+     "nombre": "Jean Ramsey"
+    }
+   ],
+   "precioVenta": "63.08",
+   "destacado": false,
+   "categoriaId": 8
+  },
+  {
+   "id": 3,
+   "titulo": "The Lost Painting: The Quest for a Caravaggio Masterpiece",
+   "isbn": "0375508015",
+   "autores": [
+    {
+     "id": 3,
+     "nombre": "Jonathan Harr"
+    }
+   ],
+   "precioVenta": "66.10",
+   "destacado": false,
+   "categoriaId": 9
+  },
+  {
+   "id": 4,
+   "titulo": "The Creative License : Giving Yourself Permission to be the Artist You Truly Are",
+   "isbn": "1401307922",
+   "autores": [
+    {
+     "id": 4,
+     "nombre": "Matt Keybay"
+    }
+   ],
+   "precioVenta": "11.69",
+   "destacado": false,
+   "categoriaId": 9
+  },
+  {
+   "id": 5,
+   "titulo": "The Death of Superman",
+   "isbn": "1563890976",
+   "autores": [
+    {
+     "id": 5,
+     "nombre": "Diane Johnson"
+    }
+   ],
+   "precioVenta": "28.35",
+   "destacado": false,
+   "categoriaId": 10
+  },
+  {
+   "id": 6,
+   "titulo": "Superman Returns",
+   "isbn": "0446606529",
+   "autores": [
+    {
+     "id": 6,
+     "nombre": "Marv Wolfman"
+    }
+   ],
+   "precioVenta": "24.35",
+   "destacado": false,
+   "categoriaId": 10
+  },
+  {
+   "id": 7,
+   "titulo": "The Long Tail : Why the Future of Business Is Selling Less of More",
+   "isbn": "1401302378",
+   "autores": [
+    {
+     "id": 7,
+     "nombre": "Chris Anderson"
+    }
+   ],
+   "precioVenta": "19.70",
+   "destacado": false,
+   "categoriaId": 11
+  },
+  {
+   "id": 8,
+   "titulo": "Good to Great and the Social Sectors: A Monograph to Accompany Good to Great",
+   "isbn": "0977326403",
+   "autores": [
+    {
+     "id": 7,
+     "nombre": "Chris Anderson"
+    },
+    {
+     "id": 8,
+     "nombre": "Jim Collins"
+    }
+   ],
+   "precioVenta": "11.62",
+   "destacado": false,
+   "categoriaId": 11
+  },
+  {
+   "id": 9,
+   "titulo": "Head First Design Patterns",
+   "isbn": "0596007124",
+   "autores": [
+    {
+     "id": 10,
+     "nombre": "Bert Bates"
+    },
+    {
+     "id": 11,
+     "nombre": "Eric Freeman"
+    },
+    {
+     "id": 9,
+     "nombre": "Kathy Sierra"
+    }
+   ],
+   "precioVenta": "38.81",
+   "destacado": false,
+   "categoriaId": 12
+  },
+  {
+   "id": 10,
+   "titulo": "Programming Ruby: The Pragmatic Programmers' Guide, Second Edition",
+   "isbn": "0974514055",
+   "autores": [
+    {
+     "id": 12,
+     "nombre": "Andy Hunt"
+    },
+    {
+     "id": 13,
+     "nombre": "Dave Thomas"
+    }
+   ],
+   "precioVenta": "32.27",
+   "destacado": false,
+   "categoriaId": 12
+  },
+  {
+   "id": 11,
+   "titulo": "Agile Web Development with Rails : A Pragmatic Guide",
+   "isbn": "097669400X",
+   "autores": [
+    {
+     "id": 16,
+     "nombre": "Andreas Schwarz"
+    },
+    {
+     "id": 14,
+     "nombre": "Dave Thomas"
+    },
+    {
+     "id": 15,
+     "nombre": "David Heinemeier Hansson"
+    },
+    {
+     "id": 17,
+     "nombre": "Leon Breedt"
+    }
+   ],
+   "precioVenta": "55.15",
+   "destacado": true,
+   "categoriaId": 12
+  },
+  {
+   "id": 12,
+   "titulo": "Beginning PHP 5 and MySQL: From Novice to Professional",
+   "isbn": "1893115518",
+   "autores": [
+    {
+     "id": 18,
+     "nombre": "W. J. Gilmore"
+    }
+   ],
+   "precioVenta": "53.24",
+   "destacado": false,
+   "categoriaId": 12
+  },
+  {
+   "id": 13,
+   "titulo": "The Great Gatsby",
+   "isbn": "0743273567",
+   "autores": [
+    {
+     "id": 19,
+     "nombre": "F. Scott Fitzgerald"
+    }
+   ],
+   "precioVenta": "12.63",
+   "destacado": false,
+   "categoriaId": 15
+  },
+  {
+   "id": 14,
+   "titulo": "The 5th Horseman (Women's Murder Club)",
+   "isbn": "0316159778",
+   "autores": [
+    {
+     "id": 20,
+     "nombre": "James Patterson"
+    }
+   ],
+   "precioVenta": "16.95",
+   "destacado": false,
+   "categoriaId": 16
+  },
+  {
+   "id": 15,
+   "titulo": "Angels Fall",
+   "isbn": "0399153721",
+   "autores": [
+    {
+     "id": 21,
+     "nombre": "Nora Roberts"
+    }
+   ],
+   "precioVenta": "12.76",
+   "destacado": true,
+   "categoriaId": 17
+  },
+  {
+   "id": 16,
+   "titulo": "Mayflower: A Story of Courage, Community, and War",
+   "isbn": "0670037605",
+   "autores": [
+    {
+     "id": 22,
+     "nombre": "Nathaniel Philbrick"
+    }
+   ],
+   "precioVenta": "15.09",
+   "destacado": false,
+   "categoriaId": 23
+  },
+  {
+   "id": 17,
+   "titulo": "The One Percent Doctrine",
+   "isbn": "0743271092",
+   "autores": [
+    {
+     "id": 23,
+     "nombre": "Ron Suskind"
+    }
+   ],
+   "precioVenta": "28.52",
+   "destacado": false,
+   "categoriaId": 24
+  },
+  {
+   "id": 18,
+   "titulo": "An Affair with a House",
+   "isbn": "1584794704",
+   "autores": [
+    {
+     "id": 24,
+     "nombre": "Bunny Williams"
+    },
+    {
+     "id": 25,
+     "nombre": "Christine Pettel"
+    },
+    {
+     "id": 26,
+     "nombre": "Fritz VonDerSchulenberg"
+    },
+    {
+     "id": 27,
+     "nombre": "Richard Felber"
+    }
+   ],
+   "precioVenta": "83.61",
+   "destacado": true,
+   "categoriaId": 8
+  },
+  {
+   "id": 19,
+   "titulo": "Outside the Not So Big House: Creating the Landscape of Home",
+   "isbn": "1561587346",
+   "autores": [
+    {
+     "id": 28,
+     "nombre": "Sarah Susanka"
+    }
+   ],
+   "precioVenta": "24.25",
+   "destacado": false,
+   "categoriaId": 8
+  },
+  {
+   "id": 20,
+   "titulo": "Where Women Create: Inspiring Work Spaces of Extraordinary Women",
+   "isbn": "1402712294",
+   "autores": [
+    {
+     "id": 29,
+     "nombre": "Jo Packham"
+    }
+   ],
+   "precioVenta": "24.33",
+   "destacado": false,
+   "categoriaId": 8
+  },
+  {
+   "id": 21,
+   "titulo": "Creating a New Old House: Yesterday's Character for Today's Home",
+   "isbn": "1561586153",
+   "autores": [
+    {
+     "id": 30,
+     "nombre": "Russell Versaci"
+    }
+   ],
+   "precioVenta": "67.92",
+   "destacado": false,
+   "categoriaId": 8
+  },
+  {
+   "id": 22,
+   "titulo": "Collage Unleashed",
+   "isbn": "0310234786",
+   "autores": [
+    {
+     "id": 31,
+     "nombre": "Traci Bautista"
+    }
+   ],
+   "precioVenta": "25.22",
+   "destacado": true,
+   "categoriaId": 9
+  },
+  {
+   "id": 23,
+   "titulo": "Graphic Artists Guild Handbook : Pricing & Ethical Guidelines",
+   "isbn": "0932102115",
+   "autores": [
+    {
+     "id": 32,
+     "nombre": "Graphic Artists Guild"
+    }
+   ],
+   "precioVenta": "9.44",
+   "destacado": false,
+   "categoriaId": 9
+  },
+  {
+   "id": 24,
+   "titulo": "Picasso & Lump: A Dachshund's Odyssey",
+   "isbn": "0821258109",
+   "autores": [
+    {
+     "id": 33,
+     "nombre": "David Douglas Duncan"
+    }
+   ],
+   "precioVenta": "33.06",
+   "destacado": false,
+   "categoriaId": 9
+  },
+  {
+   "id": 25,
+   "titulo": "Persepolis 2: The Story of a Return",
+   "isbn": "0375714669",
+   "autores": [
+    {
+     "id": 34,
+     "nombre": "Marjane Satrapi"
+    }
+   ],
+   "precioVenta": "17.66",
+   "destacado": false,
+   "categoriaId": 9
+  },
+  {
+   "id": 26,
+   "titulo": "In the Pink: Dorothy Draper: Americas Most Fabulous Decorator",
+   "isbn": "0972766189",
+   "autores": [
+    {
+     "id": 35,
+     "nombre": "Carleton Varney"
+    }
+   ],
+   "precioVenta": "62.28",
+   "destacado": true,
+   "categoriaId": 10
+  },
+  {
+   "id": 27,
+   "titulo": "What Would Wally Do?: A Dilbert Treasury",
+   "isbn": "0740757695",
+   "autores": [
+    {
+     "id": 36,
+     "nombre": "Scott Adams"
+    }
+   ],
+   "precioVenta": "29.15",
+   "destacado": false,
+   "categoriaId": 10
+  },
+  {
+   "id": 28,
+   "titulo": "The Official Overstreet Comic Book Price Guide, 36th Edition",
+   "isbn": "0375721088",
+   "autores": [
+    {
+     "id": 37,
+     "nombre": "Robert M Overstreet"
+    }
+   ],
+   "precioVenta": "22.71",
+   "destacado": false,
+   "categoriaId": 10
+  },
+  {
+   "id": 29,
+   "titulo": "Nancy Crow",
+   "isbn": "1933308036",
+   "autores": [
+    {
+     "id": 38,
+     "nombre": "Nancy Crow"
+    }
+   ],
+   "precioVenta": "55.02",
+   "destacado": false,
+   "categoriaId": 10
+  },
+  {
+   "id": 30,
+   "titulo": "The Adsense Code: What Google Never Told You About Making Money With Adsense",
+   "isbn": "1933596538",
+   "autores": [
+    {
+     "id": 40,
+     "nombre": "Joel Comm"
+    }
+   ],
+   "precioVenta": "11.95",
+   "destacado": true,
+   "categoriaId": 11
+  },
+  {
+   "id": 31,
+   "titulo": "What to Sell on eBay and Where to Get It",
+   "isbn": "0072262788",
+   "autores": [
+    {
+     "id": 39,
+     "nombre": "Lisa Suttora"
+    }
+   ],
+   "precioVenta": "15.55",
+   "destacado": false,
+   "categoriaId": 11
+  },
+  {
+   "id": 32,
+   "titulo": "Software Estimation: Demystifying the Black Art",
+   "isbn": "0735605351",
+   "autores": [
+    {
+     "id": 41,
+     "nombre": "Steve McConnell"
+    }
+   ],
+   "precioVenta": "65.84",
+   "destacado": false,
+   "categoriaId": 11
+  },
+  {
+   "id": 33,
+   "titulo": "Service-Oriented Architecture (SOA): Concepts, Technology, and Design",
+   "isbn": "0131858580",
+   "autores": [
+    {
+     "id": 42,
+     "nombre": "Thomas Erl"
+    }
+   ],
+   "precioVenta": "78.27",
+   "destacado": false,
+   "categoriaId": 11
+  },
+  {
+   "id": 34,
+   "titulo": "CSS Mastery: Advanced Web Standards Solutions",
+   "isbn": "1590596145",
+   "autores": [
+    {
+     "id": 43,
+     "nombre": "Cameron Moll"
+    }
+   ],
+   "precioVenta": "35.52",
+   "destacado": false,
+   "categoriaId": 12
+  },
+  {
+   "id": 35,
+   "titulo": "Bulletproof Web Design: Improving flexibility and protecting against worst-case scenarios with XHTML and CSS",
+   "isbn": "0321346939",
+   "autores": [
+    {
+     "id": 44,
+     "nombre": "Dan Cederholm"
+    }
+   ],
+   "precioVenta": "55.20",
+   "destacado": false,
+   "categoriaId": 12
+  },
+  {
+   "id": 36,
+   "titulo": "The Prophet (Wordsworth Classics)",
+   "isbn": "1853264857",
+   "autores": [
+    {
+     "id": 45,
+     "nombre": "Kahlil Gibran"
+    }
+   ],
+   "precioVenta": "11.98",
+   "destacado": false,
+   "categoriaId": 15
+  },
+  {
+   "id": 37,
+   "titulo": "The Devil in the White City: Murder, Magic & Madness and the Fair that Changed America",
+   "isbn": "0739303406",
+   "autores": [
+    {
+     "id": 46,
+     "nombre": "Tony Goldwyn"
+    }
+   ],
+   "precioVenta": "9.52",
+   "destacado": false,
+   "categoriaId": 15
+  },
+  {
+   "id": 38,
+   "titulo": "The Scarlet Letter",
+   "isbn": "1578151139",
+   "autores": [
+    {
+     "id": 47,
+     "nombre": "Nathaniel Hawthorne"
+    }
+   ],
+   "precioVenta": "7.37",
+   "destacado": false,
+   "categoriaId": 15
+  },
+  {
+   "id": 39,
+   "titulo": "1001 Books You Must Read Before You Die",
+   "isbn": "0789313707",
+   "autores": [
+    {
+     "id": 48,
+     "nombre": "Peter Dr Boxall"
+    }
+   ],
+   "precioVenta": "13.24",
+   "destacado": false,
+   "categoriaId": 15
+  },
+  {
+   "id": 40,
+   "titulo": "A Short History of Myth",
+   "isbn": "0676974244",
+   "autores": [
+    {
+     "id": 49,
+     "nombre": "Karen Armstrong"
+    }
+   ],
+   "precioVenta": "15.15",
+   "destacado": false,
+   "categoriaId": 15
+  },
+  {
+   "id": 41,
+   "titulo": "Phantom: Chainfire Trilogy, Part 2",
+   "isbn": "1593358210",
+   "autores": [
+    {
+     "id": 50,
+     "nombre": "Terry Goodkind"
+    }
+   ],
+   "precioVenta": "7.55",
+   "destacado": false,
+   "categoriaId": 16
+  },
+  {
+   "id": 42,
+   "titulo": "The Husband",
+   "isbn": "0553804790",
+   "autores": [
+    {
+     "id": 51,
+     "nombre": "Dean Koontz"
+    }
+   ],
+   "precioVenta": "12.86",
+   "destacado": false,
+   "categoriaId": 16
+  },
+  {
+   "id": 43,
+   "titulo": "Black Order: A Novel",
+   "isbn": "0060763884",
+   "autores": [
+    {
+     "id": 52,
+     "nombre": "James Rollins"
+    }
+   ],
+   "precioVenta": "10.45",
+   "destacado": false,
+   "categoriaId": 16
+  },
+  {
+   "id": 44,
+   "titulo": "The Hard Way",
+   "isbn": "0385336691",
+   "autores": [
+    {
+     "id": 53,
+     "nombre": "Lee Child"
+    }
+   ],
+   "precioVenta": "17.79",
+   "destacado": false,
+   "categoriaId": 16
+  },
+  {
+   "id": 45,
+   "titulo": "The Ruins",
+   "isbn": "1400043875",
+   "autores": [
+    {
+     "id": 54,
+     "nombre": "Scott Smith"
+    }
+   ],
+   "precioVenta": "18.74",
+   "destacado": false,
+   "categoriaId": 16
+  },
+  {
+   "id": 46,
+   "titulo": "On the Way to the Wedding",
+   "isbn": "0060531258",
+   "autores": [
+    {
+     "id": 55,
+     "nombre": "Julia Quinn"
+    }
+   ],
+   "precioVenta": "13.55",
+   "destacado": false,
+   "categoriaId": 17
+  },
+  {
+   "id": 47,
+   "titulo": "Cover of Night: A Novel",
+   "isbn": "0345486501",
+   "autores": [
+    {
+     "id": 56,
+     "nombre": "Linda Howard"
+    }
+   ],
+   "precioVenta": "15.56",
+   "destacado": false,
+   "categoriaId": 17
+  },
+  {
+   "id": 48,
+   "titulo": "Lost Hearts in Italy: A Novel",
+   "isbn": "1400061695",
+   "autores": [
+    {
+     "id": 57,
+     "nombre": "Andrea Lee"
+    }
+   ],
+   "precioVenta": "13.69",
+   "destacado": false,
+   "categoriaId": 17
+  },
+  {
+   "id": 49,
+   "titulo": "The Undomestic Goddess",
+   "isbn": "0385338694",
+   "autores": [
+    {
+     "id": 58,
+     "nombre": "Sophie Kinsella"
+    }
+   ],
+   "precioVenta": "15.11",
+   "destacado": false,
+   "categoriaId": 17
+  },
+  {
+   "id": 50,
+   "titulo": "The Wrong Hostage: A Novel",
+   "isbn": "0060829818",
+   "autores": [
+    {
+     "id": 59,
+     "nombre": "Elizabeth Lowell"
+    }
+   ],
+   "precioVenta": "8.24",
+   "destacado": false,
+   "categoriaId": 17
+  },
+  {
+   "id": 51,
+   "titulo": "Egyptology, Search for the Tomb of Osiris",
+   "isbn": "1840118520",
+   "autores": [
+    {
+     "id": 60,
+     "nombre": "Wayne Anderson"
+    }
+   ],
+   "precioVenta": "25.53",
+   "destacado": false,
+   "categoriaId": 23
+  },
+  {
+   "id": 52,
+   "titulo": "Genghis Khan and the Making of the Modern World",
+   "isbn": "0609809644",
+   "autores": [
+    {
+     "id": 61,
+     "nombre": "Jack Weatherford"
+    }
+   ],
+   "precioVenta": "24.83",
+   "destacado": false,
+   "categoriaId": 23
+  },
+  {
+   "id": 53,
+   "titulo": "A War Like No Other: How the Athenians and Spartans Fought the Peloponnesian War",
+   "isbn": "0812969707",
+   "autores": [
+    {
+     "id": 62,
+     "nombre": "Victor Hanson"
+    }
+   ],
+   "precioVenta": "30.96",
+   "destacado": false,
+   "categoriaId": 23
+  },
+  {
+   "id": 54,
+   "titulo": "The Pirate Coast: Thomas Jefferson, The First Marines, and the Secret Mission of 1805",
+   "isbn": "1401300030",
+   "autores": [
+    {
+     "id": 63,
+     "nombre": "Richard Zacks"
+    }
+   ],
+   "precioVenta": "23.02",
+   "destacado": false,
+   "categoriaId": 23
+  },
+  {
+   "id": 55,
+   "titulo": "Tutankhamun and the Golden Age of the Pharaohs",
+   "isbn": "0792238737",
+   "autores": [
+    {
+     "id": 64,
+     "nombre": "Zahi Hawass"
+    }
+   ],
+   "precioVenta": "28.00",
+   "destacado": false,
+   "categoriaId": 23
+  },
+  {
+   "id": 56,
+   "titulo": "American Theocracy: The Peril and Politics of Radical Religion, Oil, and Borrowed Money in the 21stCentury",
+   "isbn": "067003486X",
+   "autores": [
+    {
+     "id": 65,
+     "nombre": "Kevin Phillips"
+    }
+   ],
+   "precioVenta": "61.41",
+   "destacado": false,
+   "categoriaId": 24
+  },
+  {
+   "id": 57,
+   "titulo": "The Mighty and the Almighty: Reflections on America, God, and World Affairs",
+   "isbn": "0060892579",
+   "autores": [
+    {
+     "id": 66,
+     "nombre": "Madeleine Albright"
+    }
+   ],
+   "precioVenta": "22.47",
+   "destacado": false,
+   "categoriaId": 24
+  },
+  {
+   "id": 58,
+   "titulo": "Londonistan",
+   "isbn": "1594031444",
+   "autores": [
+    {
+     "id": 67,
+     "nombre": "Melanie Phillips"
+    }
+   ],
+   "precioVenta": "12.73",
+   "destacado": false,
+   "categoriaId": 24
+  },
+  {
+   "id": 59,
+   "titulo": "While Europe Slept: How Radical Islam is Destroying the West from Within",
+   "isbn": "0385514727",
+   "autores": [
+    {
+     "id": 68,
+     "nombre": "Bruce Bawer"
+    }
+   ],
+   "precioVenta": "24.12",
+   "destacado": false,
+   "categoriaId": 24
+  },
+  {
+   "id": 60,
+   "titulo": "The Force of Reason",
+   "isbn": "0847827534",
+   "autores": [
+    {
+     "id": 69,
+     "nombre": "Oriana Fallaci"
+    }
+   ],
+   "precioVenta": "9.93",
+   "destacado": false,
+   "categoriaId": 24
+  }
+ ]
+}
