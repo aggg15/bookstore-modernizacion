@@ -1,0 +1,81 @@
+# 001 · T040: recorridos Playwright contra la pila completa y comparación con el legacy (SC-003)
+# Ejecución real: 2026-12-10 14:15    , Windows 11, Docker Desktop; abcb5-ua.
+# Pila: docker compose up -d --build --wait  (compose.yaml de T039)
+
+$ docker compose ps
+SERVICE    IMAGE                                           STATUS
+backend    bookstore-backend                               Up 6 minutes (healthy)
+db         postgres:18.7-alpine3.25                        Up 6 minutes (healthy)
+frontend   bookstore-frontend                              Up 6 minutes (healthy)
+proxy      nginxinc/nginx-unprivileged:1.30.6-alpine3.24   Up 6 minutes (healthy)
+
+$ E2E_BASE_URL=http://localhost:8000 npx playwright test --reporter=list
+
+Running 39 tests using 6 workers
+
+  ✓   1 [movil-375] › e2e\base.spec.ts:30:3 › maquetación común › la ruta de salud responde sin depender de la API (T042) (274ms)
+  ✓   4 [movil-375] › e2e\catalogo.spec.ts:48:3 › Catálogo › RULE-028 destacados en la portada, por título (4.0s)
+  ✓   2 [movil-375] › e2e\base.spec.ts:14:3 › maquetación común › el enlace para saltar al contenido es el primer foco (4.4s)
+  ✓   6 [movil-375] › e2e\base.spec.ts:23:3 › maquetación común › una ruta inexistente muestra la página de no encontrado (6.3s)
+  ✓   3 [movil-375] › e2e\base.spec.ts:5:3 › maquetación común › la portada es accesible y se adapta al ancho (7.5s)
+  -  11 [movil-375] › e2e\catalogo.spec.ts:103:8 › Catálogo › el 404 de categoría trae su texto en el HTML inicial, sin JavaScript (T043)
+  -  12 [movil-375] › e2e\catalogo.spec.ts:110:3 › Catálogo › fallo del servicio: mensaje comprensible con «Reintentar», sin detalles técnicos (FR-017)
+  ✓   8 [movil-375] › e2e\catalogo.spec.ts:75:3 › Catálogo › RULE-030 búsqueda vacía: todo el catálogo en páginas de 10 (4.6s)
+  ✓  10 [movil-375] › e2e\catalogo.spec.ts:91:3 › Catálogo › categoría inexistente: 404 con mensaje y vuelta a la portada (2.3s)
+  ✓   7 [movil-375] › e2e\catalogo.spec.ts:61:3 › Catálogo › RULE-027 búsqueda «caravaggio» con dirección propia (8.0s)
+  ✓   9 [movil-375] › e2e\catalogo.spec.ts:85:3 › Catálogo › RULE-027 sin resultados y % literal (5.3s)
+  ✓  13 [movil-375] › e2e\catalogo.spec.ts:120:3 › Catálogo › todo el recorrido se puede hacer con el teclado (2.7s)
+  ✓   5 [movil-375] › e2e\catalogo.spec.ts:8:3 › Catálogo › RULE-031 portada → «Arts & Entertainment» → «Art» → ficha (12.2s)
+  ✓  16 [tableta-768] › e2e\base.spec.ts:30:3 › maquetación común › la ruta de salud responde sin depender de la API (T042) (587ms)
+  ✓  15 [tableta-768] › e2e\base.spec.ts:14:3 › maquetación común › el enlace para saltar al contenido es el primer foco (2.4s)
+  ✓  17 [tableta-768] › e2e\base.spec.ts:23:3 › maquetación común › una ruta inexistente muestra la página de no encontrado (4.7s)
+  ✓  14 [tableta-768] › e2e\base.spec.ts:5:3 › maquetación común › la portada es accesible y se adapta al ancho (7.1s)
+  ✓  20 [tableta-768] › e2e\catalogo.spec.ts:75:3 › Catálogo › RULE-030 búsqueda vacía: todo el catálogo en páginas de 10 (5.2s)
+  -  24 [tableta-768] › e2e\catalogo.spec.ts:103:8 › Catálogo › el 404 de categoría trae su texto en el HTML inicial, sin JavaScript (T043)
+  ✓  21 [tableta-768] › e2e\catalogo.spec.ts:48:3 › Catálogo › RULE-028 destacados en la portada, por título (3.4s)
+  -  25 [tableta-768] › e2e\catalogo.spec.ts:110:3 › Catálogo › fallo del servicio: mensaje comprensible con «Reintentar», sin detalles técnicos (FR-017)
+  ✓  18 [tableta-768] › e2e\catalogo.spec.ts:61:3 › Catálogo › RULE-027 búsqueda «caravaggio» con dirección propia (7.8s)
+  ✓  23 [tableta-768] › e2e\catalogo.spec.ts:91:3 › Catálogo › categoría inexistente: 404 con mensaje y vuelta a la portada (3.6s)
+  ✓  22 [tableta-768] › e2e\catalogo.spec.ts:85:3 › Catálogo › RULE-027 sin resultados y % literal (5.6s)
+  ✓  26 [tableta-768] › e2e\catalogo.spec.ts:120:3 › Catálogo › todo el recorrido se puede hacer con el teclado (3.1s)
+  ✓  19 [tableta-768] › e2e\catalogo.spec.ts:8:3 › Catálogo › RULE-031 portada → «Arts & Entertainment» → «Art» → ficha (13.0s)
+  ✓  28 [escritorio-1280] › e2e\base.spec.ts:14:3 › maquetación común › el enlace para saltar al contenido es el primer foco (2.5s)
+  ✓  31 [escritorio-1280] › e2e\base.spec.ts:30:3 › maquetación común › la ruta de salud responde sin depender de la API (T042) (514ms)
+  ✓  27 [escritorio-1280] › e2e\base.spec.ts:5:3 › maquetación común › la portada es accesible y se adapta al ancho (5.4s)
+  ✓  29 [escritorio-1280] › e2e\base.spec.ts:23:3 › maquetación común › una ruta inexistente muestra la página de no encontrado (4.9s)
+  ✓  32 [escritorio-1280] › e2e\catalogo.spec.ts:61:3 › Catálogo › RULE-027 búsqueda «caravaggio» con dirección propia (6.1s)
+  -  36 [escritorio-1280] › e2e\catalogo.spec.ts:103:8 › Catálogo › el 404 de categoría trae su texto en el HTML inicial, sin JavaScript (T043)
+  ✓  33 [escritorio-1280] › e2e\catalogo.spec.ts:75:3 › Catálogo › RULE-030 búsqueda vacía: todo el catálogo en páginas de 10 (4.2s)
+  -  37 [escritorio-1280] › e2e\catalogo.spec.ts:110:3 › Catálogo › fallo del servicio: mensaje comprensible con «Reintentar», sin detalles técnicos (FR-017)
+  ✓  34 [escritorio-1280] › e2e\catalogo.spec.ts:85:3 › Catálogo › RULE-027 sin resultados y % literal (4.3s)
+  ✓  35 [escritorio-1280] › e2e\catalogo.spec.ts:91:3 › Catálogo › categoría inexistente: 404 con mensaje y vuelta a la portada (2.0s)
+  ✓  38 [escritorio-1280] › e2e\catalogo.spec.ts:120:3 › Catálogo › todo el recorrido se puede hacer con el teclado (3.1s)
+  ✓  39 [escritorio-1280] › e2e\catalogo.spec.ts:48:3 › Catálogo › RULE-028 destacados en la portada, por título (1.3s)
+  ✓  30 [escritorio-1280] › e2e\catalogo.spec.ts:8:3 › Catálogo › RULE-031 portada → «Arts & Entertainment» → «Art» → ficha (10.7s)
+
+  6 skipped
+  33 passed (45.1s)
+
+$ python3 -I docs/evidencias/001-comparar-legacy.py   (legacy en http://localhost:8088)
+Legacy: http://localhost:8088   Pila nueva: http://localhost:8000
+
+✔ Destacados (RULE-028): 6 en el legacy, 6 en la pila nueva
+   = Agile Web Development with Rails : A Pragmatic Guide
+   = An Affair with a House
+   = Angels Fall
+   = Collage Unleashed
+   = In the Pink: Dorothy Draper: Americas Most Fabulous Decorator
+   = The Adsense Code: What Google Never Told You About Making Money With Adsense
+✔ Libros de «Art» (RULE-030, RULE-031): 6 en el legacy, 6 en la pila nueva
+   = Collage Unleashed
+   = Graphic Artists Guild Handbook : Pricing & Ethical Guidelines
+   = Persepolis 2: The Story of a Return
+   = Picasso & Lump: A Dachshund's Odyssey
+   = The Creative License : Giving Yourself Permission to be the Artist You Truly Are
+   = The Lost Painting: The Quest for a Caravaggio Masterpiece
+✔ Relacionadas de «Art» (FR-006): 3 en el legacy, 3 en la pila nueva
+   = Architecture
+   = Graphic Design
+   = History
+
+SC-003: coinciden

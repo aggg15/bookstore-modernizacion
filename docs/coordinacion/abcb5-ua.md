@@ -4,110 +4,61 @@ Documento de traspaso de `aggg15` para `abcb5-ua` y para el agente de IA con el 
 objetivo es que los dos sigamos el mismo proceso. Si eres un agente de IA, lee primero `CLAUDE.md`
 (manda sobre este documento), luego `.specify/memory/constitution.md` y después este fichero.
 
-- **Estado a fecha de:** 2026-12-09, con `main` en `v0-analisis` y la constitución en la PR de
-  `000-constitucion`.
+- **Estado a fecha de:** 2026-12-10 (tarde). La constitución 1.0.0 está ratificada e integrada (#15),
+  junto con #16 (Node 24) y #17 (reparto). 001 tiene spec, plan, tareas e informe de analyze en la
+  rama `001-catalogo-navegacion` (PR #20, borrador).
 - **Actualización:** este fichero no es una fuente de verdad. Cuando cambie el estado, se actualiza
   en una PR o se borra. Si contradice `CLAUDE.md`, la constitución o lo que diga GitHub (issues y
   PR), se sigue a estos y se avisa a `aggg15`.
 
 ## Dónde estamos
 
-- **F0 · Preparación (#8).** Hecha, salvo los datos que solo podemos aportar nosotros: nombres
-  académicos, número de grupo y fechas del calendario.
-- **F1 · Análisis (#1).** Cerrada.
-  - La PR #7 está integrada y etiquetada `v0-analisis`.
-  - Las reglas P0 de las cuatro especificaciones están revisadas en `docs/memoria.md` §2.3.
-- **F2 · Constitución (#9).** Revisada por ti sin cambios pendientes. La fecha de ratificación
-  (2026-12-10) está en el último commit de la #15: **tu aprobación de ese commit es la ratificación.**
-- **F3–F5 · Especificaciones.** 001 especificada (borrador en `001-catalogo-navegacion`); 002 en tu
-  PR #18; frontend base en tu PR #19. Tus especificaciones son **002** (ficha de libro, #3) y
-  **004** (carrito persistente, #5). Revisas las de `aggg15`: 001 (#2) y 003 (#4).
+- **F0 · Preparación (#8).** Hecha, salvo los nombres académicos, el número de grupo y las fechas.
+- **F1 · Análisis (#1).** Cerrada (`v0-analisis`).
+- **F2 · Constitución (#9).** Ratificada e integrada.
+- **001** (`aggg15`, #2, PR #20):
+  - spec aclarada (`001-clarify`), plan, contrato, `tasks.md` (T001–T049, cada tarea con su
+    responsable) e informe de analyze;
+  - tu frontend base (#19) y tus pantallas (#21), revisados, aprobados e integrados en la rama de
+    001.
+- **002** (tuya, #18): spec y plan aprobados por `aggg15`. Puedes implementar en cuanto exista el
+  esqueleto del backend de 001 (T001–T019).
 
-## Tarea 0 · Propuesta de reparto (PR #17) · hecha
+## Tus tareas ahora (001)
 
-Aprobada e integrada el 2026-12-10. El reparto vigente está en `docs/agrupamiento.md`.
+Los identificadores son los de `specs/001-catalogo-navegacion/tasks.md`. Marca `[x]` en ese fichero
+cada tarea que cierres.
 
-## Tarea 1 · Revisar y ratificar la constitución (falta aprobar el último commit)
+- **Hechas:** A (base de #19), B (pantallas, T027, T028, T031, T034 y T038), E (ajustes de 002) y F
+  (revisión del plan).
+- **T039 · `compose.yaml`, `.env.example` y proxy nginx.** Empieza cuando `aggg15` suba
+  `backend/Dockerfile` (T003); te avisará en #2.
+- **T040 · Playwright contra la pila real**, con evidencias en `docs/evidencias/`. Incluye:
+  - un recorrido con la API fallando (`MensajeError` y «Reintentar», FR-017);
+  - conservar siempre las capturas de los tres anchos como artefacto.
+- **T041 · Retirar la simulación de la imagen.** El informe de analyze la marca **CRITICAL (C1)**: la
+  simulación repite reglas de negocio en la interfaz, y la constitución (II) lo prohíbe. Es
+  **condición para integrar #20**. Si prefieres cerrarla antes (por ejemplo, con una compilación de
+  pruebas que la excluya), dilo en #20.
+- **T042 · Ruta de salud del frontend** que no dependa de la API (revisión de #19).
+- **T043 · Texto de «Categoría no encontrada» en el HTML inicial** (revisión de #21).
+- **T049 · Revisión final de #20.** La apruebas e integras tú, el mismo día (D09), y pones la
+  etiqueta `001-implementada`.
 
-1. Lee la PR de `000-constitucion` y comprueba la puerta F2, que está en la issue #9 y en
-   `docs/plan-de-trabajo.pdf`:
-   - pila y versiones fijadas, y monolito modular con límites explícitos;
-   - toda regla P0 tiene al menos una prueba que la nombra y se ejecuta;
-   - `BigDecimal`/`numeric`, cálculo y validación en el servidor, y precio histórico en las líneas;
-   - seguridad: autorización en el backend, hash adaptativo, CSRF, cookies seguras y respuesta a los
-     hallazgos de `ASSESSMENT.md`;
-   - calidad: JUnit, Testcontainers con PostgreSQL, al menos un Playwright por módulo, Flyway
-     versionado, accesibilidad y diseño adaptable.
-2. Fíjate sobre todo en las decisiones que tomó `aggg15` y que tú ratificas:
-   - Spring Boot **4.2**, porque la 4.0 deja de tener soporte el 2026-12-31.
-   - Node.js **24 LTS**.
-   - Rangos de Flyway **001: V1–V9 · 002: V10–V19 · 003: V20–V29 · 004: V30–V39**.
-   - Accesibilidad concretada como WCAG 2.2 AA, comprobada con axe en Playwright, y anchos de 375,
-     768 y 1280 px.
-3. Deja tus comentarios por escrito en la PR.
-4. **Fecha de ratificación.** La PR tiene `TODO(RATIFICATION_DATE)`. Como cualquier commit posterior
-   anula la aprobación, el orden es este:
-   - cuando no te queden cambios que pedir, escribe en la PR que está lista para aprobar;
-   - `aggg15` pone la fecha de ese día en un último commit;
-   - tú apruebas ese commit, y `aggg15` integra.
+## Después
 
-## Tarea 2 · Especificar y aclarar 002 (después de integrar la constitución)
-
-002 puede ir en paralelo con 001. Sigue `CONTRIBUTING.md` («Flujo por especificación»):
-
-1. `git switch main && git pull --ff-only` y comprueba la copia del legacy con
-   `bash tools/preparar-legacy.sh`.
-2. `/speckit-specify`, pidiendo el **número 002** de forma explícita.
-   - Entradas: `analysis/BookStore/BUSINESS_RULES.md` (reglas de la ficha), los flujos de
-     `analysis/BookStore/topology.json`, `docs/decisiones.md` y `docs/memoria.md` §2.3.
-   - Cada FR cita su regla: «FR-00x: … (RULE-0xx)». No se escribe nada de memoria.
-   - Tus reglas P0 son **RULE-001, RULE-010, RULE-013, RULE-014, RULE-018 y RULE-026**. Revisa
-     también las P1/P2 de la ficha: RULE-002, 003, 006, 008, 011, 012 y 023.
-3. `/speckit-clarify`. Decisiones pendientes que ya sabemos:
-   - **P04:** moneda, escala y redondeo de precio y ahorro. Hay que coordinarlo con 003 para que el
-     carrito redondee igual.
-   - **RULE-026:** el descuento se muestra hoy como moneda («€ 11.10») y debería ser un porcentaje.
-     Es un «Cambio intencionado».
-   - **RULE-002:** ¿se muestra el ahorro en la ficha pública? Hoy no se ve.
-   - **RULE-013:** 41 de los 60 ISBN tienen 11 caracteres por un espacio final. La migración V10–V19
-     debe normalizarlos.
-   - **RULE-010:** «Buy» y «Comment» solo se protegen en la interfaz. Hay que decidir qué puede
-     hacer un visitante. Según §2.3, 004 permitirá comprar como visitante (cambio intencionado) y
-     «Comment» queda por decidir. Lo que se decida se aplica en el servidor (constitución V).
-   - **Visto en la revisión de 001/003:** el formulario de edición de libros no precarga «authors
-     list». Solo importa si 002 incluye editar libros (Administración está fuera de alcance).
-4. Haz commit, crea la etiqueta `002-clarify` y abre la PR en borrador para que `aggg15` comente la
-   spec antes del plan.
-5. Pasa a `docs/decisiones.md` las decisiones que cierres (P0x → Dxx) y rellena tus filas de
-   `docs/trazabilidad.md`. La tabla sigue vacía desde F1: cada uno añade las reglas de sus
-   especificaciones.
-
-## Tarea 3 · 004 (después del clarify de 003)
-
-004 depende de 003. Empieza cuando exista la etiqueta `003-clarify`.
-
-- **Reglas P0:** RULE-019 y RULE-022, ya corregidas en f266f04.
-- **Decisiones:** P02 (qué pasa con «Confirm»), P03 (carrito de visitante, expiración y combinación
-  al iniciar sesión) y P05 (pieza mínima de identidad).
-- **Cambios intencionados** (`docs/memoria.md` §2.3), que se marcan y justifican:
-  - el carrito se asocia al usuario y sobrevive a la sesión (RULE-022);
-  - un visitante puede comprar, con su identificador de visitante (RULE-010). Hoy solo lo consigue
-    llamando directamente a `page4.do`.
-- **Seguridad** (constitución V):
-  - no migrar ninguna cuenta ni contraseña del legacy;
-  - hash adaptativo y política mínima de contraseñas;
-  - el carrito solo es accesible para su dueño.
-- **Migraciones:** V30–V39.
-
-## Tarea 4 · Revisar 001 y 003 de `aggg15`
-
-Cuando `aggg15` abra la PR en borrador de cada una:
-- comenta la spec antes del plan;
-- revisa `plan.md`, `contracts/` y `tasks.md`;
-- al final, lee el diff, prueba al menos un escenario en la aplicación y aprueba por escrito.
-
-Tú integras y etiquetas `NNN-implementada` en las de `aggg15`, y `aggg15` en las tuyas
-(`docs/agrupamiento.md`).
+- **004** empieza cuando exista la etiqueta `003-clarify` (`aggg15` te avisa).
+  - Reglas P0: RULE-019 y RULE-022.
+  - Decisiones: P02, P03 y P05.
+  - Cambios intencionados según `docs/memoria.md` §2.3:
+    - el carrito sobrevive a la sesión;
+    - un visitante puede comprar con su identificador.
+  - Seguridad: no migrar cuentas del legacy, hash adaptativo y el carrito solo lo ve su dueño.
+  - Migraciones V30–V39.
+- **F6:** la lideras tú (#10).
+- **F7:** apartados comunes de la memoria (#11).
+- **Revisión de 001 y 003:** lees el diff, pruebas al menos un escenario y apruebas por escrito.
+  Integra quien tenga la aprobación, el mismo día (D09).
 
 ## Pendiente de F0 que es tuyo (#8)
 

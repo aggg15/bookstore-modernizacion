@@ -55,7 +55,10 @@ Se integra en `main` mediante PR (rama `000-analisis`), se revisan las reglas P0
 4. `/speckit-plan`, `/speckit-tasks`, `/speckit-analyze` (informe en `specs/NNN-…/analysis/`).
 5. `/speckit-implement` en commits pequeños que citan la tarea: `feat(001): listar libros destacados (T012)`.
 6. Abrir la PR hacia `main` con la plantilla. El compañero revisa el diff, comprueba al menos un
-   escenario y deja comentarios por escrito. Integrar solo con su aprobación y el CI en verde.
+   escenario y deja comentarios por escrito. Integrar solo con su aprobación y el CI en verde, y en ese caso
+   el mismo día (D09). Integrar con «Create a merge commit»: así cada commit conserva su autor. El
+   squash está desactivado en el repositorio, porque juntaría los commits de los dos a nombre de quien
+   abrió la PR.
 7. Etiquetar `NNN-implementada` sobre el merge.
 
 Los commits y las PR no llevan `Co-Authored-By: Claude` ni «Generated with Claude Code»: Claude Code

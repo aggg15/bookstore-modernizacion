@@ -115,5 +115,37 @@ jobs:
           npm run --if-present lint
           npm run --if-present test
           npm run build
-      # Los recorridos Playwright de extremo a extremo necesitan la pila completa (compose);
-      # se añadirán aquí cuando exista compose.yaml (tarea del plan de 001).
+      # Recorridos Playwright (axe y anchos de 375/768/1280 px): primero contra el doble de la API
+      # (e2e/doble-api/, incluye el fallo del servicio) y después contra la pila completa de
+      # compose.yaml detrás del proxy (001, T039 y T040).
+      - name: Recorridos Playwright con el doble de la API
+        if: steps.detectar.outputs.hay == 'si'
+        working-directory: frontend
+        run: |
+          npx playwright install --with-deps chromium
+          npm run e2e
+      - name: Arrancar la pila completa (compose)
+        if: steps.detectar.outputs.hay == 'si' && hashFiles('compose.yaml') != ''
+        run: |
+          sed "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env.example > .env
+          docker compose up -d --build --wait --wait-timeout 300
+          docker compose ps
+      - name: Recorridos Playwright contra la pila
+        if: steps.detectar.outputs.hay == 'si' && hashFiles('compose.yaml') != ''
+        working-directory: frontend
+        env:
+          E2E_BASE_URL: http://localhost:8000
+        run: npm run e2e
+      - name: Registros de la pila si algo falla
+        if: failure() && hashFiles('compose.yaml') != ''
+        run: docker compose logs --no-color --tail 200
+      # Capturas de los tres anchos siempre (constitución VI, analyze U1 de 001); informe si falla.
+      - name: Guardar las capturas y el informe de Playwright
+        if: always() && steps.detectar.outputs.hay == 'si'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright
+          path: |
+            frontend/capturas/
+            frontend/playwright-report/
+          retention-days: 14
