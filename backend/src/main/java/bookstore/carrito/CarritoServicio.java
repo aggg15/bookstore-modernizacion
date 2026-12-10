@@ -8,6 +8,7 @@ import bookstore.comun.errores.Conflicto;
 import bookstore.comun.errores.RecursoNoEncontrado;
 import jakarta.persistence.EntityManager;
 import java.util.List;
+import java.util.function.Consumer;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -62,7 +63,46 @@ class CarritoServicio {
         return vista(carrito);
     }
 
-    /** Bloquea el carrito del propietario; debe existir. */
+    /** «+»: suma 1 a la cantidad guardada, como mucho 99 (RULE-021). */
+    CarritoVista incrementar(String hash, long lineaId) {
+        return cambiar(hash, lineaId, linea -> linea.setCantidad(sinPasarDelMaximo(linea.getCantidad() + 1)));
+    }
+
+    /** «−»: resta 1 a la cantidad guardada; si era 1, quita la línea (RULE-021). */
+    CarritoVista decrementar(String hash, long lineaId) {
+        Carrito carrito = bloquear(hash);
+        LineaCarrito linea = carrito.linea(lineaId).orElseThrow(CarritoServicio::lineaNoEncontrada);
+        if (linea.getCantidad() == 1) {
+            carrito.quitar(linea);
+        } else {
+            linea.setCantidad(linea.getCantidad() - 1);
+        }
+        em.flush();
+        return vista(carrito);
+    }
+
+    /** Fija la cantidad, ya validada entre 1 y 99 (FR-011). */
+    CarritoVista cambiarCantidad(String hash, long lineaId, int cantidad) {
+        return cambiar(hash, lineaId, linea -> linea.setCantidad(sinPasarDelMaximo(cantidad)));
+    }
+
+    /** Quita la línea; el carrito sigue existiendo aunque quede vacío (FR-012). */
+    CarritoVista quitar(String hash, long lineaId) {
+        Carrito carrito = bloquear(hash);
+        carrito.quitar(carrito.linea(lineaId).orElseThrow(CarritoServicio::lineaNoEncontrada));
+        em.flush();
+        return vista(carrito);
+    }
+
+    /** Aplica un cambio a una línea del carrito del propietario, con la fila del carrito bloqueada. */
+    private CarritoVista cambiar(String hash, long lineaId, Consumer<LineaCarrito> cambio) {
+        Carrito carrito = bloquear(hash);
+        cambio.accept(carrito.linea(lineaId).orElseThrow(CarritoServicio::lineaNoEncontrada));
+        em.flush();
+        return vista(carrito);
+    }
+
+    /** Bloquea el carrito del propietario; si no tiene, ninguna línea es suya (RULE-022). */
     Carrito bloquear(String hash) {
         return carritos.bloquear(hash).orElseThrow(CarritoServicio::lineaNoEncontrada);
     }
