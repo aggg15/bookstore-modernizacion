@@ -1,9 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Cargando } from "@/components/estado/Cargando";
 import { MensajeError } from "@/components/estado/MensajeError";
+import { ErrorApi } from "@/lib/api";
 import { type Carrito, obtenerCarrito, textoDeError } from "@/lib/carrito";
+import type { Operar } from "./LineaCarrito";
 import { ResumenCarrito } from "./ResumenCarrito";
 import { TablaCarrito } from "./TablaCarrito";
 
@@ -12,6 +14,8 @@ type Estado = { tipo: "cargando" } | { tipo: "error"; mensaje: string } | { tipo
 /** Carga el carrito desde el navegador y pinta siempre el que devuelve el servidor (003 FR-008). */
 export function CarritoPagina() {
   const [estado, setEstado] = useState<Estado>({ tipo: "cargando" });
+  const [aviso, setAviso] = useState<string | null>(null);
+  const ocupado = useRef(false);
 
   const pedir = useCallback(
     () =>
@@ -35,6 +39,31 @@ export function CarritoPagina() {
     setEstado(await pedir());
   }, [pedir]);
 
+  /** Una operación cada vez; si falla, se avisa y se sigue mostrando el último carrito guardado. */
+  const operar: Operar = useCallback(
+    async (accion) => {
+      if (ocupado.current) return false;
+      ocupado.current = true;
+      try {
+        const carrito = await accion();
+        setEstado({ tipo: "listo", carrito });
+        setAviso(null);
+        return true;
+      } catch (error) {
+        setAviso(textoDeError(error));
+        // La línea ya no está (otra pestaña): se vuelve a pedir el carrito actual.
+        if (error instanceof ErrorApi && error.status === 404) {
+          const nuevo = await pedir();
+          if (nuevo.tipo === "listo") setEstado(nuevo);
+        }
+        return false;
+      } finally {
+        ocupado.current = false;
+      }
+    },
+    [pedir],
+  );
+
   if (estado.tipo === "cargando") return <Cargando texto="Cargando tu carrito…" />;
   if (estado.tipo === "error") {
     return (
@@ -52,7 +81,12 @@ export function CarritoPagina() {
   const { carrito } = estado;
   return (
     <>
-      <TablaCarrito carrito={carrito} />
+      {aviso && (
+        <p role="alert" className="mt-4 rounded border border-error p-3 text-error">
+          {aviso}
+        </p>
+      )}
+      <TablaCarrito carrito={carrito} operar={operar} />
       <ResumenCarrito total={carrito.total} unidades={carrito.unidades} />
     </>
   );

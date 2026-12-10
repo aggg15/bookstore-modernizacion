@@ -53,6 +53,11 @@ describe("lib/carrito", () => {
     expect(textoDeError(new ErrorApi(409, { title: "Cantidad máxima alcanzada", detail: "Como mucho 99." }))).toBe(
       "Cantidad máxima alcanzada. Como mucho 99.",
     );
+    expect(
+      textoDeError(
+        new ErrorApi(400, { title: "Parámetros no válidos", errores: [{ campo: "cantidad", mensaje: "Debe ser un número entero entre 1 y 99." }] }),
+      ),
+    ).toBe("Parámetros no válidos. Debe ser un número entero entre 1 y 99.");
     expect(textoDeError(new TypeError("fetch failed"))).toBe("No se ha podido conectar con la tienda.");
   });
 });

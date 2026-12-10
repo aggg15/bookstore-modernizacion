@@ -87,7 +87,6 @@ export function AnadirAlCarrito({ libroId, titulo }: { libroId: number; titulo: 
       {estado.tipo === "error" && (
         <p id={`${id}-error`} role="alert" className="text-sm text-error">
           {estado.mensaje}
-          {estado.campo && <> {estado.campo}</>}
         </p>
       )}
     </form>

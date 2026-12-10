@@ -5,7 +5,7 @@
 //   (FR-008).
 // - Tras cada cambio se emite «carrito-cambiado» en window con el carrito como detalle.
 
-import { pedirApi } from "./api";
+import { pedirApi, type Problema } from "./api";
 
 export interface LineaCarrito {
   id: number;
@@ -60,11 +60,11 @@ export function quitar(lineaId: number): Promise<Carrito> {
   return cambiar(`/carrito/lineas/${lineaId}`, { method: "DELETE" });
 }
 
-/** Texto para el usuario de un error de la API: title y, si lo hay, detail. */
+/** Texto para el usuario de un error de la API: title, detail y los mensajes de los campos. */
 export function textoDeError(error: unknown): string {
   if (error && typeof error === "object" && "problema" in error) {
-    const p = (error as { problema: { title?: string; detail?: string } }).problema;
-    const partes = [p.title, p.detail].filter(Boolean);
+    const p = (error as { problema: Problema }).problema;
+    const partes = [p.title, p.detail, ...(p.errores ?? []).map((e) => e.mensaje)].filter(Boolean);
     if (partes.length) return partes.join(". ");
   }
   return "No se ha podido conectar con la tienda.";
