@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { comprobarAccesibilidad, comprobarSinDesbordeHorizontal } from "./accesibilidad";
+import { CAPTURAS, comprobarAccesibilidad, comprobarSinDesbordeHorizontal } from "./accesibilidad";
 
 test.describe("maquetación común", () => {
   test("la portada es accesible y se adapta al ancho", async ({ page }, info) => {
@@ -8,7 +8,7 @@ test.describe("maquetación común", () => {
     await expect(page.getByRole("navigation", { name: "Principal" })).toBeVisible();
     await comprobarAccesibilidad(page);
     await comprobarSinDesbordeHorizontal(page);
-    await page.screenshot({ path: `test-results/capturas/portada-${info.project.name}.png`, fullPage: true });
+    await page.screenshot({ path: `${CAPTURAS}/portada-${info.project.name}.png`, fullPage: true });
   });
 
   test("el enlace para saltar al contenido es el primer foco", async ({ page }) => {

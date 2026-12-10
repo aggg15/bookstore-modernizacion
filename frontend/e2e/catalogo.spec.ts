@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { comprobarAccesibilidad, comprobarSinDesbordeHorizontal } from "./accesibilidad";
+import { CAPTURAS, comprobarAccesibilidad, comprobarSinDesbordeHorizontal } from "./accesibilidad";
 
 // Recorrido de Catálogo (001, tarea D de abcb5-ua). Con datos simulados de la semilla del legacy
 // mientras no existe el backend; con E2E_BASE_URL se ejecuta contra la pila completa.
@@ -33,7 +33,7 @@ test.describe("Catálogo", () => {
     ]);
     await comprobarAccesibilidad(page);
     await comprobarSinDesbordeHorizontal(page);
-    await page.screenshot({ path: `test-results/capturas/categoria-art-${info.project.name}.png`, fullPage: true });
+    await page.screenshot({ path: `${CAPTURAS}/categoria-art-${info.project.name}.png`, fullPage: true });
 
     // La ficha es de 002: aquí solo se comprueba que el listado lleva a ella (FR-005).
     await expect(libros.getByRole("link", { name: "Collage Unleashed" })).toHaveAttribute("href", "/libros/22");
@@ -69,7 +69,7 @@ test.describe("Catálogo", () => {
     ]);
     await comprobarAccesibilidad(page);
     await comprobarSinDesbordeHorizontal(page);
-    await page.screenshot({ path: `test-results/capturas/busqueda-${info.project.name}.png`, fullPage: true });
+    await page.screenshot({ path: `${CAPTURAS}/busqueda-${info.project.name}.png`, fullPage: true });
   });
 
   test("RULE-030 búsqueda vacía: todo el catálogo en páginas de 10", async ({ page }) => {

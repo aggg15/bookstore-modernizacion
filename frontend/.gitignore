@@ -44,3 +44,6 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /blob-report/
+
+# Capturas de los recorridos Playwright (se guardan como artefacto del CI)
+/capturas/
