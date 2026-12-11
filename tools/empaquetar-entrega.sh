@@ -47,7 +47,9 @@ zip_tiene() {
   local py
   if py=$(python_ok); then
     "$py" -c "import sys, zipfile; sys.exit(0 if sys.argv[2] in zipfile.ZipFile(sys.argv[1]).namelist() else 1)" "$1" "$2"
-  else unzip -Z1 "$1" 2>/dev/null | grep -qxF "$2"; fi
+  # Sin -q: grep lee toda la lista. Con -q saldría al encontrarla, unzip recibiría SIGPIPE y, con
+  # pipefail, la tubería fallaría aunque la entrada esté.
+  else unzip -Z1 "$1" 2>/dev/null | grep -xF "$2" >/dev/null; fi
 }
 
 PROYECTO=Proyecto2SDD_$GRUPO
