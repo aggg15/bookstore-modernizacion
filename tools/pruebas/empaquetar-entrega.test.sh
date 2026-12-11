@@ -60,8 +60,20 @@ else
   zip_tiene "$TMP/sin-git.zip" "P/.git/HEAD" && ko "da por bueno un zip sin .git" || ok "detecta un zip sin .git"
   zip_tiene "$TMP/1.zip" "P/.git/HEAD" && ok "acepta un zip con .git" || ko "rechaza un zip con .git"
 fi
+
 grep -q 'zip_tiene "\$SALIDA/\$PROYECTO.zip" "\$PROYECTO/.git/HEAD"' "$SCRIPT" \
   && ok "el script comprueba .git dentro de \$PROYECTO.zip" || ko "el script no comprueba .git dentro del zip generado"
+
+echo "-- 4. Sin Python y con pipefail, zip_tiene encuentra .git en un zip grande (como el del proyecto)"
+mkdir -p "$TMP/G/.git" && echo x > "$TMP/G/.git/HEAD"
+for i in $(seq 1 3000); do echo "$i" > "$TMP/G/f$i.txt"; done
+(cd "$TMP" && "$REAL_ZIP" -q -r -X "$TMP/grande.zip" G)
+if declare -F zip_tiene >/dev/null; then
+  (set -o pipefail; PATH="$TMP/bin-sin-python:$PATH" zip_tiene "$TMP/grande.zip" "G/.git/HEAD") \
+    && ok "encuentra G/.git/HEAD entre 3000 entradas" || ko "no encuentra G/.git/HEAD (¿SIGPIPE con grep -q y pipefail?)"
+else
+  ko "no hay función zip_tiene"
+fi
 
 echo
 [[ $FALLOS -eq 0 ]] && echo "Todas las pruebas pasan." || { echo "$FALLOS pruebas fallan."; exit 1; }
