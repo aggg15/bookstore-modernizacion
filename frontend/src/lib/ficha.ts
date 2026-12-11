@@ -3,6 +3,7 @@
 // aquí solo se piden; el formato está en formato.ts.
 
 import { pedirApi } from "./api";
+import { asegurarTokenCsrf } from "./sesion";
 import type { Pagina, Referencia } from "./catalogo";
 
 export interface Importes {
@@ -61,4 +62,16 @@ export function listarComentarios(id: number, pagina: number): Promise<Pagina<Co
 /** `pagina` empieza en 0, como en la API. 5 por página (RULE-030). */
 export function listarResenas(id: number, pagina: number): Promise<Pagina<Resena>> {
   return pedirApi(`/catalogo/libros/${id}/resenas?pagina=${pagina}`);
+}
+
+/** Publica un comentario (historia 3): exige sesión (RULE-010); fecha y autor los pone el servidor (RULE-012). */
+export async function publicarComentario(id: number, texto: string): Promise<Comentario> {
+  await asegurarTokenCsrf();
+  return pedirApi(`/catalogo/libros/${id}/comentarios`, { method: "POST", body: JSON.stringify({ texto }) });
+}
+
+/** Da o cambia el voto del cliente (1–5) y devuelve la valoración media (RULE-006, RULE-011). */
+export async function valorarLibro(id: number, valor: number): Promise<Valoracion> {
+  await asegurarTokenCsrf();
+  return pedirApi(`/catalogo/libros/${id}/valoracion`, { method: "PUT", body: JSON.stringify({ valor }) });
 }

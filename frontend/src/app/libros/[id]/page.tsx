@@ -6,6 +6,7 @@ import { Cargando } from "@/components/estado/Cargando";
 import { Importes } from "@/components/ficha/Importes";
 import { ListaComentarios } from "@/components/ficha/ListaComentarios";
 import { ListaResenas } from "@/components/ficha/ListaResenas";
+import { ParticipacionLibro } from "@/components/ficha/ParticipacionLibro";
 import { Valoracion } from "@/components/ficha/Valoracion";
 import { ErrorApi } from "@/lib/api";
 import { obtenerFicha, type FichaLibro } from "@/lib/ficha";
@@ -35,7 +36,10 @@ export async function generateMetadata({ params }: PageProps<"/libros/[id]">): P
   }
 }
 
-/** Ficha de libro (002, historias 1 y 2). El precio de venta queda arriba, visible sin desplazarse (SC-005). */
+/**
+ * Ficha de libro (002, historias 1 a 3). El precio de venta queda arriba, visible sin desplazarse
+ * (SC-005). Comentar y valorar, con sesión, van antes de la lista de comentarios.
+ */
 export default async function PaginaFicha({ params, searchParams }: PageProps<"/libros/[id]">) {
   const { id } = await params;
   const consulta = await searchParams;
@@ -138,6 +142,9 @@ export default async function PaginaFicha({ params, searchParams }: PageProps<"/
         <h2 id="titulo-comentarios" className="mb-3 text-lg font-semibold">
           Comentarios <span className="text-base font-normal text-texto-suave">({libro.numComentarios})</span>
         </h2>
+        <div className="mb-6">
+          <ParticipacionLibro libroId={libro.id} />
+        </div>
         <Suspense key={paginaComentarios} fallback={<Cargando texto="Cargando los comentarios…" />}>
           <ListaComentarios libroId={libro.id} pagina={paginaComentarios} params={conResenas} />
         </Suspense>
