@@ -4,10 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.startsWith;
-import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
-import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -85,12 +83,13 @@ class AislamientoCarritoIT extends ApiCarritoIT {
     }
 
     @Test
-    @DisplayName("FR-013 cookie de sesión HttpOnly y respuestas sin caché")
+    @DisplayName("FR-013 cookie HttpOnly y respuestas sin caché")
     void cookieYCache() throws Exception {
+        // En 003 la cookie era de sesión (sin Max-Age); 004 la hace duradera, 30 días (D13, FR-001 de 004).
         mvc.perform(get("/api/carrito"))
                 .andExpect(header().stringValues(HttpHeaders.SET_COOKIE, hasItem(allOf(startsWith("CARRITO="),
-                        containsString("; Path=/api"), containsString("; HttpOnly"), containsString("; SameSite=Lax")))))
-                .andExpect(header().stringValues(HttpHeaders.SET_COOKIE, everyItem(not(containsString("Max-Age")))))
+                        containsString("; Path=/api"), containsString("; Max-Age=2592000"),
+                        containsString("; HttpOnly"), containsString("; SameSite=Lax")))))
                 .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("no-store")));
     }
 

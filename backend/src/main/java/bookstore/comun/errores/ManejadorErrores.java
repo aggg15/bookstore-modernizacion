@@ -44,6 +44,13 @@ public class ManejadorErrores extends ResponseEntityExceptionHandler {
         return problema;
     }
 
+    @ExceptionHandler(CredencialesIncorrectas.class)
+    ProblemDetail credencialesIncorrectas(CredencialesIncorrectas e) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, e.getMessage());
+        problema.setTitle("Usuario o contraseña incorrectos");
+        return problema;
+    }
+
     @ExceptionHandler(ParametroNoValido.class)
     ProblemDetail parametroNoValido(ParametroNoValido e) {
         return noValidos(List.of(error(e.campo(), e.getMessage())));

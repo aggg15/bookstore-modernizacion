@@ -1,0 +1,119 @@
+openapi: 3.1.0
+info:
+  title: BookStore · Carrito persistente · sesión del cliente (004)
+  version: 0.1.0
+  description: >
+    Pieza mínima de identidad que necesita el carrito (research R3, R9). La sesión va en la cookie
+    HttpOnly `SESION`, sin Max-Age, y la base de datos guarda solo su SHA-256. POST y DELETE exigen la
+    cabecera X-XSRF-TOKEN (D08); GET /sesion deja la cookie XSRF-TOKEN para el formulario. Con sesión,
+    las seis operaciones de /carrito (contrato de 003, sin cambios de forma) actúan sobre el carrito de
+    la cuenta en lugar del de la cookie CARRITO (R5). Cambio respecto al contrato de 003: la cookie
+    CARRITO lleva ahora Max-Age=2592000 (30 días) y se reemite en cada cambio (R1). Errores en
+    application/problem+json, con los esquemas Problema y ErrorDeCampo de 001.
+servers:
+  - url: /api
+tags:
+  - name: sesion
+paths:
+  /sesion:
+    get:
+      tags: [sesion]
+      operationId: obtenerSesion
+      summary: Quién tiene la sesión en este navegador; usuario nulo si es un visitante
+      responses:
+        '200':
+          description: Estado de la sesión. Renueva el último uso si hay sesión (FR-009).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EstadoSesion' }
+              examples:
+                visitante: { value: { usuario: null } }
+                cliente: { value: { usuario: cliente1 } }
+    post:
+      tags: [sesion]
+      operationId: iniciarSesion
+      summary: >
+        Inicia sesión (FR-005) y combina el carrito de visitante de este navegador con el de la cuenta
+        (FR-006, FR-007, D14). Cambia la sesión aunque ya hubiera otra (FR-012).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Credenciales' }
+            example: { usuario: cliente1, contrasena: '••••••••' }
+      responses:
+        '200':
+          description: >
+            Sesión iniciada. Set-Cookie con SESION nueva y con CARRITO caducada (Max-Age=0), porque el
+            carrito de visitante ya está en la cuenta.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResultadoSesion' }
+        '400':
+          description: Falta el usuario o la contraseña
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+        '401':
+          description: >
+            Usuario inexistente, contraseña incorrecta o cuenta bloqueada tras 5 fallos (FR-011). Mismo
+            cuerpo en todos los casos; el carrito de visitante no cambia.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+              example: { title: Usuario o contraseña incorrectos, status: 401 }
+        '403':
+          description: Falta el token CSRF (FR-012)
+    delete:
+      tags: [sesion]
+      operationId: cerrarSesion
+      summary: >
+        Cierra la sesión (FR-009). El navegador queda como un visitante nuevo, con el carrito vacío; el
+        carrito de la cuenta se conserva.
+      responses:
+        '204':
+          description: Sesión cerrada (o ya no había). Set-Cookie con SESION y CARRITO caducadas.
+        '403':
+          description: Falta el token CSRF
+components:
+  schemas:
+    Credenciales:
+      type: object
+      required: [usuario, contrasena]
+      properties:
+        usuario: { type: string, minLength: 1, maxLength: 50 }
+        contrasena: { type: string, minLength: 1, maxLength: 100 }
+    EstadoSesion:
+      type: object
+      required: [usuario]
+      properties:
+        usuario: { type: [string, 'null'] }
+    ResultadoSesion:
+      type: object
+      required: [usuario, carrito, avisos]
+      properties:
+        usuario: { type: string }
+        carrito:
+          description: El carrito de la cuenta ya combinado (esquema Carrito de contracts/carrito.openapi.yaml de 003)
+          type: object
+        avisos:
+          description: Lo que no se ha podido pasar del carrito de visitante por los límites de 003 (FR-007)
+          type: array
+          items: { type: string }
+          example: ['Del libro «Collage Unleashed» solo caben 99 unidades: no se han pasado 3.']
+    Problema:
+      type: object
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        errores:
+          type: array
+          items: { $ref: '#/components/schemas/ErrorDeCampo' }
+    ErrorDeCampo:
+      type: object
+      required: [campo, mensaje]
+      properties:
+        campo: { type: string }
+        mensaje: { type: string }

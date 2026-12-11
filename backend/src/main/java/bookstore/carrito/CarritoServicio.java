@@ -7,8 +7,11 @@ import bookstore.catalogo.api.LibroParaCarrito;
 import bookstore.comun.errores.Conflicto;
 import bookstore.comun.errores.RecursoNoEncontrado;
 import jakarta.persistence.EntityManager;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.function.Consumer;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,28 +30,42 @@ class CarritoServicio {
     private final CarritoRepositorio carritos;
     private final CatalogoConsultas catalogo;
     private final EntityManager em;
+    private final Duration caducidad;
 
-    CarritoServicio(CarritoRepositorio carritos, CatalogoConsultas catalogo, EntityManager em) {
+    CarritoServicio(CarritoRepositorio carritos, CatalogoConsultas catalogo, EntityManager em,
+            @Value("${bookstore.carrito.caducidad-visitante:P30D}") Duration caducidad) {
         this.carritos = carritos;
         this.catalogo = catalogo;
         this.em = em;
+        this.caducidad = caducidad;
+    }
+
+    /**
+     * Un carrito de visitante sin cambios durante el plazo de caducidad se borra y se trata como
+     * inexistente (004, FR-003, research R2). Los de cuenta no caducan.
+     */
+    void descartarSiCaducado(Propietario propietario) {
+        if (propietario instanceof Propietario.Visitante v) {
+            carritos.borrarSiCaducado(v.hash(), Instant.now().minus(caducidad));
+        }
     }
 
     /** El carrito del propietario, o uno vacío con total 0.00 si aún no tiene (RULE-005). */
-    @Transactional(readOnly = true)
-    CarritoVista obtener(String hash) {
-        return carritos.buscarPorHash(hash).map(CarritoServicio::vista).orElseGet(() -> vista(List.of()));
+    CarritoVista obtener(Propietario propietario) {
+        descartarSiCaducado(propietario);
+        return carritos.buscar(propietario).map(CarritoServicio::vista).orElseGet(() -> vista(List.of()));
     }
 
     /**
      * Añade {@code cantidad} unidades del libro. Si ya está, suma a su línea, que conserva su importe
      * (FR-005, RULE-020); si no, crea la línea con el precio de venta actual (FR-004, D06).
      */
-    CarritoVista anadir(String hash, long libroId, int cantidad) {
+    CarritoVista anadir(Propietario propietario, long libroId, int cantidad) {
         LibroParaCarrito libro = catalogo.libroParaCarrito(libroId)
                 .orElseThrow(() -> new RecursoNoEncontrado("Libro no encontrado", "No existe el libro " + libroId + "."));
-        carritos.crearSiNoExiste(hash);
-        Carrito carrito = bloquear(hash);
+        descartarSiCaducado(propietario);
+        carritos.crearSiNoExiste(propietario);
+        Carrito carrito = bloquear(propietario);
         carrito.lineaDelLibro(libroId).ifPresentOrElse(
                 linea -> linea.setCantidad(sinPasarDelMaximo(linea.getCantidad() + cantidad)),
                 () -> {
@@ -59,52 +76,57 @@ class CarritoServicio {
                     carrito.anadir(new LineaCarrito(carrito, libro.id(), libro.titulo(), libro.miniatura(),
                             libro.precioVenta(), cantidad));
                 });
+        carrito.tocar();
         em.flush();
         return vista(carrito);
     }
 
     /** «+»: suma 1 a la cantidad guardada, como mucho 99 (RULE-021). */
-    CarritoVista incrementar(String hash, long lineaId) {
-        return cambiar(hash, lineaId, linea -> linea.setCantidad(sinPasarDelMaximo(linea.getCantidad() + 1)));
+    CarritoVista incrementar(Propietario propietario, long lineaId) {
+        return cambiar(propietario, lineaId, linea -> linea.setCantidad(sinPasarDelMaximo(linea.getCantidad() + 1)));
     }
 
     /** «−»: resta 1 a la cantidad guardada; si era 1, quita la línea (RULE-021). */
-    CarritoVista decrementar(String hash, long lineaId) {
-        Carrito carrito = bloquear(hash);
+    CarritoVista decrementar(Propietario propietario, long lineaId) {
+        Carrito carrito = bloquear(propietario);
         LineaCarrito linea = carrito.linea(lineaId).orElseThrow(CarritoServicio::lineaNoEncontrada);
         if (linea.getCantidad() == 1) {
             carrito.quitar(linea);
         } else {
             linea.setCantidad(linea.getCantidad() - 1);
         }
+        carrito.tocar();
         em.flush();
         return vista(carrito);
     }
 
     /** Fija la cantidad, ya validada entre 1 y 99 (FR-011). */
-    CarritoVista cambiarCantidad(String hash, long lineaId, int cantidad) {
-        return cambiar(hash, lineaId, linea -> linea.setCantidad(sinPasarDelMaximo(cantidad)));
+    CarritoVista cambiarCantidad(Propietario propietario, long lineaId, int cantidad) {
+        return cambiar(propietario, lineaId, linea -> linea.setCantidad(sinPasarDelMaximo(cantidad)));
     }
 
     /** Quita la línea; el carrito sigue existiendo aunque quede vacío (FR-012). */
-    CarritoVista quitar(String hash, long lineaId) {
-        Carrito carrito = bloquear(hash);
+    CarritoVista quitar(Propietario propietario, long lineaId) {
+        Carrito carrito = bloquear(propietario);
         carrito.quitar(carrito.linea(lineaId).orElseThrow(CarritoServicio::lineaNoEncontrada));
+        carrito.tocar();
         em.flush();
         return vista(carrito);
     }
 
     /** Aplica un cambio a una línea del carrito del propietario, con la fila del carrito bloqueada. */
-    private CarritoVista cambiar(String hash, long lineaId, Consumer<LineaCarrito> cambio) {
-        Carrito carrito = bloquear(hash);
+    private CarritoVista cambiar(Propietario propietario, long lineaId, Consumer<LineaCarrito> cambio) {
+        Carrito carrito = bloquear(propietario);
         cambio.accept(carrito.linea(lineaId).orElseThrow(CarritoServicio::lineaNoEncontrada));
+        carrito.tocar();
         em.flush();
         return vista(carrito);
     }
 
     /** Bloquea el carrito del propietario; si no tiene, ninguna línea es suya (RULE-022). */
-    Carrito bloquear(String hash) {
-        return carritos.bloquear(hash).orElseThrow(CarritoServicio::lineaNoEncontrada);
+    Carrito bloquear(Propietario propietario) {
+        descartarSiCaducado(propietario);
+        return carritos.bloquear(propietario).orElseThrow(CarritoServicio::lineaNoEncontrada);
     }
 
     static int sinPasarDelMaximo(int cantidad) {

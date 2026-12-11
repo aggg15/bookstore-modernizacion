@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.HexFormat;
@@ -18,9 +19,9 @@ import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Component;
 
 /**
- * Cookie de sesión {@code CARRITO} que identifica al propietario del carrito (research.md R3, FR-013).
- * El valor es un token aleatorio de 256 bits; la base de datos solo guarda su SHA-256. Sin
- * {@code Max-Age}: el navegador la borra al cerrarse. 004 la hará duradera.
+ * Cookie {@code CARRITO} que identifica al visitante dueño del carrito (research.md R3 de 003, FR-013).
+ * El valor es un token aleatorio de 256 bits; la base de datos solo guarda su SHA-256. En 004 dura lo
+ * mismo que el carrito de visitante (30 días, FR-001 a FR-003) y se reemite en cada cambio (research R1).
  */
 @Component
 class CookieCarrito {
@@ -30,9 +31,12 @@ class CookieCarrito {
     private static final SecureRandom AZAR = new SecureRandom();
 
     private final boolean segura;
+    private final Duration duracion;
 
-    CookieCarrito(@Value("${bookstore.carrito.cookie-segura:false}") boolean segura) {
+    CookieCarrito(@Value("${bookstore.carrito.cookie-segura:false}") boolean segura,
+            @Value("${bookstore.carrito.caducidad-visitante:P30D}") Duration duracion) {
         this.segura = segura;
+        this.duracion = duracion;
     }
 
     /** El token de la petición, si viene y tiene el formato esperado; si no, se trata como ausente. */
@@ -55,12 +59,23 @@ class CookieCarrito {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
+    /** Envía la cookie con la duración completa: cada cambio vuelve a contar los 30 días (FR-003). */
     void escribir(HttpServletResponse respuesta, String token) {
-        ResponseCookie cookie = ResponseCookie.from(NOMBRE, token)
+        enviar(respuesta, token, duracion);
+    }
+
+    /** Caduca la cookie: al iniciar sesión (el carrito pasa a la cuenta) y al cerrarla (research R6, R7). */
+    void borrar(HttpServletResponse respuesta) {
+        enviar(respuesta, "", Duration.ZERO);
+    }
+
+    private void enviar(HttpServletResponse respuesta, String valor, Duration maxAge) {
+        ResponseCookie cookie = ResponseCookie.from(NOMBRE, valor)
                 .httpOnly(true)
                 .secure(segura)
                 .sameSite("Lax")
                 .path("/api")
+                .maxAge(maxAge)
                 .build();
         respuesta.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
