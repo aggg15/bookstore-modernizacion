@@ -519,8 +519,8 @@ Otras comprobaciones:
   - solo hashes de 64 caracteres;
   - tiempos medios de 5–7 ms por operación (SC-002 pide menos de 1 s).
 - **Interfaz** (`abcb5-ua`):
-  - **Vitest:** `AnadirAlCarrito.test.tsx` (4 pruebas), `IndicadorCarrito.test.tsx` (5) y
-    `carrito.test.ts` (2).
+  - **Vitest:** `AnadirAlCarrito.test.tsx` (6 pruebas), `IndicadorCarrito.test.tsx` (5) y
+    `carrito.test.ts` (8, una de ellas de T042).
   - **`e2e/carrito.spec.ts`**, contra la pila en 375, 768 y 1280 px con axe (SC-006):
     - «RULE-004 RULE-005 el carrito muestra líneas y total»;
     - «RULE-021 «+», «−», escribir y quitar»;
@@ -593,7 +593,7 @@ Otras comprobaciones:
 | `db` | `postgres:18.7-alpine3.25` | `pg_isready` | Volumen con nombre; nunca publica su puerto |
 | `backend` | `backend/Dockerfile` (Temurin 25, sin root) | `GET /actuator/health` | Flyway crea el esquema y carga los datos al arrancar |
 | `frontend` | `frontend/Dockerfile` (Next.js `standalone`, sin root) | `GET /salud` | Habla con el backend por la red interna |
-| `proxy` | `nginxinc/nginx-unprivileged:1.30.6` | `GET /salud-proxy` | `/api` va al backend y el resto al frontend; puerto `PUERTO_WEB` |
+| `proxy` | `nginxinc/nginx-unprivileged:1.30.6-alpine3.24` | `GET /salud-proxy` | `/api` va al backend y el resto al frontend; puerto `PUERTO_WEB` |
 
 Cada servicio espera a que el anterior esté sano (`depends_on: condition: service_healthy`). Así,
 `docker compose up -d --build --wait` solo termina cuando la aplicación responde.
