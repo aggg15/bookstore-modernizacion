@@ -503,6 +503,38 @@ se es responsable y revisiones hechas al compañero.
 
 <!-- Valoración del plugin y de Spec Kit, limitaciones y uso responsable de la IA. -->
 
+**Valoración de `aggg15`** (001, 003, empaquetado y revisiones):
+
+- **El plugin acierta en lo estructural y se equivoca en los detalles que importan.**
+  - En la revisión de §2.3 se confirmaron 13 reglas P0 y hubo que corregir 3. Las correcciones solo
+    aparecieron al leer el descriptor y ejecutar el legacy.
+  - En 003, la revisión humana encontró conductas que ninguna regla decía en voz alta: el legacy acepta
+    las cantidades 0 y −3 y multiplica sin redondear (110,31 €). En la especificación pasaron a ser
+    cambios intencionados (FR-003 y D06), no copias del defecto.
+- **Spec Kit funciona mejor con contratos que con conversaciones.**
+  - En 003, el contrato OpenAPI y `guia-interfaz.md` permitieron dividir las tareas en dos pistas
+    paralelas (`reparto.md`): la interfaz se integró (#25) contra una API ya probada, sin cambiar el
+    contrato.
+  - La desviación también enseña algo: `/speckit-analyze` se ejecutó después del backend, y sus
+    hallazgos obligaron a retocar FR y contrato con el código ya hecho (4.3). Ejecutarlo antes de
+    implementar habría sido más barato.
+- **Los fallos que se escaparon eran de comprobar lo que no se entrega.**
+  - Las pruebas con `csrf()` pasaban solas y rompían las del carrito al juntarse (001 → 003 → 002).
+  - La comprobación del historial del script de los zip miraba el clon, no el zip, y en Windows el zip
+    salía sin `.git` (#27).
+  - El filtro de redirección de 004 pasaba sus pruebas, pero el navegador salía de la tienda con
+    `/<TAB>/` (#30).
+
+  Los tres los encontró la revisión cruzada, ejecutando contra el artefacto real: la pila completa,
+  el zip generado y el navegador.
+- **Uso responsable de la IA.**
+  - El agente propuso, redactó y ejecutó; las decisiones las tomaron las personas: aprobar, integrar,
+    el reparto y los cambios intencionados.
+  - Cada revisión lleva escritas las pruebas que se ejecutaron de verdad y la firma «a petición de»
+    quien la pidió.
+  - Cuando el agente se equivocó (un README hecho sobre una tarea de `abcb5-ua`, una prueba que no
+    cargaba las funciones en el bash de macOS), se dijo en la PR y se corrigió antes de integrar.
+
 ## Anexos
 
 ### A. Prompts más relevantes
