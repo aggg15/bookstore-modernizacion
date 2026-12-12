@@ -7,6 +7,7 @@ import { Vacio } from "@/components/estado/Vacio";
 import Link from "next/link";
 import { ErrorApi } from "@/lib/api";
 import { type Carrito, obtenerCarrito, textoDeError } from "@/lib/carrito";
+import { EVENTO_SESION } from "@/lib/sesion";
 import type { Operar } from "./LineaCarrito";
 import { ResumenCarrito } from "./ResumenCarrito";
 import { TablaCarrito } from "./TablaCarrito";
@@ -30,9 +31,13 @@ export function CarritoPagina() {
 
   useEffect(() => {
     let vigente = true;
-    void pedir().then((nuevo) => vigente && setEstado(nuevo));
+    const recargar = () => void pedir().then((nuevo) => vigente && setEstado(nuevo));
+    recargar();
+    // Al iniciar o cerrar sesión cambia el dueño del carrito (004): se vuelve a pedir.
+    window.addEventListener(EVENTO_SESION, recargar);
     return () => {
       vigente = false;
+      window.removeEventListener(EVENTO_SESION, recargar);
     };
   }, [pedir]);
 

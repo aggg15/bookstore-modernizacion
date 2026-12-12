@@ -1,5 +1,7 @@
 package bookstore.comun.seguridad;
 
+import bookstore.comun.identidad.FiltroSesion;
+import bookstore.comun.identidad.Sesiones;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -9,11 +11,13 @@ import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
+import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
 
 /**
  * Denegación por defecto (constitución V, research.md R7). Están abiertas las lecturas del catálogo
- * (001, RULE-017) y las operaciones del carrito del visitante (003); todo lo demás se rechaza. La
- * identidad (inicio de sesión) llega con 004.
+ * (001, RULE-017), las operaciones del carrito (003) y la sesión del cliente (004); todo lo demás se
+ * rechaza. La sesión la pone {@link FiltroSesion} a partir de la cookie {@code SESION} (D16).
  * CSRF con la cookie {@code XSRF-TOKEN} y la cabecera {@code X-XSRF-TOKEN} (D08), que usa el frontend.
  */
 @Configuration(proxyBeanMethods = false)
@@ -24,7 +28,7 @@ public class ConfiguracionSeguridad {
             "detail":"No tienes permiso para esta operación."}""";
 
     @Bean
-    SecurityFilterChain cadenaSeguridad(HttpSecurity http) throws Exception {
+    SecurityFilterChain cadenaSeguridad(HttpSecurity http, Sesiones sesiones) throws Exception {
         return http
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(HttpMethod.GET, "/api/catalogo/**").permitAll()
@@ -35,12 +39,21 @@ public class ConfiguracionSeguridad {
                                 "/api/carrito/lineas/{lineaId}/decremento").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/api/carrito/lineas/{lineaId}/cantidad").permitAll()
                         .requestMatchers(HttpMethod.DELETE, "/api/carrito/lineas/{lineaId}").permitAll()
+                        // Sesión del cliente (004, contracts/sesion.openapi.yaml).
+                        .requestMatchers(HttpMethod.GET, "/api/sesion").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/sesion").permitAll()
+                        .requestMatchers(HttpMethod.DELETE, "/api/sesion").permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health", "/v3/api-docs/**",
                                 "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .anyRequest().denyAll())
                 .csrf(c -> c.spa())
+                .addFilterBefore(new FiltroSesion(sesiones), AnonymousAuthenticationFilter.class)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                // El contexto de la sesión de 004 vive solo en la petición (FiltroSesion). Sin esto, la
+                // gestión de sesiones lo tomaría por un inicio de sesión nuevo en cada petición y rotaría
+                // el token CSRF cada vez (FR-012).
+                .securityContext(c -> c.securityContextRepository(new RequestAttributeSecurityContextRepository()))
                 .formLogin(f -> f.disable())
                 .httpBasic(b -> b.disable())
                 .logout(l -> l.disable())

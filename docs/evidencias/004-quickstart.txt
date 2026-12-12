@@ -1,0 +1,68 @@
+# 004 · quickstart contra la pila desechable (docker compose -p bs-ana, PUERTO_WEB=18040)
+# Fecha: 2026-12-10T18:16Z. La contraseña de las cuentas de prueba no se muestra (D17).
+
+## Historia 1 · el carrito del visitante sigue ahí (FR-001–FR-003)
+$ GET /api/carrito   # visitante nuevo
+Set-Cookie: CARRITO=<token>; Path=/api; Max-Age=2592000; Expires=Sat, 09 Jan 2027 18:16:11 GMT; HttpOnly; SameSite=Lax
+$ POST /api/carrito/lineas {libroId:2,cantidad:1}
+líneas [(2, 1)] | unidades 1 | total 63.08
+$ GET /api/carrito solo con la cookie CARRITO (navegador cerrado y vuelto a abrir)
+líneas [(2, 1)] | unidades 1 | total 63.08
+
+## Historia 2 · iniciar sesión y combinar (FR-005–FR-008)
+# Antes: la cuenta cliente7 tiene el libro 1 × 2, añadido desde otro navegador.
+líneas [(1, 2)] | unidades 2 | total 53.34
+$ POST /api/sesion {usuario:cliente7, contrasena:<incorrecta>}
+{"detail":"Revisa el usuario y la contraseña e inténtalo de nuevo.","status":401,"title":"Usuario o contraseña incorrectos"} -> 401
+$ GET /api/carrito   # el carrito de visitante no ha cambiado
+líneas [(2, 1)] | unidades 1 | total 63.08
+$ POST /api/sesion {usuario:cliente7, contrasena:<correcta>}
+usuario cliente7 | líneas [(1, 2), (2, 1)] | total 116.42 | avisos []
+tiempo de iniciar sesión y combinar (SC-005, menos de 2 s): 0.128274 s
+$ cookies del navegador tras iniciar sesión
+SESION (cookie de sesión del navegador)
+XSRF-TOKEN (cookie de sesión del navegador)
+# CARRITO ya no está: se caducó al pasar su carrito a la cuenta.
+$ GET /api/sesion
+{"usuario":"cliente7"}
+$ GET /api/carrito   # el de la cuenta
+líneas [(1, 2), (2, 1)] | unidades 3 | total 116.42
+
+## Historia 3 · cerrar sesión (FR-009)
+$ DELETE /api/sesion
+-> 204
+$ GET /api/sesion
+{"usuario":null}
+$ GET /api/carrito   # visitante nuevo
+líneas [] | unidades 0 | total 0.00
+
+## FR-014 · ninguna operación de pedido en /v3/api-docs (T029)
+rutas: /api/carrito, /api/carrito/lineas, /api/carrito/lineas/{lineaId}, /api/carrito/lineas/{lineaId}/cantidad, /api/carrito/lineas/{lineaId}/decremento, /api/carrito/lineas/{lineaId}/incremento, /api/catalogo/categorias, /api/catalogo/categorias/{categoriaId}, /api/catalogo/categorias/{categoriaId}/libros, /api/catalogo/destacados, /api/catalogo/libros, /api/catalogo/libros/{libroId}, /api/catalogo/libros/{libroId}/comentarios, /api/catalogo/libros/{libroId}/resenas, /api/sesion
+rutas con «pedido»: []
+
+## Historia 1 · caducidad a los 30 días sin cambios (FR-003; quickstart §2.4)
+líneas [(1, 2)] | total 53.34
+$ update carrito set actualizado_en = now() - interval '31 days' where propietario_hash = '<sha256 de la cookie>'
+filas: 159
+$ GET /api/carrito
+líneas [] | total 0.00
+carritos con ese hash en la base de datos: 0
+
+## Historia 3 · 30 minutos sin actividad (FR-009; quickstart §4.3)
+$ GET /api/sesion
+{"usuario":"cliente8"}
+$ update sesion set ultimo_uso = now() - interval '31 minutes' where usuario_id = (select id from usuario where nombre_usuario = 'cliente8')
+$ GET /api/sesion
+{"usuario":null}
+
+## SC-007 · contraseñas guardadas
+$ select nombre_usuario, left(contrasena_hash, 12) from usuario order by id
+cliente1 {bcrypt}$2a$…
+cliente2 {bcrypt}$2a$…
+cliente3 {bcrypt}$2a$…
+cliente4 {bcrypt}$2a$…
+cliente5 {bcrypt}$2a$…
+cliente6 {bcrypt}$2a$…
+cliente7 {bcrypt}$2a$…
+cliente8 {bcrypt}$2a$…
+cliente9 {bcrypt}$2a$…
