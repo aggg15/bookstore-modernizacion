@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.validation.method.ParameterErrors;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
@@ -51,6 +52,13 @@ public class ManejadorErrores extends ResponseEntityExceptionHandler {
         return problema;
     }
 
+    @ExceptionHandler(SesionNecesaria.class)
+    ProblemDetail sesionNecesaria(SesionNecesaria e) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, e.getMessage());
+        problema.setTitle("Inicia sesión para continuar");
+        return problema;
+    }
+
     @ExceptionHandler(ParametroNoValido.class)
     ProblemDetail parametroNoValido(ParametroNoValido e) {
         return noValidos(List.of(error(e.campo(), e.getMessage())));
@@ -68,9 +76,12 @@ public class ManejadorErrores extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleHandlerMethodValidationException(
             HandlerMethodValidationException e, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        // Un cuerpo validado (@Valid) informa de sus campos; un parámetro suelto, de su nombre.
         List<Map<String, String>> errores = e.getParameterValidationResults().stream()
-                .flatMap(r -> r.getResolvableErrors().stream()
-                        .map(err -> error(r.getMethodParameter().getParameterName(), err.getDefaultMessage())))
+                .flatMap(r -> r instanceof ParameterErrors cuerpo
+                        ? cuerpo.getFieldErrors().stream().map(err -> error(err.getField(), err.getDefaultMessage()))
+                        : r.getResolvableErrors().stream()
+                                .map(err -> error(r.getMethodParameter().getParameterName(), err.getDefaultMessage())))
                 .toList();
         return ResponseEntity.badRequest().body(noValidos(errores));
     }
