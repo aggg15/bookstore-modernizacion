@@ -182,13 +182,34 @@ Otras comprobaciones:
   calcula la `CalculadoraPrecios` de 001, ampliada con `ahorro()`.
 - **API:** `contracts/ficha-libro.openapi.yaml`.
   - Tres lecturas públicas: ficha, comentarios (10 por página) y reseñas (5 por página).
-  - Comentar y valorar (historia 3) esperan a la identidad de 004.
+  - Dos escrituras de la historia 3: `crearComentario` (`POST …/comentarios`, 201) y `valorarLibro`
+    (`PUT …/valoracion`, devuelve la media nueva). Usan la sesión de 004 (D16).
   - No existe ninguna operación de escritura sobre reseñas.
+- **Historia 3, comentar y valorar** (rama `002-historia-3`, #31):
+  - **Sin migración propia:** las FK de `valoracion` y `comentario` a `usuario` van en V30 de 004 (D19),
+    porque la tabla `usuario` nace allí.
+  - **Sesión en el servidor:** las dos rutas están en `permitAll`, y el controlador exige el `Cliente` de
+    la sesión en cada petición. Sin sesión responde 401 «Inicia sesión para continuar», y sin token CSRF
+    responde 403. Con `authenticated()`, el punto de entrada común habría respondido 403, y el contrato
+    pide 401.
+  - **Escrituras con SQL directo** (`FichaEscrituras`), como las lecturas:
+    - el comentario guarda `now()` del servidor y el autor;
+    - el voto es un `insert … on conflict (libro_id, usuario_id) do update`, es decir, un voto por
+      cliente que se puede cambiar (RULE-006).
+  - **Interfaz:** `ParticipacionLibro` pregunta por la sesión desde el navegador, porque la cookie es
+    `HttpOnly`.
+    - **Visitante:** ve «Inicia sesión para comentar o valorar», que vuelve a la ficha.
+    - **Cliente:** ve `FormularioValoracion` (radios 1–5 en un `fieldset`) y `FormularioComentario`
+      (1–10.000 caracteres).
+    - **Resultado:** se anuncia con `role="status"` y los errores con `role="alert"`.
 - **Cambios intencionados** (detalle en `spec.md`):
   - el ahorro se muestra (RULE-002);
   - el descuento se muestra como porcentaje y los importes en formato español (RULE-026);
   - nadie edita ni borra reseñas, tampoco el administrador, y lo rechaza el servidor (RULE-018);
-  - comentar y valorar exigen sesión en el servidor (RULE-010, pendiente de 004);
+  - comentar y valorar exigen sesión en el servidor (RULE-010), y se guarda el autor del comentario,
+    que no se publica (RULE-012);
+  - la media es la de todos los votos, uno por cliente, y no la semisuma con la nota anterior del
+    legacy (RULE-006); el valor de 1 a 5 se valida en el servidor (RULE-011);
   - **textos legibles:** la semilla guarda los saltos de línea como el texto «\n» y algunos caracteres
     como códigos de Windows-1252, Latin-1 o Mac Roman («\92s», «Vel\87squez»), y el legacy los
     muestra tal cual. V11 los convierte en 141 textos; títulos, autores y categorías no los tienen.
@@ -231,8 +252,72 @@ Otras comprobaciones:
   - carrito sin cuenta (RULE-010);
   - carrito guardado en la base de datos (RULE-022);
   - total 0,00 € con el carrito vacío (RULE-005).
-- **Interfaz** (`abcb5-ua`, pendiente): página `/carrito`, indicador «Mi carrito (N)» y
-  `AnadirAlCarrito` en la ficha (`specs/003-carrito-articulos/guia-interfaz.md`).
+- **Interfaz** (`abcb5-ua`, según `specs/003-carrito-articulos/guia-interfaz.md` y `reparto.md`):
+  - `lib/carrito.ts`: el cliente de la API, con los tipos del contrato. Pide el token CSRF antes de la
+    primera escritura y emite un evento al cambiar el carrito.
+  - **Página `/carrito`:** tabla con las líneas en orden de alta. Cada línea tiene «−», «+», un campo de
+    cantidad (1–99) y «Quitar». Los importes y el total vienen siempre del servidor, y el carrito vacío
+    muestra 0,00 € y un enlace al catálogo.
+  - **Indicador «Mi carrito (N)»** en la cabecera: solo aparece con líneas y cuenta unidades
+    (RULE-029).
+  - **`AnadirAlCarrito`:** cantidad inicial 1 y botón bloqueado mientras se envía. Se coloca en el hueco
+    que deja la ficha de 002 junto al precio (FR-011 de 002, T042, #29).
+  - **Accesibilidad:** cada botón nombra su libro («Añadir una unidad de …»), y los cambios se anuncian
+    con `role="status"`.
+
+### 3.4. 004 · Carrito persistente e identidad mínima (`abcb5-ua`)
+
+- **Decisiones:**
+  - **D13**, frontera con 003: 004 hace duradero el identificador del visitante y añade la caducidad,
+    la cuenta y la combinación.
+  - **D14** (P03), caducidad: el carrito de visitante caduca a los 30 días sin cambios, y el de una
+    cuenta no caduca.
+  - **D15** (P05): las cuentas del legacy no se migran.
+  - **D16–D20**, tomadas al planificar (`docs/decisiones.md`):
+    - **D16:** sesión propia con la cookie `SESION` y su SHA-256 en la tabla `sesion`. Es coherente con
+      la API `STATELESS` y con la cookie `CARRITO`.
+    - **D17:** cuentas de prueba `cliente1`–`cliente9` creadas al arrancar desde variables de entorno,
+      con bcrypt.
+    - **D18:** la identidad vive en `bookstore.comun.identidad`, porque no es un tercer módulo.
+    - **D19:** las FK de las valoraciones y los comentarios de 002 van en V30.
+    - **D20** (cierra P02): no hay «Confirmar pedido», porque los pedidos quedan fuera de alcance.
+- **Modelo** (V30):
+  - tablas `usuario` (hash bcrypt, intentos fallidos, bloqueo) y `sesion` (SHA-256 del token y
+    `ultimo_uso`);
+  - `carrito` pasa a tener exactamente un dueño: `propietario_hash` o `usuario_id`, con
+    `check ((propietario_hash is null) <> (usuario_id is null))`, más `actualizado_en`.
+  - En el código, el dueño es un tipo cerrado, `Propietario = Visitante(hash) | Cuenta(usuarioId)`.
+- **Sesión:**
+  - **Cookie `SESION`:** `HttpOnly`, `SameSite=Lax`, `Path=/api`, sin `Max-Age`, así que se pierde al
+    cerrar el navegador.
+  - **Inactividad:** 30 minutos, que se comprueban y renuevan en la misma sentencia SQL.
+  - **Inicio de sesión:**
+    - una sola respuesta 401 «Usuario o contraseña incorrectos»;
+    - bloqueo de 15 minutos tras 5 fallos;
+    - un bcrypt de relleno con usuarios inexistentes, para que el tiempo no delate qué cuentas existen.
+  - **Cierre de sesión:** borra la sesión y deja el navegador como un visitante nuevo. Corrige el
+    defecto de RULE-022: en el legacy, el siguiente usuario veía el carrito anterior.
+- **Combinación al iniciar sesión** (RULE-019, `CombinacionCarritos`):
+  - bloquea primero el carrito de la cuenta y después el del visitante, siempre en ese orden para evitar
+    interbloqueos;
+  - suma las cantidades y conserva el precio de la cuenta;
+  - si una línea pasa de 99, la deja en 99 con un aviso;
+  - con 50 líneas, las sobrantes no entran y se avisa;
+  - por último, borra el carrito del visitante.
+- **Caducidad:** la cookie `CARRITO` dura 30 días y se reemite en cada cambio. Un carrito de visitante
+  caducado se borra al acceder a él y, además, cada hora con `@Scheduled`.
+- **API:** `contracts/sesion.openapi.yaml`, con `GET`, `POST` y `DELETE /api/sesion`. El carrito sigue en
+  `contracts/carrito.openapi.yaml` de 003; ahora es el de la cuenta cuando hay sesión.
+- **Interfaz:**
+  - `/iniciar-sesion` (`noindex`) vuelve a la página de partida; solo se aceptan rutas internas
+    (`destinoSeguro`);
+  - la cabecera muestra «Hola, clienteN» y «Cerrar sesión»;
+  - los avisos de la combinación se muestran con `role="status"`.
+- **Cambios intencionados** (detalle en `spec.md`):
+  - el carrito sobrevive al cierre del navegador (RULE-022);
+  - el carrito es de la cuenta y no de la sesión HTTP (RULE-019);
+  - cerrar sesión deja un visitante nuevo;
+  - las contraseñas se guardan con bcrypt y no en claro, porque las cuentas del legacy no se migran.
 
 ## 4. Implementación
 
@@ -266,9 +351,12 @@ Otras comprobaciones:
 | `/speckit-tasks` y `/speckit-analyze` | `a48823a` | 33 tareas; sin hallazgos CRITICAL ni HIGH |
 | Ajustes a 001 | `7845003`, `f48890a`, `74c0df5` | D06, D07, paquete `bookstore`, id no numérico → 400; revisión de `aggg15` |
 | Pruebas antes de implementar | `55b4791`, `e5d7cb2`, `a4f18c5` | RULE-014, RULE-001/002/026, ficha, listados, RULE-018 y textos legibles |
-| Implementación | `53cc4e7` (V10 y ahorro), `22ca280` (API), `6e7f49f` (V11), `96df9f8` (pantalla) | Historias 1 y 2 |
+| Implementación | `53cc4e7` (V10 y ahorro), `22ca280` (API), `6e7f49f` (V11), `96df9f8` (pantalla) | Historias 1 y 2; integradas en `main` con la etiqueta `002-implementada` (#18) |
+| Historia 3: pruebas | `bc624fd`, `55800cd`, `a6ad9c9` | `test(002)` antes de la implementación: RULE-010 (401 sin sesión y 403 sin CSRF), RULE-006, RULE-011, RULE-012 y el contrato |
+| Historia 3: implementación | `b55fbeb` (API), `0f0ae7d` (formularios), `de69d2a` (trazabilidad y evidencias) | Sobre la identidad de 004 (#31, apilada sobre #30) |
 
-- La historia 3 (comentar y valorar, T024–T029) espera a la identidad mínima de 004.
+- La historia 3 (T024–T029) se hizo cuando existió la identidad mínima de 004. No añade migraciones:
+  las FK a `usuario` van en V30 (D19).
 - La pantalla deja el precio de venta arriba, visible sin desplazarse en 375 px (SC-005). Tiene dos
   paginaciones independientes (`?comentarios=N` y `?resenas=N`).
 - **Incidencias:**
@@ -279,6 +367,11 @@ Otras comprobaciones:
     intencionado.
   - Una prueba esperaba «Velázquez», pero el texto original escribe «Velásquez». Se corrigió la prueba,
     no el dato.
+  - **Historia 3:** el error de un texto vacío salía con el campo `nuevo`, el nombre del parámetro, en
+    lugar de `texto`. La causa es que el controlador tiene restricciones en la ruta, así que Spring
+    valida por método y no por cuerpo. `ManejadorErrores` toma ahora los campos del cuerpo validado.
+  - **Historia 3:** la prueba de la fecha del servidor comparaba un `Timestamp` de JDBC con un
+    `Instant`. Se compara en SQL (`creado_en > ?`).
 
 ### 4.3. 003 · Carrito
 
@@ -291,7 +384,8 @@ Otras comprobaciones:
 | Backend: pruebas (`aggg15`) | `b70cbae`, `4d08468`, `8b1c07a` | Cada commit de pruebas va antes de la implementación que las satisface |
 | Backend: implementación (`aggg15`) | `00270a7`, `f10d128`, `f59d16c`, `906d224`, `e4888ee`, `c56b8b4`, `e1c8e41`, `970a172`, `5e3e97b`, `904be50`, `2e87588`, `29f0ccf`, `075d5e3` | Un commit por tarea (T002–T029) |
 | `/speckit-analyze` | `4ad1bd2`, `4981a30` | Sin críticos; 5 hallazgos resueltos (D13 incluida) y 1 anotado: el orden del análisis |
-| Interfaz (`abcb5-ua`) | pendiente | Rama `003-frontend-carrito`, con PR hacia `003-carrito-articulos` |
+| Interfaz (`abcb5-ua`) | Pruebas `9a1360d`, `1a66d3c`, `d041da5`; implementación `764c04b`, `7f2dfce`, `75f4875`, `c6febaa`, `5c82112`, `658b6ba` (#25) | Rama `003-frontend-carrito`, integrada en `003-carrito-articulos` por `aggg15` |
+| «Añadir al carrito» en la ficha (`abcb5-ua`) | `8c55623` (prueba), `7979f76`, `6b0c0b0` (#29) | T042, cuando 002 estuvo en `main` |
 
 - **Desviación de proceso:** `/speckit-analyze` se ejecutó después de implementar el backend, no antes,
   para que la interfaz pudiera empezar contra una API ya probada. El orden «prueba antes que
@@ -303,6 +397,39 @@ Otras comprobaciones:
   `X-XSRF-TOKEN`.
 - **Incidencia:** `char(64)` no pasa la validación de esquema de Hibernate si se mapea como `varchar`;
   se declaró el tipo JDBC `CHAR`.
+
+### 4.4. 004 · Carrito persistente (`abcb5-ua`)
+
+| Paso | Commits | Notas |
+|---|---|---|
+| `/speckit-specify` | `5d78c8c`, `61210e1` | FR con su RULE; P02, P03 y P05 abiertas |
+| `/speckit-clarify` | `8ab6924` (etiqueta `004-clarify`), `4181af1` | Caducidad de 30 días, solo cuentas de prueba, suma con el precio de la cuenta, sesión de 30 minutos y vuelta a la página → D14 y D15 |
+| `/speckit-plan` | `c873627`, `d90892f` | R1–R11, modelo de datos, contrato de sesión y guía de validación; D16–D19 |
+| `/speckit-tasks` | `a8e30a1` | 33 tareas; las pruebas de RULE-019 y RULE-022 antes de su implementación |
+| `/speckit-analyze` | `c09ced3`, `52f31b2` | Antes de implementar y sin críticos; F1, U1 y C1 aplicados |
+| Base | `37cae07`, `fe829f5`, `e1625c3`, `38217f5` | Variables, V30, cuentas de prueba y refactorización del carrito a `Propietario` |
+| Pruebas antes de implementar | `a26207c`, `9b4847c`, `9cfb956`, `98bedd2`, `3ffd825`, `3456f9f`, `047830b` | Cada `test(004)` precede al `feat(004)` que lo satisface |
+| Implementación | `10d96af` (caducidad), `3f3c37f` (sesión), `ad6f607` (combinación), `8b77ecb` (cerrar sesión), `70d87b4` (interfaz), `efba182` (CSRF) | T009–T027 |
+| Cierre | `ef945e6`, `a620600` | Trazabilidad, evidencias y D20; PR #30 |
+
+- **Incidencia, el token CSRF rotaba en cada petición con sesión.**
+  - **Causa:** con `STATELESS`, el `SessionManagementFilter` de Spring Security 7.2 usa un repositorio
+    de contexto nulo. Por eso trata cada petición autenticada por un filtro como un inicio de sesión
+    nuevo y llama a la estrategia de CSRF, que cambia el token.
+  - **Síntoma:** dos peticiones seguidas del navegador fallaban con 403.
+  - **Solución:** se escribió primero la prueba (`047830b`, «FR-012 con sesión, el token CSRF no cambia
+    en cada petición»). Después, el contexto se guarda por petición (`RequestAttributeSecurityContextRepository`)
+    y `FiltroSesion` lo registra (`efba182`).
+- **Incidencia:** `AislamientoCarritoIT` de 003 comprobaba que la cookie `CARRITO` no tenía `Max-Age`.
+  Ahora dura 30 días, así que se actualizó citando D13: es un cambio intencionado de 004, no una
+  regresión.
+- **Incidencia:** la prueba del límite de 50 líneas veía una entidad desfasada, porque las pruebas
+  MockMvc comparten el `EntityManager` con su transacción. Las 50 líneas se preparan por la API
+  (`223d9ba`).
+- **Incidencia:** con la pila cargada, el recorrido de combinar superaba el tiempo por defecto de
+  Playwright. Se marcó `test.slow()` (`6189f5d`).
+- **Incidencia:** los avisos de la combinación dejaban un `role="status"` vacío que confundía al
+  recorrido de 001. Ahora solo se pinta cuando hay avisos (`e0f0699`).
 
 ## 5. Pruebas
 
@@ -338,8 +465,21 @@ Otras comprobaciones:
   - `TextosLegiblesIT` (V11).
 - **Frontend:** `formato.test.ts` (RULE-026) y `fecha.test.ts`. `e2e/ficha-libro.spec.ts` tiene 6
   recorridos × 3 anchos contra la pila completa, con axe y capturas.
-- **Reglas P0 de 002:** 5 de 6 tienen prueba (RULE-001, RULE-013, RULE-014, RULE-018 y RULE-026).
-  RULE-010 espera a la historia 3. La tabla completa está en `docs/trazabilidad.md`.
+- **Historia 3** (rama `002-historia-3`; `./mvnw verify` con 17 pruebas unitarias y 148 de integración
+  en verde):
+  - **Backend:**
+    - `PermisosFichaIT` («RULE-010 sin sesión no se puede comentar ni valorar, aunque se llame
+      directamente a la API», «RULE-010 con sesión pero sin token CSRF…»);
+    - `ComentariosValoracionesIT` (7 pruebas de RULE-012, RULE-011 y RULE-006: 4.0; 4 y 1 dan 2.5;
+      4 y luego 2 dan 2.0 con un voto);
+    - `ContratoOpenApiIT` (`crearComentario` y `valorarLibro`).
+  - **Frontend:** 11 pruebas Vitest de `FormularioComentario`, `FormularioValoracion` y
+    `ParticipacionLibro`, con 60 en total.
+  - **Recorridos e2e:** «RULE-010 un visitante ve la invitación…» y «RULE-012 RULE-006 un cliente comenta
+    y valora el libro», en los tres anchos con axe. Contra la pila: 81 pasan y 6 se omiten.
+  - **Escenarios con `curl`:** en `docs/evidencias/002-pruebas.txt`.
+- **Reglas P0 de 002:** las 6 tienen prueba (RULE-001, RULE-010, RULE-013, RULE-014, RULE-018 y
+  RULE-026). La tabla completa está en `docs/trazabilidad.md`.
 - **Comparación con el legacy:** `docs/evidencias/002-comparar-legacy.py` recorre los 60 libros en el
   legacy en ejecución y en la pila nueva. Coinciden **60 de 60** en precio de lista, descuento, precio
   de venta, categoría y recuentos de comentarios y reseñas, incluidos 63,075 → 63,08 y 55,1544 → 55,15.
@@ -378,13 +518,107 @@ Otras comprobaciones:
   - ninguna línea duplicada en la base de datos;
   - solo hashes de 64 caracteres;
   - tiempos medios de 5–7 ms por operación (SC-002 pide menos de 1 s).
-- **Interfaz** (`abcb5-ua`, pendiente): Vitest y el recorrido Playwright con axe en 375, 768 y 1280 px
-  (SC-006).
+- **Interfaz** (`abcb5-ua`):
+  - **Vitest:** `AnadirAlCarrito.test.tsx` (6 pruebas), `IndicadorCarrito.test.tsx` (5) y
+    `carrito.test.ts` (8, una de ellas de T042).
+  - **`e2e/carrito.spec.ts`**, contra la pila en 375, 768 y 1280 px con axe (SC-006):
+    - «RULE-004 RULE-005 el carrito muestra líneas y total»;
+    - «RULE-021 «+», «−», escribir y quitar»;
+    - «RULE-021 axe con los controles…»;
+    - «RULE-029 «Mi carrito» solo con líneas y con las unidades»;
+    - «RULE-005 carrito vacío con total 0,00 €».
+  - **T042** añade «RULE-019 añadir desde la ficha» en `ficha-libro.spec.ts` (#29).
+  - En la CI de `main` (`9d78ac5`), `carrito.spec.ts` pasa contra la pila de compose.
+
+### 5.4. 004 · Carrito persistente
+
+- **Backend:** `./mvnw verify` con 17 pruebas unitarias y 138 de integración en verde. Las de 004 son:
+  - `MigracionIdentidadIT` (6): esquema V30 y un carrito con un solo dueño;
+  - `AutenticacionIT` (8): bcrypt, respuesta única, bloqueo y CSRF estable;
+  - `PersistenciaVisitanteIT` (6): 30 días y caducidad;
+  - `CombinacionCarritosIT` (8): suma, precio de la cuenta, 99, 50 y avisos;
+  - `SesionCarritoIT` (9): cerrar sesión, inactividad y cambio de cuenta;
+  - `ConcurrenciaSesionIT` (1): dos inicios de sesión a la vez no duplican líneas;
+  - `ContratoSesionIT` (1).
+- **Frontend:** 49 pruebas Vitest, incluidas `sesion.test.ts` y `FormularioSesion.test.tsx`.
+- **Recorridos e2e:** `e2e/carrito-persistente.spec.ts`, en los tres anchos con axe, contra la pila con
+  75 pasan y 6 se omiten. Los tres recorridos son:
+  1. el carrito del visitante sigue ahí tras cerrar el navegador (RULE-022);
+  2. iniciar sesión combina y vuelve a la página (RULE-019);
+  3. cerrar sesión deja un visitante nuevo.
+- **Reglas P0 de 004:** RULE-019 y RULE-022 tienen prueba. RULE-010 la cubren 003 y la historia 3 de
+  002 (`docs/trazabilidad.md`).
+- **Ejecución real:** `docs/evidencias/004-quickstart.txt` recorre la guía contra la pila desechable.
+  Iniciar sesión y combinar tarda unos 0,13 s, y ninguna contraseña aparece en la salida. Hay además
+  `004-pruebas.txt` y las 8 capturas de `004-capturas/`.
+- **Comparación con el legacy:** en la revisión de §2.3 se comprobó en la aplicación en ejecución que
+  el carrito vivía en la sesión HTTP y que sobrevivía al «Logout». 004 cambia las dos cosas, como
+  cambios intencionados.
+
+### 5.5. Verificación integrada (F6, `abcb5-ua`)
+
+- **Recorrido cruzado** `e2e/recorrido-cruzado.spec.ts` (001 → 002 → 003 → 004), en los tres anchos con
+  axe y con las cuentas `cliente7`–`cliente9`:
+  1. buscar «Agile» y abrir su ficha (55,15 €);
+  2. añadir 2 unidades como visitante;
+  3. llegar al libro 2 por su categoría y añadir 1;
+  4. carrito de 173,38 €;
+  5. iniciar sesión: vuelve al carrito, que pasa a la cuenta;
+  6. cerrar sesión: el navegador queda como un visitante vacío;
+  7. volver a entrar: el carrito sigue ahí.
+
+  Contra la pila de la rama de F6, 87 recorridos pasan y 6 se omiten (los que solo se ejecutan con el
+  doble de la API).
+- **Comparación con el legacy en ejecución** (`docs/evidencias/f6-comparacion/`, con
+  `f6-comparar-legacy.py` y 8 capturas):
+  - los libros 1, 2 y 11 coinciden en precio de lista, descuento, venta y ahorro;
+  - en el carrito del libro 1 × 2, el libro 2 × 1 y el libro 11 × 2 coinciden el total (226,72) y dos
+    líneas, y la del libro 11 da 110,31 en el legacy y 110,30 en la nueva (D06);
+  - el propio legacy es incoherente: muestra 226,72 de total, pero sus líneas suman 226,73;
+  - las otras diferencias visibles están explicadas una a una en el `README.md` de la carpeta.
+
+  No se inició sesión en el legacy: su carrito se llena con la URL de `page4`, que no está protegida.
+- **Máquina limpia** (`docs/evidencias/f6-maquina-limpia.txt`):
+  - clon nuevo, `cp .env.example .env` y `docker compose up -d --build --wait`;
+  - 51 s, sin pasos manuales;
+  - 60 libros, 14 categorías, 69 autores y 9 cuentas de prueba;
+  - Playwright desde el mismo clon: 87 pasan.
 
 ## 6. Despliegue
 
-<!-- Servicios de Docker Compose, configuración por variables de entorno, migración de datos con Flyway
-     e instrucciones de arranque en una máquina limpia. -->
+`compose.yaml` levanta cuatro servicios en una red interna. Solo el proxy publica un puerto.
+
+| Servicio | Imagen | Salud | Notas |
+|---|---|---|---|
+| `db` | `postgres:18.7-alpine3.25` | `pg_isready` | Volumen con nombre; nunca publica su puerto |
+| `backend` | `backend/Dockerfile` (Temurin 25, sin root) | `GET /actuator/health` | Flyway crea el esquema y carga los datos al arrancar |
+| `frontend` | `frontend/Dockerfile` (Next.js `standalone`, sin root) | `GET /salud` | Habla con el backend por la red interna |
+| `proxy` | `nginxinc/nginx-unprivileged:1.30.6-alpine3.24` | `GET /salud-proxy` | `/api` va al backend y el resto al frontend; puerto `PUERTO_WEB` |
+
+Cada servicio espera a que el anterior esté sano (`depends_on: condition: service_healthy`). Así,
+`docker compose up -d --build --wait` solo termina cuando la aplicación responde.
+
+- **Configuración:** solo por variables de entorno. Solo se versiona `.env.example`; `.env` está en
+  `.gitignore` y la CI comprueba que no se sube ningún secreto.
+  - `POSTGRES_*` y `PUERTO_WEB`;
+  - `CARRITO_COOKIE_SEGURA` y `SESION_COOKIE_SEGURA`: `true` detrás de HTTPS;
+  - `CUENTAS_PRUEBA` y `CUENTAS_PRUEBA_CONTRASENA` (D17).
+- **Migración de datos:** con Flyway, en rangos por especificación.
+  - **001 (V1–V9):** esquema del catálogo y V2, generado desde `data.sql` del legacy por
+    `tools/generar-datos-catalogo.py`.
+  - **002 (V10–V19):** valoraciones, autor del comentario y V11 (textos legibles).
+  - **003 (V20–V29):** carrito.
+  - **004 (V30–V39):** identidad y dueño del carrito.
+
+  `MigracionCatalogoIT` comprueba en cada CI los recuentos: 60 libros, 14 categorías, 69 autores y 60
+  reseñas.
+- **Arranque en una máquina limpia:** clonar, `cp .env.example .env` y
+  `docker compose up -d --build --wait`. Solo hace falta Docker con Compose; no hacen falta JDK ni
+  Node.js. Se comprobó desde un clon nuevo (§5.5, `docs/evidencias/f6-maquina-limpia.txt`).
+- **CI** (`.github/workflows/`), en cada PR:
+  - la regla de oro (`legacy/` intacto, sin secretos, Spec Kit sin reinicializar);
+  - el backend con Testcontainers;
+  - el frontend: lint, tipos, Vitest y Playwright contra la pila de compose.
 
 ## 7. Planificación
 
@@ -392,8 +626,89 @@ Otras comprobaciones:
 
 ## 8. Conclusiones
 
-<!-- Valoración del plugin y de Spec Kit, limitaciones y uso responsable de la IA. -->
+<!-- Redacta `abcb5-ua`; `aggg15` puede añadir su valoración. -->
+
+- **El plugin `code-modernization`** dio en poco tiempo un mapa útil del sistema y una lista de reglas
+  con su cita en el código. Pero su salida es una hipótesis.
+  - En la revisión de las P0 (§2.3) hubo que corregir RULE-019 y RULE-022. El plugin decía que ningún
+    selector filtraba por `WROWNERID`, y sí lo hace.
+  - La «Corrección 3» de RULE-025 confundía la categoría padre con la relacionada.
+  - Sin ejecutar el legacy, esas reglas habrían llegado erróneas a las especificaciones.
+- **Spec Kit** obligó a separar el qué del cómo y a dejar cada decisión escrita.
+  - Las aclaraciones de clarify y las decisiones D06–D20 explican hoy por qué el carrito da 110,30 y no
+    110,31.
+  - `/speckit-analyze` encontró antes de implementar huecos reales: reglas sin citar en algunos FR, la
+    prueba de SC-007 y la cuenta borrada.
+  - El orden «prueba antes que implementación» se nota en el historial: cada `test(NNN)` precede a su
+    `feat(NNN)`.
+- **Limitaciones:**
+  - El ciclo completo pesa para cambios pequeños.
+  - Las especificaciones apiladas (004 sobre 003, la historia 3 de 002 sobre 004) obligan a encadenar
+    PR y a esperar revisiones.
+  - Algunos problemas solo aparecen al ejecutar la pila completa: el token CSRF que rotaba con sesión,
+    los «\n» de la semilla y el `role="status"` vacío. Las pruebas unitarias no los veían; los
+    recorridos Playwright contra la pila, sí.
+- **Uso responsable de la IA:**
+  - El agente trabajó desde la cuenta de cada integrante, sin figurar como autor (`CLAUDE.md`, sin
+    `Co-Authored-By`).
+  - No tocó `legacy/` y no reprodujo credenciales del legacy: la comparación de F6 no inicia sesión
+    en él.
+  - No registró como ejecutada ninguna prueba que no lo estuviera: cada cifra de esta memoria sale de
+    una ejecución guardada en `docs/evidencias/`.
+  - Las decisiones que tomó por encargo quedaron escritas como D16–D20 para que el compañero pudiera
+    revisarlas.
 
 ## Anexos
 
 <!-- Prompts más relevantes, incidencias y cómo se resolvieron. -->
+
+### A. Prompts más relevantes · 002 y 004 (`abcb5-ua`)
+
+El texto que recibió `/speckit-specify` queda en la cabecera de cada `spec.md`. `clarify`, `plan`,
+`tasks`, `analyze` e `implement` se lanzaron sin argumentos; el contexto lo dan `CLAUDE.md`, la
+constitución, `analysis/BookStore/*` y `docs/`. En clarify, `abcb5-ua` eligió las respuestas (en 004,
+«1A, 2A, 3A»).
+
+**`/speckit-specify` de 002:**
+
+> Ficha de libro del catálogo público: datos del libro, autores, precio de lista, descuento, precio de
+> venta y ahorro, valoración, reseñas editoriales y comentarios, a partir de las reglas extraídas del
+> legacy (`analysis/BookStore/BUSINESS_RULES.md`) y de la revisión de las P0 (`docs/memoria.md` §2.3).
+
+**`/speckit-specify` de 004:**
+
+> Especificación 004 · Carrito persistente (issue #5, responsable abcb5-ua, revisa aggg15). Carrito
+> guardado para usuarios y visitantes: identificador de visitante duradero, caducidad y combinación al
+> iniciar sesión. Incluye la pieza mínima de identidad que necesita (iniciar y cerrar sesión),
+> documentada como tal: no es un tercer módulo. Decisiones pendientes P02, P03 y P05; observaciones O06,
+> O09, O10 y O11.
+
+**Encargos de trabajo a Claude Code** desde la cuenta de `abcb5-ua` (resumidos):
+
+- «implementa la 002»;
+- «especifica la 004»;
+- empezar 003 con `reparto.md` y `guia-interfaz.md`, y seguir con `tasks.md`;
+- cerrar la parte propia de extremo a extremo: 004, historia 3 de 002, F6 y F7. Las condiciones del
+  encargo fueron:
+  - decidir en el orden «legacy comprobado > constitución > D01–D15 > 001/003» y registrar cada
+    decisión como D16 en adelante;
+  - pruebas P0 en commits `test(NNN)` antes de la implementación;
+  - CSRF en las pruebas con la cookie y la cabecera, nunca `csrf()`;
+  - no tocar `legacy/` ni la instancia de 8088 del compañero.
+
+### C. Guion de la demo
+
+Apoyo: `docs/demo/index.html`. Los vídeos van en `entrega/demo/videos/` y no se versionan. Se graban
+contra la pila de compose (`http://localhost:8000`), a 1280 px.
+
+| Vídeo | Especificación · historia | Escenario (Dado / Cuando / Entonces) | Responsable |
+|---|---|---|---|
+| `001-*.mp4` | 001 · navegación y búsqueda | Los graba `aggg15` | `aggg15` |
+| `002-HU1.mp4` | 002 · historia 1, consultar la ficha | Dado el libro 2, cuando abro su ficha, entonces veo 63,08 €, el precio de lista tachado, 56,5 % y «Ahorras 81,92 €» sin desplazarme | `abcb5-ua` |
+| `002-HU2.mp4` | 002 · historia 2, comentarios y reseñas | Dado el libro 2, cuando bajo en su ficha, entonces veo su comentario y su reseña editorial con fecha en español y saltos de línea en lugar de «\n»; ningún control permite editar la reseña | `abcb5-ua` |
+| `002-HU3.mp4` | 002 · historia 3, comentar y valorar | Dado un visitante, entonces ve «Inicia sesión para comentar o valorar»; con `cliente4`, cuando publica «Muy útil» y valora con un 4, entonces el comentario aparece con la fecha de hoy y la media se actualiza | `abcb5-ua` |
+| `003-*.mp4` | 003 · artículos e importes | Los graba `aggg15` | `aggg15` |
+| `004-HU1.mp4` | 004 · historia 1, el carrito del visitante se conserva | Dado un visitante con el libro 1 × 2, cuando cierra el navegador y vuelve, entonces el carrito sigue con 53,34 € | `abcb5-ua` |
+| `004-HU2.mp4` | 004 · historia 2, combinar al iniciar sesión | Dado un visitante con el libro 1 × 2 y `cliente1` con el libro 1 × 1 en otro navegador, cuando inicia sesión, entonces vuelve a la página y el carrito tiene el libro 1 × 3 | `abcb5-ua` |
+| `004-HU3.mp4` | 004 · historia 3, cerrar sesión | Dado `cliente1` con carrito, cuando cierra sesión, entonces el navegador queda sin carrito; al volver a entrar, el carrito sigue ahí | `abcb5-ua` |
+| `F6-cruzado.mp4` | Recorrido cruzado | El de §5.5, de la búsqueda al carrito de la cuenta | `abcb5-ua` |
