@@ -4,6 +4,7 @@ import { Cabecera } from "./Cabecera";
 
 // El indicador del carrito se prueba aparte (IndicadorCarrito.test.tsx): aquí no pide nada.
 vi.mock("@/components/carrito/IndicadorCarrito", () => ({ IndicadorCarrito: () => <li>indicador</li> }));
+vi.mock("@/components/sesion/EstadoSesion", () => ({ EstadoSesion: () => <li>sesión</li> }));
 
 describe("Cabecera", () => {
   test("tiene una navegación principal etiquetada con sus enlaces y el indicador del carrito", () => {

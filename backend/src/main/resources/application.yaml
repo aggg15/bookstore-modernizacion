@@ -2,7 +2,7 @@
 spring:
   application:
     name: bookstore
-  # Sin usuarios en memoria (y sin contraseña generada en el registro): la identidad llega con 004.
+  # Sin usuarios en memoria (y sin contraseña generada en el registro): las cuentas son las de 004 (D17).
   autoconfigure:
     exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
   datasource:
@@ -33,6 +33,17 @@ bookstore:
   carrito:
     # Atributo Secure de la cookie CARRITO (research.md R3 de 003): true detrás de HTTPS.
     cookie-segura: ${CARRITO_COOKIE_SEGURA:false}
+    # Un carrito de visitante sin cambios durante este plazo caduca (004, FR-003, research R2).
+    caducidad-visitante: P30D
+  sesion:
+    # Atributo Secure de la cookie SESION (004, research R3).
+    cookie-segura: ${SESION_COOKIE_SEGURA:false}
+    # Sin actividad durante este plazo, la sesión se cierra (004, FR-009).
+    inactividad: PT30M
+  cuentas-prueba:
+    # Cuentas de prueba creadas al arrancar (004, D17). Sin contraseña no se crea ninguna.
+    nombres: ${CUENTAS_PRUEBA:cliente1,cliente2,cliente3,cliente4,cliente5,cliente6,cliente7,cliente8,cliente9}
+    contrasena: ${CUENTAS_PRUEBA_CONTRASENA:}
 
 management:
   endpoints:

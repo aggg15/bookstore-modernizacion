@@ -89,4 +89,52 @@ abstract class ApiCarritoIT {
     protected long carritos() {
         return jdbc.queryForObject("select count(*) from carrito", Long.class);
     }
+
+    // --- 004: sesión del cliente (contracts/sesion.openapi.yaml) ---
+
+    /** Contraseña de las cuentas de prueba en las pruebas (src/test/resources/application.properties). */
+    protected static final String CONTRASENA = "contrasena-de-prueba-004";
+
+    /** {@code POST /api/sesion} con las cookies que tenga el navegador (por ejemplo, su CARRITO). */
+    protected ResultActions iniciarSesion(String usuario, String contrasena, Cookie... cookies) throws Exception {
+        MockHttpServletRequestBuilder p = conCsrf(post("/api/sesion")).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"usuario\":\"%s\",\"contrasena\":\"%s\"}".formatted(usuario, contrasena));
+        for (Cookie c : cookies) {
+            p = p.cookie(c);
+        }
+        return mvc.perform(p);
+    }
+
+    /** Inicia sesión con la contraseña correcta y devuelve la cookie SESION. */
+    protected Cookie sesion(String usuario, Cookie... cookies) throws Exception {
+        Cookie sesion = iniciarSesion(usuario, CONTRASENA, cookies).andReturn().getResponse().getCookie("SESION");
+        if (sesion == null) {
+            throw new AssertionError("No se ha iniciado sesión con " + usuario);
+        }
+        return sesion;
+    }
+
+    protected ResultActions cerrarSesion(Cookie... cookies) throws Exception {
+        MockHttpServletRequestBuilder p = conCsrf(delete("/api/sesion"));
+        for (Cookie c : cookies) {
+            p = p.cookie(c);
+        }
+        return mvc.perform(p);
+    }
+
+    protected long usuarioId(String usuario) {
+        return jdbc.queryForObject("select id from usuario where nombre_usuario = ?", Long.class, usuario);
+    }
+
+    /** Id de la línea del libro en el carrito de la cuenta. */
+    protected long lineaDeCuenta(String usuario, long libroId) {
+        return jdbc.queryForObject("""
+                select l.id from linea_carrito l join carrito c on c.id = l.carrito_id
+                where c.usuario_id = ? and l.libro_id = ?""", Long.class, usuarioId(usuario), libroId);
+    }
+
+    protected long carritosDeVisitante(Cookie visitante) {
+        return jdbc.queryForObject("select count(*) from carrito where propietario_hash = ?", Long.class,
+                CookieCarrito.hash(visitante.getValue()));
+    }
 }
