@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Cargando } from "@/components/estado/Cargando";
+import { AnadirAlCarrito } from "@/components/carrito/AnadirAlCarrito";
 import { Importes } from "@/components/ficha/Importes";
 import { ListaComentarios } from "@/components/ficha/ListaComentarios";
 import { ListaResenas } from "@/components/ficha/ListaResenas";
@@ -83,7 +84,7 @@ export default async function PaginaFicha({ params, searchParams }: PageProps<"/
           <Valoracion valoracion={libro.valoracion} />
         </div>
         <div className="md:row-span-2">
-          <Importes importes={libro.importes} />
+          <Importes importes={libro.importes} carrito={<AnadirAlCarrito libroId={libro.id} titulo={libro.titulo} />} />
         </div>
         <div className="flex min-w-0 flex-col gap-4 sm:flex-row">
           {libro.portada ? (
