@@ -55,7 +55,7 @@ zip_tiene() {
 videos_que_faltan() {
   local v
   grep -ohE 'href="[^"]+\.mp4"' "$1"/*.html 2>/dev/null | sed -E 's/^href="(.*)"$/\1/' | sort -u \
-    | while IFS= read -r v; do [[ -e $1/$v ]] || echo "$v"; done
+    | while IFS= read -r v; do [[ -e $1/$v ]] || echo "$v"; done || true   # sin enlaces, grep da 1 y pipefail pararía el script
 }
 
 PROYECTO=Proyecto2SDD_$GRUPO
