@@ -232,7 +232,7 @@ volver a iniciar sesión, el libro 1 × 2 sigue ahí.
   - la fila 004 del resumen de cobertura P0.
 - [x] T032 `docs/evidencias/004-pruebas.txt` con la salida real de `./mvnw verify`, `npm test`, lint,
   `typecheck` y Playwright.
-- [ ] T033 Abrir la PR de 004 hacia `main` con la plantilla y pedir la revisión de `aggg15`. Al
+- [x] T033 (#30) Abrir la PR de 004 hacia `main` con la plantilla y pedir la revisión de `aggg15`. Al
   integrarla: etiqueta `004-implementada` y cerrar #5.
 
 ---
