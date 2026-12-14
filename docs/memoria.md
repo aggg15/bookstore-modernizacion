@@ -5,7 +5,7 @@
 - Grupo: G27
 - Integrantes: Antonio García Gómez · `aggg15` — Ana Bernabeu Castillo · `abcb5-ua`
 - Módulos: Catálogo y Carrito
-- Fecha: _pendiente_
+- Fecha: diciembre de 2026
 
 ## Repositorio
 
@@ -761,21 +761,21 @@ Cada fase tiene su hito y su issue en GitHub (#8–#11 y #1–#5).
 | 2026-12-10 | 003: interfaz (#25) e integración → `003-implementada` (#24) |
 | 2026-12-10 | 002, historias 1 y 2, integrada → `002-implementada` (#18); 004 aclarada (`004-clarify`) |
 | 2026-12-12 | 004 integrada → `004-implementada` (#30); historia 3 de 002 (#31) y «Añadir al carrito» en la ficha (T042 de 003, #29); memoria de `abcb5-ua` y página de la demo (#33) |
-| 2026-12-14 | F6: máquina limpia repetida sobre `main` con las cuatro especificaciones (#32) |
+| 2026-12-14 | F6: máquina limpia repetida sobre `main` con las cuatro especificaciones, recorrido cruzado y comparación con el legacy, integrados (#32) |
 | 15/01/2027 (aprox., confirmar en Moodle) | Entrega |
 
 ### 7.3. Esfuerzo real por integrante
 
-**Datos objetivos de `main` a 2026-12-14** (`f0b65d0`, sin commits de merge; #27 y #32, aún abiertas,
-no cuentan):
+**Datos objetivos de `main` a 2026-12-14** (`477d275`, sin commits de merge; #27, la PR de
+esta memoria, no cuenta):
 
 | | `aggg15` | `abcb5-ua` |
 |---|---|---|
-| Commits | 82 | 102 |
-| Líneas escritas | 16.919 | 11.702 |
-| Líneas generadas | 10.066 | 9.218 |
-| PR integradas como autor | 11 | 10 |
-| PR de otro revisadas | 10 | 11 |
+| Commits | 82 | 108 |
+| Líneas escritas | 16.919 | 11.816 |
+| Líneas generadas | 10.066 | 9.858 |
+| PR integradas como autor | 11 | 11 |
+| PR de otro revisadas | 11 | 11 |
 | Horas | 15–20 h (estimadas) | 58 h (estimadas) |
 
 Las líneas generadas son:
@@ -951,7 +951,8 @@ constitución, `analysis/BookStore/*` y `docs/`. En clarify, `abcb5-ua` eligió 
 ### C. Guion de la demo
 
 Apoyo: `docs/demo/index.html`. Los vídeos van en `entrega/demo/videos/` y no se versionan. Se graban
-contra la pila de compose (`http://localhost:8000`), a 1280 px.
+contra la pila de compose, a 1280 px. Los 14 de la entrega los grabó `aggg15` el 2026-12-14 con guiones de
+Playwright que comprueban los valores que se ven; «Responsable» es quien responde de la especificación.
 
 | Vídeo | Especificación · historia | Escenario (Dado / Cuando / Entonces) | Responsable |
 |---|---|---|---|

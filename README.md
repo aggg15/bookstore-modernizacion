@@ -18,7 +18,8 @@ Módulos modernizados: **Catálogo** y **Carrito**. Integrantes y reparto:
 | 002 · Catálogo: ficha de libro | Implementada: historias 1 y 2 → `002-implementada`; historia 3 (comentar y valorar) integrada en #31 |
 | 003 · Carrito: artículos e importes | Implementada → `003-implementada` |
 | 004 · Carrito persistente e identidad mínima | Implementada → `004-implementada` |
-| F6 · Despliegue y verificación integrada · F7 · Entrega | En curso (#10, #11) |
+| F6 · Despliegue y verificación integrada | Hecha (#32) |
+| F7 · Memoria, demo y entrega | Memoria en `docs/memoria.md`; la demo va en un zip aparte (#11) |
 
 ## Estructura
 
