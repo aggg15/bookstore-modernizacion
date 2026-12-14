@@ -51,6 +51,12 @@ zip_tiene() {
   # pipefail, la tubería fallaría aunque la entrada esté.
   else unzip -Z1 "$1" 2>/dev/null | grep -xF "$2" >/dev/null; fi
 }
+# videos_que_faltan CARPETA: vídeos .mp4 que enlazan sus páginas HTML y no están en la carpeta.
+videos_que_faltan() {
+  local v
+  grep -ohE 'href="[^"]+\.mp4"' "$1"/*.html 2>/dev/null | sed -E 's/^href="(.*)"$/\1/' | sort -u \
+    | while IFS= read -r v; do [[ -e $1/$v ]] || echo "$v"; done
+}
 
 PROYECTO=Proyecto2SDD_$GRUPO
 DEMO=Demo2SDD_$GRUPO
@@ -120,6 +126,9 @@ if compgen -G "$SALIDA/demo/*" >/dev/null; then
   [[ $n -gt 0 ]] && bien "$n vídeos .mp4" || falla "no hay vídeos .mp4 en entrega/demo/"
   [[ -n $(find "$SALIDA/demo" -maxdepth 1 -name '*.html') ]] && bien "página HTML de apoyo" \
     || falla "falta la página HTML de apoyo en entrega/demo/"
+  faltan=$(videos_que_faltan "$SALIDA/demo")
+  [[ -z $faltan ]] && bien "están todos los vídeos que enlaza la página" \
+    || falla "faltan vídeos que enlaza la página: $(echo "$faltan" | tr '\n' ' ')"
   mkdir -p "$TMP/$DEMO" && cp -R "$SALIDA/demo/." "$TMP/$DEMO/"
   (cd "$TMP" && comprimir "$SALIDA/$DEMO.zip" "$DEMO")
 else
