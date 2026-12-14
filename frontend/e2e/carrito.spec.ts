@@ -110,7 +110,16 @@ test("RULE-021 axe con los controles de las líneas en los tres anchos", async (
 
 test("RULE-029 «Mi carrito» solo con líneas y con las unidades", async ({ page }) => {
   const cabecera = page.getByRole("navigation", { name: "Principal" });
+  // Sin cookies, la cabecera pide /api/carrito y /api/sesion a la vez y cada respuesta trae su propio
+  // XSRF-TOKEN. Si una llega mientras anadir lee el token y envía el alta, el token ya no coincide con
+  // la cookie y el alta da 403 (#38). Por eso se espera a las dos antes de añadir.
+  const peticionesCabecera = Promise.all(
+    ["/api/carrito", "/api/sesion"].map((ruta) =>
+      page.waitForResponse((r) => new URL(r.url()).pathname === ruta && r.request().method() === "GET"),
+    ),
+  );
   await page.goto("/");
+  await peticionesCabecera;
   await expect(cabecera.getByRole("link", { name: "Inicio" })).toBeVisible();
   await expect(cabecera.getByRole("link", { name: /Mi carrito/ })).toHaveCount(0);
 
