@@ -146,12 +146,16 @@ test.describe("Ficha de libro", () => {
     const libro = 7 + indice;
     const contrasena = process.env.E2E_CONTRASENA ?? "prueba-bookstore-004";
     // En cada documento, desde que termina de cargar, anota si un cambio del DOM lo deja sin título.
+    // Se mira en una microtarea posterior, cuando ya han respondido todos los observadores de ese
+    // cambio: es lo primero que podría ver otra tarea (un lector de pantalla, axe).
     await page.addInitScript(() => {
       const w = window as unknown as { vacios: string[] };
       w.vacios = [];
       addEventListener("load", () => {
         new MutationObserver(() => {
-          if (document.title.trim() === "") w.vacios.push(location.pathname);
+          queueMicrotask(() => {
+            if (document.title.trim() === "") w.vacios.push(location.pathname);
+          });
         }).observe(document, { subtree: true, childList: true, characterData: true });
       });
     });
