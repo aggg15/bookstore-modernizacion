@@ -818,20 +818,21 @@ Cada fase tiene su hito y su issue en GitHub (#8–#11 y #1–#5).
 | 2026-12-10 | 002, historias 1 y 2, integrada → `002-implementada` (#18); 004 aclarada (`004-clarify`) |
 | 2026-12-12 | 004 integrada → `004-implementada` (#30); historia 3 de 002 (#31) y «Añadir al carrito» en la ficha (T042 de 003, #29); memoria de `abcb5-ua` y página de la demo (#33) |
 | 2026-12-14 | F6: máquina limpia repetida sobre `main` con las cuatro especificaciones, recorrido cruzado y comparación con el legacy, integrados (#32); la ficha conserva su título (#35) |
+| 2026-12-14 | Cierre: trazabilidad hasta el commit y vídeo de comparación con el legacy (#36); el mensaje de una cantidad no válida dice qué corregir (RULE-009, #37); la prueba de RULE-029 deja de ser inestable (#39) |
 | 15/01/2027 (aprox., confirmar en Moodle) | Entrega |
 
 ### 7.3. Esfuerzo real por integrante
 
-**Datos objetivos de `main` a 2026-12-14** (`477d275`, sin commits de merge; #27, la PR de
-esta memoria, no cuenta):
+**Datos objetivos de `main` a 2026-12-14** (`1aec42e`, sin commits de merge; la PR que
+actualiza esta tabla no cuenta):
 
 | | `aggg15` | `abcb5-ua` |
 |---|---|---|
-| Commits | 82 | 108 |
-| Líneas escritas | 16.919 | 11.816 |
+| Commits | 105 | 115 |
+| Líneas escritas | 17.835 | 11.980 |
 | Líneas generadas | 10.066 | 9.858 |
-| PR integradas como autor | 11 | 11 |
-| PR de otro revisadas | 11 | 11 |
+| PR integradas como autor | 13 | 14 |
+| PR de otro revisadas | 14 | 13 |
 | Horas | 15–20 h (estimadas) | 58 h (estimadas) |
 
 Las líneas generadas son:
@@ -840,7 +841,8 @@ Las líneas generadas son:
 - `V2__catalogo_datos.sql`, que genera `tools/generar-datos-catalogo.py`;
 - las evidencias.
 
-Las líneas se cuentan con `git log --numstat`. Las PR y las revisiones salen de GitHub.
+Las líneas se cuentan con `git log --numstat`. Las PR y las revisiones salen de GitHub; cuentan también las que
+se integraron en la rama de una especificación (#19, #21, #22 y #25).
 
 Según el enunciado, la parte individual valora la autoría real: commits, especificaciones de las que
 se es responsable y revisiones hechas al compañero.
