@@ -137,4 +137,50 @@ test.describe("Ficha de libro", () => {
     await comprobarSinDesbordeHorizontal(page);
     await page.screenshot({ path: `${CAPTURAS}/002-comentar-valorar-${info.project.name}.png`, fullPage: true });
   });
+
+  test("la ficha no se queda sin título al volver del inicio de sesión ni al refrescarse tras comentar y valorar (WCAG 2.4.2)", async ({
+    page,
+  }, info) => {
+    test.slow();
+    const indice = Math.max(0, ["movil-375", "tableta-768", "escritorio-1280"].indexOf(info.project.name));
+    const libro = 7 + indice;
+    const contrasena = process.env.E2E_CONTRASENA ?? "prueba-bookstore-004";
+    // En cada documento, desde que termina de cargar, anota si un cambio del DOM lo deja sin título.
+    // Se mira en una microtarea posterior, cuando ya han respondido todos los observadores de ese
+    // cambio: es lo primero que podría ver otra tarea (un lector de pantalla, axe).
+    await page.addInitScript(() => {
+      const w = window as unknown as { vacios: string[] };
+      w.vacios = [];
+      addEventListener("load", () => {
+        new MutationObserver(() => {
+          queueMicrotask(() => {
+            if (document.title.trim() === "") w.vacios.push(location.pathname);
+          });
+        }).observe(document, { subtree: true, childList: true, characterData: true });
+      });
+    });
+    const vacios = () => page.evaluate(() => (window as unknown as { vacios: string[] }).vacios);
+
+    await page.goto(`/libros/${libro}`);
+    const titulo = await page.title();
+    expect(titulo).toMatch(/· BookStore$/);
+    await page.getByRole("link", { name: "Inicia sesión para comentar o valorar" }).click();
+    await page.getByLabel("Usuario").fill(`cliente${4 + indice}`);
+    await page.getByLabel("Contraseña").fill(contrasena);
+    await page.getByRole("button", { name: "Iniciar sesión" }).click();
+    await expect(page).toHaveURL(new RegExp(`/libros/${libro}$`));
+    await expect(page.getByLabel("Tu comentario")).toBeVisible();
+    expect(await page.title()).toBe(titulo);
+
+    await page.getByLabel("Tu comentario").fill(`Título estable (${info.project.name}, ${Date.now()})`);
+    await page.getByRole("button", { name: "Publicar comentario" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Comentario publicado" })).toBeVisible();
+    await page.getByRole("radio", { name: "5" }).check();
+    await page.getByRole("button", { name: "Valorar" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Valoración guardada" })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+
+    expect(await vacios()).toEqual([]);
+    expect(await page.title()).toBe(titulo);
+  });
 });
