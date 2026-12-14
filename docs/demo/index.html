@@ -38,6 +38,7 @@
       <li><a href="#e003">003 · Artículos e importes</a></li>
       <li><a href="#e004">004 · Carrito persistente</a></li>
       <li><a href="#f6">Recorrido cruzado</a></li>
+      <li><a href="#comparacion">Comparación con el legacy</a></li>
     </ul>
   </nav>
 </header>
@@ -116,6 +117,18 @@
     <h2 id="f6">Recorrido cruzado 001 → 002 → 003 → 004</h2>
     <p>Buscar «Agile», abrir su ficha (55,15 €) y añadir 2 unidades; llegar al libro 2 por su categoría y añadir 1; carrito de 173,38 €; iniciar sesión (el carrito pasa a la cuenta); cerrar sesión y volver a entrar. Es la prueba <code>frontend/e2e/recorrido-cruzado.spec.ts</code>.</p>
     <a class="video" href="videos/F6-cruzado.mp4">Vídeo del recorrido cruzado</a>
+  </section>
+
+  <section aria-labelledby="comparacion">
+    <h2 id="comparacion">El legacy y la aplicación nueva, lado a lado</h2>
+    <p>Los mismos pasos a la vez en el BookStore original (izquierda) y en el modernizado (derecha):</p>
+    <ul class="escenarios">
+      <li>Dado el libro 2, entonces los dos muestran 63,08 €; el nuevo añade «Ahorras 81,92 €» <span class="regla">RULE-001</span> <span class="regla">RULE-002</span></li>
+      <li>Dados el libro 1 × 2, el libro 2 × 1 y el libro 11 × 2, entonces el total es 226,72 € en los dos. La línea del libro 11 es 110,31 € en el legacy, cuyas líneas no suman el total, y 110,30 € en el nuevo <span class="regla">RULE-004</span> <span class="regla">RULE-005</span> <span class="cambio">(corrección D06)</span></li>
+      <li>Cuando escribo la cantidad −3, entonces el legacy la acepta y el nuevo la rechaza <span class="regla">RULE-009</span> <span class="cambio">(cambio intencionado)</span></li>
+      <li>Cuando cierro y abro el navegador, entonces el legacy pierde el carrito y el nuevo lo conserva <span class="regla">RULE-022</span> <span class="cambio">(cambio intencionado)</span></li>
+    </ul>
+    <a class="video" href="videos/F6-comparacion.mp4">Vídeo de la comparación con el legacy</a>
   </section>
 </main>
 <footer>
