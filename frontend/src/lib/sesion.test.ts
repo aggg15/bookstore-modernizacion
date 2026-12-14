@@ -80,6 +80,10 @@ describe("lib/sesion (004, contracts/sesion.openapi.yaml)", () => {
     ["/\\otro.example", "/"],
     ["javascript:alert(1)", "/"],
     ["/iniciar-sesion?volver=/carrito", "/"],
+    ["/\t/otro.example", "/"],
+    ["/\n/otro.example", "/"],
+    ["/\r\n/otro.example", "/"],
+    ["/buscar?q=arte#r", "/buscar?q=arte#r"],
   ])("FR-005 tras iniciar sesión vuelve solo a páginas de la tienda: %s → %s", (volver, esperado) => {
     expect(destinoSeguro(volver)).toBe(esperado);
   });

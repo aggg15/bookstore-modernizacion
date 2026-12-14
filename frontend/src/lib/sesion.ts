@@ -61,13 +61,21 @@ export async function cerrarSesion(): Promise<void> {
 }
 
 /**
- * A dónde volver tras iniciar sesión (FR-005): solo a rutas de la propia tienda. Una dirección de otro
- * sitio («https://…», «//…», «/\…») o la propia página de inicio de sesión llevan a la portada.
+ * A dónde volver tras iniciar sesión (FR-005): solo a rutas de la propia tienda. Se resuelve con el mismo
+ * parser de URL que el navegador, que quita tabuladores y saltos de línea («/\t/otro.sitio» es
+ * «//otro.sitio») y trata «\» como «/». La propia página de inicio de sesión lleva a la portada.
  */
 export function destinoSeguro(volver: string | null | undefined): string {
-  if (!volver || !volver.startsWith("/") || volver.startsWith("//") || volver.startsWith("/\\")) return "/";
-  if (volver.startsWith("/iniciar-sesion")) return "/";
-  return volver;
+  if (!volver || !volver.startsWith("/")) return "/";
+  const base = "http://tienda.invalid";
+  let destino: URL;
+  try {
+    destino = new URL(volver, base);
+  } catch {
+    return "/";
+  }
+  if (destino.origin !== base || destino.pathname.startsWith("/iniciar-sesion")) return "/";
+  return destino.pathname + destino.search + destino.hash;
 }
 
 /** Guarda los avisos de la combinación para la página de destino (FR-007). */
