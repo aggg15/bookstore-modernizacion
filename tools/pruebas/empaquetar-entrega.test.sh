@@ -75,5 +75,19 @@ else
   ko "no hay función zip_tiene"
 fi
 
+echo "-- 5. La demo lleva todos los vídeos que enlaza la página"
+mkdir -p "$TMP/demo/videos" && touch "$TMP/demo/videos/001-HU1.mp4"
+echo '<a href="videos/001-HU1.mp4">1</a> <a href="videos/002-HU1.mp4">2</a>' > "$TMP/demo/index.html"
+if declare -F videos_que_faltan >/dev/null; then
+  [[ "$(videos_que_faltan "$TMP/demo")" == "videos/002-HU1.mp4" ]] && ok "dice qué vídeo enlazado falta" \
+    || ko "no detecta el vídeo enlazado que falta"
+  touch "$TMP/demo/videos/002-HU1.mp4"
+  [[ -z "$(videos_que_faltan "$TMP/demo")" ]] && ok "no dice nada si están todos" || ko "da por perdido un vídeo que está"
+else
+  ko "no hay función videos_que_faltan"
+fi
+grep -q 'faltan=$(videos_que_faltan "$SALIDA/demo")' "$SCRIPT" \
+  && ok "el script lo comprueba en entrega/demo/" || ko "el script no comprueba los vídeos enlazados"
+
 echo
 [[ $FALLOS -eq 0 ]] && echo "Todas las pruebas pasan." || { echo "$FALLOS pruebas fallan."; exit 1; }
