@@ -593,11 +593,11 @@ descartada porque es de Administración. Una regla puede contar en más de una e
 | 003 | 9 (RULE-004, 005, 009, 010, 019, 020, 021, 022, 026) | 9 | 0 |
 | 004 | 2 (RULE-019, RULE-022; RULE-010 de 003 sigue cubierta) | 2 | 0 |
 
-**Estado final.** En la CI de la #27 (`39baee8`, 2026-12-14) pasan 165 pruebas de backend (17 unitarias y 148 de
-integración) y 68 de Vitest. Las cifras de los apartados siguientes son las que había al cerrar cada
+**Estado final.** En la CI de `main` (`1aec42e`, 2026-12-14) pasan 165 pruebas de backend (17 unitarias y 148 de
+integración) y 69 de Vitest. Las cifras de los apartados siguientes son las que había al cerrar cada
 especificación. De los 96 recorridos de Playwright contra la pila, 6 se omiten porque solo se ejecutan con el
-doble de la API. Los otros 90 pasan, aunque en esa CI 2 necesitaron un reintento: la prueba del título de la ficha
-lo leía antes de que Next lo cambiara. Ahora espera a que cambie, y la suite pasa tres veces seguidas sin reintentos.
+doble de la API. Los otros 90 pasan sin reintentos. Antes se corrigieron dos pruebas inestables, que no esperaban
+lo suficiente: la del título de la ficha (#36) y la de «Mi carrito» de RULE-029 (#39).
 
 ### 5.1. 001 · Catálogo
 
@@ -746,7 +746,8 @@ lo leía antes de que Next lo cambiara. Ahora espera a que cambie, y la suite pa
   - la pila queda sana sin pasos manuales;
   - 60 libros, 14 categorías, 69 autores y 9 cuentas de prueba;
   - Playwright desde el mismo clon: 83 pasan, 1 es inestable y 6 se omiten. La inestable encontró un defecto
-    real: la ficha se quedaba sin título un instante al refrescarse (WCAG 2.4.2). Se corrigió en #35.
+    real (WCAG 2.4.2): la ficha se quedaba sin título un instante al volver del inicio de sesión (`router.push`)
+    y al refrescarse tras comentar o valorar (`router.refresh`). Se corrigió en #35.
 - **Vídeo de la comparación** (`F6-comparacion.mp4`, anexo C): los dos sistemas lado a lado con los mismos pasos.
 
 ## 6. Despliegue
@@ -818,20 +819,21 @@ Cada fase tiene su hito y su issue en GitHub (#8–#11 y #1–#5).
 | 2026-12-10 | 002, historias 1 y 2, integrada → `002-implementada` (#18); 004 aclarada (`004-clarify`) |
 | 2026-12-12 | 004 integrada → `004-implementada` (#30); historia 3 de 002 (#31) y «Añadir al carrito» en la ficha (T042 de 003, #29); memoria de `abcb5-ua` y página de la demo (#33) |
 | 2026-12-14 | F6: máquina limpia repetida sobre `main` con las cuatro especificaciones, recorrido cruzado y comparación con el legacy, integrados (#32); la ficha conserva su título (#35) |
+| 2026-12-14 | Cierre: trazabilidad hasta el commit y vídeo de comparación con el legacy (#36); el mensaje de una cantidad no válida dice qué corregir (RULE-009, #37); la prueba de RULE-029 deja de ser inestable (#39) |
 | 15/01/2027 (aprox., confirmar en Moodle) | Entrega |
 
 ### 7.3. Esfuerzo real por integrante
 
-**Datos objetivos de `main` a 2026-12-14** (`477d275`, sin commits de merge; #27, la PR de
-esta memoria, no cuenta):
+**Datos objetivos de `main` a 2026-12-14** (`1aec42e`, sin commits de merge; la PR que
+actualiza esta tabla no cuenta):
 
 | | `aggg15` | `abcb5-ua` |
 |---|---|---|
-| Commits | 82 | 108 |
-| Líneas escritas | 16.919 | 11.816 |
+| Commits | 105 | 115 |
+| Líneas escritas | 17.835 | 11.980 |
 | Líneas generadas | 10.066 | 9.858 |
-| PR integradas como autor | 11 | 11 |
-| PR de otro revisadas | 11 | 11 |
+| PR integradas como autor | 13 | 14 |
+| PR de otro revisadas | 14 | 13 |
 | Horas | 15–20 h (estimadas) | 58 h (estimadas) |
 
 Las líneas generadas son:
@@ -840,7 +842,8 @@ Las líneas generadas son:
 - `V2__catalogo_datos.sql`, que genera `tools/generar-datos-catalogo.py`;
 - las evidencias.
 
-Las líneas se cuentan con `git log --numstat`. Las PR y las revisiones salen de GitHub.
+Las líneas se cuentan con `git log --numstat`. Las PR y las revisiones salen de GitHub; cuentan también las que
+se integraron en la rama de una especificación (#19, #21, #22 y #25).
 
 Según el enunciado, la parte individual valora la autoría real: commits, especificaciones de las que
 se es responsable y revisiones hechas al compañero.
@@ -1007,8 +1010,9 @@ constitución, `analysis/BookStore/*` y `docs/`. En clarify, `abcb5-ua` eligió 
 ### C. Guion de la demo
 
 Apoyo: `docs/demo/index.html`. Los vídeos van en `entrega/demo/videos/` y no se versionan. Se graban
-contra la pila de compose, a 1280 px (el de la comparación, a 1920). Los 15 de la entrega los grabó `aggg15` el 2026-12-14 con guiones de
-Playwright que comprueban los valores que se ven; «Responsable» es quien responde de la especificación.
+contra la pila de compose, a 1280 px (el de la comparación, a 1920). Los 15 de la entrega los grabó `aggg15` el
+2026-12-14 con guiones de Playwright que comprueban los valores que se ven; «Responsable» es quien responde de la
+especificación. `003-HU2.mp4` y `F6-comparacion.mp4` se volvieron a grabar ese día con el mensaje de error de #37.
 
 | Vídeo | Especificación · historia | Escenario (Dado / Cuando / Entonces) | Responsable |
 |---|---|---|---|
@@ -1020,10 +1024,10 @@ Playwright que comprueban los valores que se ven; «Responsable» es quien respo
 | `002-HU2.mp4` | 002 · historia 2, comentarios y reseñas | Dado el libro 2, cuando bajo en su ficha, entonces veo su comentario y su reseña editorial con fecha en español y saltos de línea en lugar de «\n»; ningún control permite editar la reseña | `abcb5-ua` |
 | `002-HU3.mp4` | 002 · historia 3, comentar y valorar | Dado un visitante, entonces ve «Inicia sesión para comentar o valorar»; con `cliente4`, cuando publica «Muy útil» y valora con un 4, entonces el comentario aparece con la fecha de hoy y la media se actualiza | `abcb5-ua` |
 | `003-HU1.mp4` | 003 · historia 1, añadir y ver importes | Cuando añado el libro 1 × 2 y el libro 2 × 1, entonces el total es 116,42 €; con el libro 11 × 2, su línea es 110,30 € y no los 110,31 € del legacy (D06) | `aggg15` |
-| `003-HU2.mp4` | 003 · historia 2, cambiar cantidades y quitar | Dado el libro 1 × 3 y el libro 2 × 1, cuando uso «+», «−», escribo 5 y quito, entonces los importes los recalcula el servidor; 100 se rechaza | `aggg15` |
+| `003-HU2.mp4` | 003 · historia 2, cambiar cantidades y quitar | Dado el libro 1 × 3 y el libro 2 × 1, cuando uso «+», «−», escribo 5 y quito, entonces los importes los recalcula el servidor; 100 se rechaza con «Parámetros no válidos. Debe ser un número entero entre 1 y 99.» | `aggg15` |
 | `003-HU3.mp4` | 003 · historia 3, saber si hay algo en el carrito | Dado un carrito con 3 unidades, entonces la cabecera muestra «Mi carrito (3)» en cualquier página; al vaciarlo, desaparece y el total es 0,00 € | `aggg15` |
 | `004-HU1.mp4` | 004 · historia 1, el carrito del visitante se conserva | Dado un visitante con el libro 1 × 2, cuando cierra el navegador y vuelve, entonces el carrito sigue con 53,34 € | `abcb5-ua` |
 | `004-HU2.mp4` | 004 · historia 2, combinar al iniciar sesión | Dado un visitante con el libro 1 × 2 y `cliente1` con el libro 1 × 1 en otro navegador, cuando inicia sesión, entonces vuelve a la página y el carrito tiene el libro 1 × 3 | `abcb5-ua` |
 | `004-HU3.mp4` | 004 · historia 3, cerrar sesión | Dado `cliente1` con carrito, cuando cierra sesión, entonces el navegador queda sin carrito; al volver a entrar, el carrito sigue ahí | `abcb5-ua` |
 | `F6-cruzado.mp4` | Recorrido cruzado | El de §5.5, de la búsqueda al carrito de la cuenta | `abcb5-ua` |
-| `F6-comparacion.mp4` | Legacy y aplicación nueva, lado a lado | Dados los dos sistemas con los mismos pasos, entonces coinciden el precio del libro 2 (63,08 €) y el total (226,72 €); cambian la línea del libro 11 × 2 (110,31 y 110,30 €), la cantidad −3 (aceptada y rechazada) y el carrito al reabrir el navegador (perdido y conservado). Guion: `frontend/demo/comparacion.mjs` | `aggg15` |
+| `F6-comparacion.mp4` | Legacy y aplicación nueva, lado a lado | Dados los dos sistemas con los mismos pasos, entonces coinciden el precio del libro 2 (63,08 €) y el total (226,72 €); cambian la línea del libro 11 × 2 (110,31 y 110,30 €), la cantidad −3 (aceptada en el legacy; rechazada en la nueva con «Parámetros no válidos. Debe ser un número entero entre 1 y 99.») y el carrito al reabrir el navegador (perdido y conservado). Guion: `frontend/demo/comparacion.mjs` | `aggg15` |
