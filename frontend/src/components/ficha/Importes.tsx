@@ -1,11 +1,13 @@
+import type { ReactNode } from "react";
 import type { Importes as ImportesLibro } from "@/lib/ficha";
 import { formatearImporte, formatearPorcentaje } from "@/lib/formato";
 
 /**
  * Precio de venta destacado, precio de lista, descuento como porcentaje y ahorro (FR-002 a FR-006).
  * Solo presenta: los importes llegan calculados del servidor (RULE-001, RULE-002, RULE-026).
+ * `carrito` ocupa el hueco reservado por FR-011 para «Añadir al carrito» (003 T042).
  */
-export function Importes({ importes }: { importes: ImportesLibro }) {
+export function Importes({ importes, carrito }: { importes: ImportesLibro; carrito?: ReactNode }) {
   const hayDescuento = Number(importes.descuento) > 0;
   return (
     <section aria-labelledby="titulo-precio" className="rounded border border-borde p-4">
@@ -30,8 +32,8 @@ export function Importes({ importes }: { importes: ImportesLibro }) {
       ) : (
         <p className="mt-2 text-sm text-texto-suave">Sin descuento</p>
       )}
-      {/* Hueco reservado para «Añadir al carrito» (003/004, FR-011). */}
-      <div data-hueco="carrito" />
+      {/* Hueco reservado para «Añadir al carrito» (FR-011), que lo ocupa 003 (T042). */}
+      <div data-hueco="carrito">{carrito}</div>
     </section>
   );
 }

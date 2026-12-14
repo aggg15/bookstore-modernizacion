@@ -23,6 +23,29 @@ test.describe("Ficha de libro", () => {
     await page.screenshot({ path: `${CAPTURAS}/ficha-libro-2-${info.project.name}.png`, fullPage: true });
   });
 
+  test("RULE-019 añadir desde la ficha", async ({ page }, info) => {
+    // 003 FR-001 y T042: cantidad en la propia ficha, confirmación sin salir y «Mi carrito (N)».
+    const titulo = "Materials, Structures, and Standards : All the Details Architects Need to Know But Can Never Find";
+    await page.goto("/libros/1");
+    const precio = page.getByRole("region", { name: "Precio" });
+    const cantidad = precio.getByRole("spinbutton", { name: "Cantidad" });
+    await expect(cantidad).toHaveValue("1");
+    await cantidad.fill("2");
+    await precio.getByRole("button", { name: "Añadir al carrito" }).click();
+    await expect(precio.getByRole("status")).toContainText(`Añadido: 2 × ${titulo}`);
+    await expect(page).toHaveURL(/\/libros\/1$/);
+    const cabecera = page.getByRole("navigation", { name: "Principal" });
+    await expect(cabecera.getByRole("link", { name: "Mi carrito, 2 artículos" })).toHaveText("Mi carrito (2)");
+    await comprobarAccesibilidad(page);
+    await comprobarSinDesbordeHorizontal(page);
+    await page.screenshot({ path: `${CAPTURAS}/ficha-anadir-${info.project.name}.png`, fullPage: true });
+
+    await precio.getByRole("link", { name: "Ver mi carrito" }).click();
+    const linea = page.getByRole("table", { name: "Libros en tu carrito" }).getByRole("row").filter({ hasText: titulo });
+    await expect(linea).toContainText("26,67 €");
+    await expect(linea).toContainText("53,34 €");
+  });
+
   test("RULE-013 el ISBN se muestra con 10 caracteres y sin espacios", async ({ page }) => {
     await page.goto("/libros/1");
     await expect(page.getByTestId("isbn")).toHaveText("1592531938");
@@ -68,5 +91,50 @@ test.describe("Ficha de libro", () => {
       await expect(page.getByRole("heading", { name: "Libro no encontrado" })).toBeVisible();
       await expect(page.getByRole("link", { name: "Volver a la portada" })).toBeVisible();
     }
+  });
+
+  // --- Historia 3 (T029): comentar y valorar con una cuenta de prueba de 004 ---
+
+  test("RULE-010 un visitante ve la invitación a iniciar sesión para comentar o valorar", async ({ page }) => {
+    await page.goto("/libros/4");
+    await expect(page.getByRole("link", { name: "Inicia sesión para comentar o valorar" })).toHaveAttribute(
+      "href",
+      "/iniciar-sesion?volver=%2Flibros%2F4",
+    );
+    await expect(page.getByLabel("Tu comentario")).toHaveCount(0);
+  });
+
+  test("RULE-012 RULE-006 un cliente comenta y valora el libro", async ({ page }, info) => {
+    test.slow(); // inicio de sesión, dos envíos y dos análisis axe
+    // Un libro y una cuenta por ancho: los tres se ejecutan a la vez (cuentas de 004, D17).
+    const indice = Math.max(0, ["movil-375", "tableta-768", "escritorio-1280"].indexOf(info.project.name));
+    const libro = 4 + indice;
+    const usuario = `cliente${4 + indice}`;
+    const contrasena = process.env.E2E_CONTRASENA ?? "prueba-bookstore-004";
+
+    await page.goto(`/libros/${libro}`);
+    await page.getByRole("link", { name: "Inicia sesión para comentar o valorar" }).click();
+    await page.getByLabel("Usuario").fill(usuario);
+    await page.getByLabel("Contraseña").fill(contrasena);
+    await page.getByRole("button", { name: "Iniciar sesión" }).click();
+    await expect(page).toHaveURL(new RegExp(`/libros/${libro}$`));
+
+    const titulo = page.getByRole("heading", { level: 2, name: /^Comentarios/ });
+    const antes = Number((await titulo.textContent())!.match(/\((\d+)\)/)![1]);
+    const texto = `Muy útil (${info.project.name}, ${Date.now()})`;
+    await page.getByLabel("Tu comentario").fill(texto);
+    await page.getByRole("button", { name: "Publicar comentario" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Comentario publicado" })).toBeVisible();
+    await expect(titulo).toContainText(`(${antes + 1})`);
+    // Los comentarios van del más antiguo al más reciente, 10 por página: el nuevo está en la última.
+    await page.goto(`/libros/${libro}?comentarios=${Math.ceil((antes + 1) / 10)}`);
+    await expect(page.getByText(texto)).toBeVisible();
+
+    await page.getByRole("radio", { name: "4" }).check();
+    await page.getByRole("button", { name: "Valorar" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Valoración guardada" })).toBeVisible();
+    await comprobarAccesibilidad(page);
+    await comprobarSinDesbordeHorizontal(page);
+    await page.screenshot({ path: `${CAPTURAS}/002-comentar-valorar-${info.project.name}.png`, fullPage: true });
   });
 });

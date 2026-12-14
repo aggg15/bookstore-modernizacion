@@ -40,7 +40,16 @@ export function obtenerCarrito(): Promise<Carrito> {
   return pedirApi<Carrito>("/carrito", { cache: "no-store" });
 }
 
-export function anadirAlCarrito(libroId: number, cantidad: number): Promise<Carrito> {
+/**
+ * Spring Security deja la cookie XSRF-TOKEN con la primera respuesta del backend. Si alguien pulsa
+ * «Añadir» antes de que el indicador de la cabecera haya pedido el carrito, se pide aquí primero.
+ */
+async function asegurarTokenCsrf(): Promise<void> {
+  if (!document.cookie.split("; ").some((c) => c.startsWith("XSRF-TOKEN="))) await obtenerCarrito();
+}
+
+export async function anadirAlCarrito(libroId: number, cantidad: number): Promise<Carrito> {
+  await asegurarTokenCsrf();
   return cambiar("/carrito/lineas", { method: "POST", body: JSON.stringify({ libroId, cantidad }) });
 }
 

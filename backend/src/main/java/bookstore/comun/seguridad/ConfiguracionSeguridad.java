@@ -39,6 +39,10 @@ public class ConfiguracionSeguridad {
                                 "/api/carrito/lineas/{lineaId}/decremento").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/api/carrito/lineas/{lineaId}/cantidad").permitAll()
                         .requestMatchers(HttpMethod.DELETE, "/api/carrito/lineas/{lineaId}").permitAll()
+                        // Comentar y valorar (002, historia 3): abiertas aquí, y el controlador exige la
+                        // sesión de 004 en cada petición (RULE-010) y responde 401 sin ella.
+                        .requestMatchers(HttpMethod.POST, "/api/catalogo/libros/{libroId}/comentarios").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/api/catalogo/libros/{libroId}/valoracion").permitAll()
                         // Sesión del cliente (004, contracts/sesion.openapi.yaml).
                         .requestMatchers(HttpMethod.GET, "/api/sesion").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/sesion").permitAll()

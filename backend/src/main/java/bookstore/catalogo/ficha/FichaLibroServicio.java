@@ -7,6 +7,7 @@ import bookstore.catalogo.ficha.dto.PaginaDto;
 import bookstore.catalogo.ficha.dto.ResenaDto;
 import bookstore.catalogo.ficha.dto.ValoracionDto;
 import bookstore.catalogo.ficha.persistencia.FichaConsultas;
+import bookstore.catalogo.ficha.persistencia.FichaEscrituras;
 import bookstore.catalogo.ficha.persistencia.FichaConsultas.LibroFila;
 import bookstore.catalogo.ficha.persistencia.FichaConsultas.Votos;
 import bookstore.catalogo.precio.CalculadoraPrecios;
@@ -16,7 +17,10 @@ import java.math.RoundingMode;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Ficha de libro, comentarios y reseñas (002, historias 1 y 2). Solo lecturas. */
+/**
+ * Ficha de libro, comentarios y reseñas (002, historias 1 y 2), y comentar y valorar (historia 3). Las
+ * dos escrituras exigen un cliente con sesión, que comprueba el controlador (RULE-010).
+ */
 @Service
 @Transactional(readOnly = true)
 public class FichaLibroServicio {
@@ -28,11 +32,28 @@ public class FichaLibroServicio {
     private static final String MONEDA = "EUR";
 
     private final FichaConsultas consultas;
+    private final FichaEscrituras escrituras;
     private final CalculadoraPrecios calculadora;
 
-    FichaLibroServicio(FichaConsultas consultas, CalculadoraPrecios calculadora) {
+    FichaLibroServicio(FichaConsultas consultas, FichaEscrituras escrituras, CalculadoraPrecios calculadora) {
         this.consultas = consultas;
+        this.escrituras = escrituras;
         this.calculadora = calculadora;
+    }
+
+    /** Publica el comentario con la fecha del servidor y su autor (RULE-012, FR-017, FR-018). */
+    @Transactional
+    public ComentarioDto comentar(long libroId, long autorId, String texto) {
+        comprobarQueExiste(libroId);
+        return escrituras.comentar(libroId, autorId, texto);
+    }
+
+    /** Da o cambia el voto del usuario y devuelve la valoración media del libro (RULE-006, RULE-011). */
+    @Transactional
+    public ValoracionDto valorar(long libroId, long usuarioId, int valor) {
+        comprobarQueExiste(libroId);
+        escrituras.votar(libroId, usuarioId, valor);
+        return valoracion(consultas.votos(libroId));
     }
 
     public FichaLibroDto obtenerFicha(long libroId) {

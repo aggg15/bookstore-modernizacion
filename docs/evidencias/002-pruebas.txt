@@ -105,3 +105,53 @@ $ curl -X PUT localhost:8000/api/catalogo/libros/1/resenas/0 → 403
 $ curl -X POST localhost:8000/api/catalogo/libros/4/comentarios → 403
 $ curl -X PUT localhost:8000/api/catalogo/libros/4/valoracion → 403
 $ comentarios del libro 4 tras los intentos: 1
+
+## Historia 3 · comentar y valorar (T024–T029), 2026-12-10, rama 002-historia-3 sobre 004
+### Escenarios contra la pila desechable (docker compose -p bs-ana, puerto 18040)
+$ POST /api/catalogo/libros/12/comentarios sin sesión (con CSRF)  # esc. 3, RULE-010
+{"detail":"Para comentar o valorar hay que iniciar sesión.","status":401,"title":"Inicia sesión para continuar"} -> 401
+$ PUT /api/catalogo/libros/12/valoracion sin sesión
+-> 401
+# Sesión iniciada con cliente8 (contraseña omitida).
+$ GET /api/catalogo/libros/12 (antes)
+numComentarios 2 | valoracion {'media': None, 'votos': 0}
+$ POST .../comentarios {texto:""}  # esc. 2
+{"detail":"Revisa los parámetros indicados en «errores».","status":400,"title":"Parámetros no válidos","errores":[{"campo":"texto","mensaje":"Escribe un comentario de 1 a 10.000 caracteres."}]} -> 400
+$ POST .../comentarios {texto:"Muy útil"}  # esc. 1
+{"id":93,"texto":"Muy util","creadoEn":"2026-12-10T18:45:20.853848Z"} -> 201
+# Nota: curl desde Git Bash en Windows envió el texto sin tilde; la tilde se comprueba en ComentariosValoracionesIT y en el recorrido e2e («Muy útil (…)»).
+$ PUT .../valoracion {valor:9}  # esc. 4
+-> 400
+$ PUT .../valoracion {valor:4} y después {valor:2} con la misma cuenta  # esc. 5 y 7
+{"media":"4.0","votos":1}
+{"media":"2.0","votos":1}
+$ GET /api/catalogo/libros/12 (después)
+numComentarios 3 | valoracion {'media': '2.0', 'votos': 1}
+
+### Backend · ./mvnw verify (JDK 25.0.5, Testcontainers)
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0   (unitarias)
+[INFO] Tests run: 148, Failures: 0, Errors: 0, Skipped: 0  (integración; incluye PermisosFichaIT, ComentariosValoracionesIT y ContratoOpenApiIT)
+[INFO] BUILD SUCCESS
+
+### Frontend
+ ✓ src/components/ficha/FormularioComentario.test.tsx > FormularioComentario (002 FR-017, RULE-012) > campo con etiqueta, obligatorio y de hasta 10.000 caracteres
+ ✓ src/components/ficha/FormularioComentario.test.tsx > FormularioComentario (002 FR-017, RULE-012) > RULE-012 publica el texto, lo confirma con role=status y recarga la ficha
+ ✓ src/components/ficha/FormularioComentario.test.tsx > FormularioComentario (002 FR-017, RULE-012) > RULE-012 un comentario solo con espacios no se envía y se avisa junto al campo
+ ✓ src/components/ficha/FormularioComentario.test.tsx > FormularioComentario (002 FR-017, RULE-012) > RULE-010 sin sesión (401) el error se anuncia y el texto se conserva
+ ✓ src/components/ficha/FormularioValoracion.test.tsx > FormularioValoracion (002 FR-019, FR-020) > RULE-011 solo ofrece valores enteros de 1 a 5
+ ✓ src/components/ficha/FormularioValoracion.test.tsx > FormularioValoracion (002 FR-019, FR-020) > RULE-006 envía el voto y anuncia la media nueva
+ ✓ src/components/ficha/FormularioValoracion.test.tsx > FormularioValoracion (002 FR-019, FR-020) > sin elegir un valor no se envía y se avisa
+ ✓ src/components/ficha/FormularioValoracion.test.tsx > FormularioValoracion (002 FR-019, FR-020) > RULE-010 el error del servidor se anuncia con role=alert
+ ✓ src/components/ficha/ParticipacionLibro.test.tsx > ParticipacionLibro (002 FR-016) > RULE-010 un visitante ve la invitación a iniciar sesión, que vuelve a la ficha
+ ✓ src/components/ficha/ParticipacionLibro.test.tsx > ParticipacionLibro (002 FR-016) > con sesión muestra los dos formularios
+ ✓ src/components/ficha/ParticipacionLibro.test.tsx > ParticipacionLibro (002 FR-016) > si la sesión no se puede consultar, no muestra nada
+      Tests  11 passed (11)
+npm run lint y npm run typecheck: sin errores
+
+### Playwright contra la pila: 81 pasan, 6 omitidos (solo con el doble)
+✓ [movil-375] › e2e\ficha-libro.spec.ts:75:3 › Ficha de libro › RULE-010 un visitante ve la invitación a iniciar sesión para comentar o valorar
+✓ [movil-375] › e2e\ficha-libro.spec.ts:84:3 › Ficha de libro › RULE-012 RULE-006 un cliente comenta y valora el libro
+✓ [tableta-768] › e2e\ficha-libro.spec.ts:75:3 › Ficha de libro › RULE-010 un visitante ve la invitación a iniciar sesión para comentar o valorar (852ms)
+✓ [tableta-768] › e2e\ficha-libro.spec.ts:84:3 › Ficha de libro › RULE-012 RULE-006 un cliente comenta y valora el libro
+✓ [escritorio-1280] › e2e\ficha-libro.spec.ts:75:3 › Ficha de libro › RULE-010 un visitante ve la invitación a iniciar sesión para comentar o valorar
+✓ [escritorio-1280] › e2e\ficha-libro.spec.ts:84:3 › Ficha de libro › RULE-012 RULE-006 un cliente comenta y valora el libro
