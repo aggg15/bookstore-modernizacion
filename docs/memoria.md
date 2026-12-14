@@ -261,6 +261,24 @@ Otras comprobaciones:
 
 ## 3. Diseño
 
+Las cuatro especificaciones comparten arquitectura: un monolito modular en Spring Boot con dos módulos de
+negocio (Catálogo y Carrito), una API REST con contrato OpenAPI, PostgreSQL con Flyway y una interfaz en
+Next.js, todo detrás de un proxy. Cada especificación tiene su `plan.md`, `research.md`, `data-model.md` y
+`contracts/`.
+
+Las decisiones que `arquitectura-destino.md` deja abiertas en su apartado 13 están cerradas
+([decisiones](decisiones.md)):
+
+| Decisión pendiente | Qué se decidió | Registro |
+|---|---|---|
+| P01 · Next.js o React con Vite | Next.js (App Router) con componentes de servidor; cada pantalla tiene su dirección | D10 |
+| P02 · Alcance de pedidos e informes | No se modernizan: no hay «Confirmar pedido» ni operación de pedido | D20 |
+| P03 · Carritos de visitantes | Caducan a los 30 días sin cambios y se combinan con el de la cuenta al iniciar sesión | D14 |
+| P04 · Moneda y redondeo | Euros con 2 decimales y HALF_UP; las líneas y el total parten del precio ya redondeado | D06 |
+| P05 · Usuarios y credenciales | Las cuentas del legacy no se migran; hay cuentas de prueba con bcrypt | D15 |
+| P06 · Entorno y copias de seguridad | Docker Compose con comprobaciones de salud; sin copias: los datos los regenera Flyway | D11 |
+| P07 · Versiones | Fijadas en el plan de 001 | D12 |
+
 ### 3.1. 001 · Catálogo: navegación, categorías y búsqueda
 
 - **Decisiones:** D06 (euros, 2 decimales, HALF_UP), D07 (la migración de 001 crea también las tablas
@@ -434,6 +452,10 @@ Otras comprobaciones:
 
 ## 4. Implementación
 
+Cada especificación siguió el ciclo de Spec Kit en su rama, con una PR revisada por el otro integrante. Los
+commits citan la especificación y la tarea, así que se puede ir de una regla a su código: la tabla «De la regla
+al commit» de [trazabilidad](trazabilidad.md) lo recoge para todas las reglas modernizadas.
+
 ### 4.1. 001 · Catálogo
 
 | Paso | Commits | Notas |
@@ -544,6 +566,38 @@ Otras comprobaciones:
   recorrido de 001. Ahora solo se pinta cuando hay avisos (`e0f0699`).
 
 ## 5. Pruebas
+
+**Estrategia.** Cada regla se prueba en el nivel más bajo que la demuestra, y las pruebas llevan su RULE en el
+nombre visible:
+
+| Nivel | Herramienta | Qué comprueba |
+|---|---|---|
+| Unitario | JUnit y Vitest | Cálculo y redondeo de importes, formato español y componentes |
+| Integración | JUnit con Testcontainers y PostgreSQL 18 | Migraciones, API, permisos, CSRF, contrato OpenAPI y concurrencia |
+| Recorrido | Playwright a 375, 768 y 1280 px, con axe | Historias de usuario contra la pila de compose |
+| Comparación | Guiones de `docs/evidencias/` | Mismos valores que el legacy en ejecución, o diferencia justificada |
+
+- **Origen de los valores esperados:** el legacy en ejecución y `data.sql`, no el código nuevo.
+- **Orden:** en las P0, la prueba va antes que la implementación que la completa. En 003, el esquema, las
+  entidades y la cookie (T007, T010 y T011) son la base común y van antes que las pruebas de la API.
+- **CI:** cada PR ejecuta todo lo anterior salvo la comparación, y comprueba la matriz con
+  `tools/comprobar-trazabilidad.py`.
+
+**Cobertura de reglas P0.** Hay 16: 15 tienen prueba automática y 1 (RULE-025, baja de categorías) está
+descartada porque es de Administración. Una regla puede contar en más de una especificación:
+
+| Especificación | P0 | Con prueba | Descartadas |
+|---|---|---|---|
+| 001 | 3 (RULE-016, RULE-017, RULE-025) | 2 | 1 (RULE-025) |
+| 002 | 6 (RULE-001, 010, 013, 014, 018, 026) | 6 | 0 |
+| 003 | 9 (RULE-004, 005, 009, 010, 019, 020, 021, 022, 026) | 9 | 0 |
+| 004 | 2 (RULE-019, RULE-022; RULE-010 de 003 sigue cubierta) | 2 | 0 |
+
+**Estado final.** En la CI de la #27 (`39baee8`, 2026-12-14) pasan 165 pruebas de backend (17 unitarias y 148 de
+integración) y 68 de Vitest. Las cifras de los apartados siguientes son las que había al cerrar cada
+especificación. De los 96 recorridos de Playwright contra la pila, 6 se omiten porque solo se ejecutan con el
+doble de la API. Los otros 90 pasan, aunque en esa CI 2 necesitaron un reintento: la prueba del título de la ficha
+lo leía antes de que Next lo cambiara. Ahora espera a que cambie, y la suite pasa tres veces seguidas sin reintentos.
 
 ### 5.1. 001 · Catálogo
 
@@ -689,9 +743,11 @@ Otras comprobaciones:
   No se inició sesión en el legacy: su carrito se llena con la URL de `page4`, que no está protegida.
 - **Máquina limpia** (`docs/evidencias/f6-maquina-limpia.txt`):
   - clon nuevo, `cp .env.example .env` y `docker compose up -d --build --wait`;
-  - 51 s, sin pasos manuales;
+  - la pila queda sana sin pasos manuales;
   - 60 libros, 14 categorías, 69 autores y 9 cuentas de prueba;
-  - Playwright desde el mismo clon: 87 pasan.
+  - Playwright desde el mismo clon: 83 pasan, 1 es inestable y 6 se omiten. La inestable encontró un defecto
+    real: la ficha se quedaba sin título un instante al refrescarse (WCAG 2.4.2). Se corrigió en #35.
+- **Vídeo de la comparación** (`F6-comparacion.mp4`, anexo C): los dos sistemas lado a lado con los mismos pasos.
 
 ## 6. Despliegue
 
@@ -761,7 +817,7 @@ Cada fase tiene su hito y su issue en GitHub (#8–#11 y #1–#5).
 | 2026-12-10 | 003: interfaz (#25) e integración → `003-implementada` (#24) |
 | 2026-12-10 | 002, historias 1 y 2, integrada → `002-implementada` (#18); 004 aclarada (`004-clarify`) |
 | 2026-12-12 | 004 integrada → `004-implementada` (#30); historia 3 de 002 (#31) y «Añadir al carrito» en la ficha (T042 de 003, #29); memoria de `abcb5-ua` y página de la demo (#33) |
-| 2026-12-14 | F6: máquina limpia repetida sobre `main` con las cuatro especificaciones, recorrido cruzado y comparación con el legacy, integrados (#32) |
+| 2026-12-14 | F6: máquina limpia repetida sobre `main` con las cuatro especificaciones, recorrido cruzado y comparación con el legacy, integrados (#32); la ficha conserva su título (#35) |
 | 15/01/2027 (aprox., confirmar en Moodle) | Entrega |
 
 ### 7.3. Esfuerzo real por integrante
@@ -802,8 +858,8 @@ se es responsable y revisiones hechas al compañero.
     110,31.
   - `/speckit-analyze` encontró antes de implementar huecos reales: reglas sin citar en algunos FR, la
     prueba de SC-007 y la cuenta borrada.
-  - El orden «prueba antes que implementación» se nota en el historial: cada `test(NNN)` precede a su
-    `feat(NNN)`.
+  - El orden «prueba antes que implementación» se ve en el historial. La excepción es la base de 003 (esquema,
+    entidades y cookie), que va antes que las pruebas de la API (§5).
 - **Limitaciones:**
   - El ciclo completo pesa para cambios pequeños.
   - Las especificaciones apiladas (004 sobre 003, la historia 3 de 002 sobre 004) obligan a encadenar
@@ -817,7 +873,7 @@ se es responsable y revisiones hechas al compañero.
   - No tocó `legacy/` y no reprodujo credenciales del legacy: la comparación de F6 no inicia sesión
     en él.
   - No registró como ejecutada ninguna prueba que no lo estuviera: cada cifra de esta memoria sale de
-    una ejecución guardada en `docs/evidencias/`.
+    una ejecución guardada en `docs/evidencias/` o de la CI.
   - Las decisiones que tomó por encargo quedaron escritas como D16–D20 para que el compañero pudiera
     revisarlas.
 
@@ -951,7 +1007,7 @@ constitución, `analysis/BookStore/*` y `docs/`. En clarify, `abcb5-ua` eligió 
 ### C. Guion de la demo
 
 Apoyo: `docs/demo/index.html`. Los vídeos van en `entrega/demo/videos/` y no se versionan. Se graban
-contra la pila de compose, a 1280 px. Los 14 de la entrega los grabó `aggg15` el 2026-12-14 con guiones de
+contra la pila de compose, a 1280 px (el de la comparación, a 1920). Los 15 de la entrega los grabó `aggg15` el 2026-12-14 con guiones de
 Playwright que comprueban los valores que se ven; «Responsable» es quien responde de la especificación.
 
 | Vídeo | Especificación · historia | Escenario (Dado / Cuando / Entonces) | Responsable |
@@ -970,3 +1026,4 @@ Playwright que comprueban los valores que se ven; «Responsable» es quien respo
 | `004-HU2.mp4` | 004 · historia 2, combinar al iniciar sesión | Dado un visitante con el libro 1 × 2 y `cliente1` con el libro 1 × 1 en otro navegador, cuando inicia sesión, entonces vuelve a la página y el carrito tiene el libro 1 × 3 | `abcb5-ua` |
 | `004-HU3.mp4` | 004 · historia 3, cerrar sesión | Dado `cliente1` con carrito, cuando cierra sesión, entonces el navegador queda sin carrito; al volver a entrar, el carrito sigue ahí | `abcb5-ua` |
 | `F6-cruzado.mp4` | Recorrido cruzado | El de §5.5, de la búsqueda al carrito de la cuenta | `abcb5-ua` |
+| `F6-comparacion.mp4` | Legacy y aplicación nueva, lado a lado | Dados los dos sistemas con los mismos pasos, entonces coinciden el precio del libro 2 (63,08 €) y el total (226,72 €); cambian la línea del libro 11 × 2 (110,31 y 110,30 €), la cantidad −3 (aceptada y rechazada) y el carrito al reabrir el navegador (perdido y conservado). Guion: `frontend/demo/comparacion.mjs` | `aggg15` |

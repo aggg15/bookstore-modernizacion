@@ -153,7 +153,7 @@ de 004 (D19), así que esta historia no añade migraciones. Escrituras con SQL d
 - [x] T030 Completar en `docs/trazabilidad.md` el nombre real de cada prueba de 002 y el resumen P0
 - [x] T031 Ejecutar quickstart §1–§3 y guardar la salida real en `docs/evidencias/002-pruebas.txt`
 - [x] T032 Redactar los apartados de 002 en `docs/memoria.md` (diseño, implementación y pruebas)
-- [ ] T033 Abrir la PR de 002 hacia `main` lista para revisión, con el aviso de piezas comunes
+- [x] T033 (#18; la historia 3, en #31) Abrir la PR de 002 hacia `main` lista para revisión, con el aviso de piezas comunes
   (`CalculadoraPrecios` y configuración de seguridad)
 
 ## Dependencias

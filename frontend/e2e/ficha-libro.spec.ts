@@ -170,7 +170,8 @@ test.describe("Ficha de libro", () => {
     await page.getByRole("button", { name: "Iniciar sesión" }).click();
     await expect(page).toHaveURL(new RegExp(`/libros/${libro}$`));
     await expect(page.getByLabel("Tu comentario")).toBeVisible();
-    expect(await page.title()).toBe(titulo);
+    // Con espera: hasta que llega el de la ficha se conserva el de la página anterior, nunca uno vacío.
+    await expect(page).toHaveTitle(titulo);
 
     await page.getByLabel("Tu comentario").fill(`Título estable (${info.project.name}, ${Date.now()})`);
     await page.getByRole("button", { name: "Publicar comentario" }).click();
@@ -180,7 +181,7 @@ test.describe("Ficha de libro", () => {
     await expect(page.getByRole("status").filter({ hasText: "Valoración guardada" })).toBeVisible();
     await page.waitForLoadState("networkidle");
 
+    await expect(page).toHaveTitle(titulo);
     expect(await vacios()).toEqual([]);
-    expect(await page.title()).toBe(titulo);
   });
 });

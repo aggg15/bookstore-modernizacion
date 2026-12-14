@@ -25,6 +25,8 @@ Toda regla **P0** de estos módulos necesita al menos una prueba que la nombre (
 | RULE-028 | P2 | 001 FR-002 | `DestacadosApiIT` · «RULE-028 destacados por título», «RULE-028 sin destacados la lista está vacía»; `MigracionCatalogoIT` · «RULE-028 la marca de destacado se migra» | Conservada |
 | RULE-030 | P2 | 001 FR-003, FR-010 | `CategoriasApiIT` · «RULE-030 libros de una categoría en páginas de 20»; `BusquedaApiIT` · «RULE-030 búsqueda vacía: 60 libros en 6 páginas de 10» | Conservada (20 en categorías, 10 en búsqueda) |
 | RULE-031 | P2 | 001 FR-001, FR-003, FR-010 | `CategoriasApiIT` · «RULE-031 árbol de categorías por nombre en cada nivel», «RULE-031 libros de «Art» por título»; `BusquedaApiIT` · «RULE-031 resultados por título» | Conservada en categorías; **Cambio intencionado** en la búsqueda (por título, no por ISBN) |
+| RULE-015 | P1 | 001 FR-016 | — | **Descartada (fuera de alcance: Administración)**: el alta y la edición de categorías no se modernizan. El nombre sigue siendo obligatorio en la base de datos (`V1`, `not null`) |
+| RULE-024 | P1 | 001 FR-016 | — | **Descartada (fuera de alcance: Administración)**: guardar categorías no se moderniza |
 | — (FR-006) | — | 001 FR-006 | `RelacionadasApiIT` · «FR-006 categorías relacionadas, dirigidas y por nombre» | Conservada (comportamiento de `hinu3`, sin regla extraída) |
 | RULE-001 | P0 | 002 · FR-002, FR-003, FR-005 | `CalculadoraPreciosTest` · «RULE-001 descuento vacío = 0 %…»; `FichaLibroApiIT` · «RULE-001 la ficha del libro 1 trae los importes calculados en el servidor»; e2e `ficha-libro.spec.ts` · «RULE-001 la ficha del libro 1 coincide con el legacy…»; `docs/evidencias/002-comparar-legacy.py` (60 de 60 libros) | Conservada la fórmula; **Cambio intencionado**: redondeo HALF_UP a 2 decimales y descuento vacío = 0 % |
 | RULE-002 | P1 | 002 · FR-004 | `CalculadoraPreciosTest` · «RULE-002 el ahorro es precio de lista menos precio de venta, con 2 decimales» | **Cambio intencionado**: el ahorro se muestra al cliente |
@@ -48,7 +50,7 @@ Toda regla **P0** de estos módulos necesita al menos una prueba que la nombre (
 | RULE-019 | P0 | 003 FR-002 | `AnadirAlCarritoIT` · «RULE-019 el carrito se crea con el primer libro y se reutiliza»; `CarritoConcurrenciaIT` · «RULE-019 diez altas simultáneas con la misma cookie crean un solo carrito»; `MigracionCarritoIT` · «RULE-019 un solo carrito por propietario»; e2e `ficha-libro.spec.ts` · «RULE-019 añadir desde la ficha» (T042) | Conservada la creación al añadir el primer libro; **Cambio intencionado**: un solo carrito aunque haya doble clic |
 | RULE-020 | P0 | 003 FR-004, FR-005 | `AnadirAlCarritoIT` · «RULE-020 el importe unitario queda congelado», «FR-005 añadir un libro que ya está suma la cantidad a su línea»; `MigracionCarritoIT` · «FR-005 una sola línea por libro» | Conservado el precio congelado; **Cambio intencionado**: repetir un libro suma a su línea en vez de crear otra |
 | RULE-021 | P0 | 003 FR-010 | `CantidadesIT` · «RULE-021 «+» suma 1 y «−» resta 1 a la cantidad guardada», «RULE-021 «−» en 1 quita la línea», «RULE-021 «+» en 99 se rechaza»; `CarritoConcurrenciaIT` · «RULE-021 dos «+» simultáneos suman 2 a la cantidad guardada» | **Cambio intencionado**: se parte de la cantidad guardada, no de la mostrada, y «+» no pasa de 99 |
-| RULE-022 | P0 | 003 FR-013, FR-014 | `AislamientoCarritoIT` · «RULE-022 un visitante no ve ni cambia el carrito de otro», «RULE-022 el carrito se recupera tras vaciar la caché de datos», «FR-014 sin token CSRF no se modifica nada», «FR-013 cookie de sesión HttpOnly y respuestas sin caché»; reinicio real del backend en `docs/evidencias/003-quickstart.txt` | **Cambio intencionado**: el carrito se guarda en PostgreSQL y sobrevive a un reinicio; sigue ligado a la sesión del navegador (lo duradero es de 004) |
+| RULE-022 | P0 | 003 FR-013, FR-014 | `AislamientoCarritoIT` · «RULE-022 un visitante no ve ni cambia el carrito de otro», «RULE-022 el carrito se recupera tras vaciar la caché de datos», «FR-014 sin token CSRF no se modifica nada», «FR-013 cookie HttpOnly y respuestas sin caché»; reinicio real del backend en `docs/evidencias/003-quickstart.txt` | **Cambio intencionado**: el carrito se guarda en PostgreSQL y sobrevive a un reinicio; sigue ligado a la sesión del navegador (lo duradero es de 004) |
 | RULE-026 | P0 | 003 FR-008 | `CalculadoraImportesCarritoTest` · «RULE-026 importes con escala 2»; `AnadirAlCarritoIT` · «RULE-026 un precio enviado por el cliente se ignora (constitución IV)»; `MigracionCarritoIT` · «RULE-026 importe unitario negativo rechazado»; formato en la interfaz: e2e `carrito.spec.ts` · «RULE-004 RULE-005 el carrito muestra líneas y total» (26,67 €, 53,34 € y 116,42 €, T018) | Conservada: euros con dos decimales calculados en el servidor (D06) |
 | RULE-001 | P0 | 003 FR-004 | `ConsultasCatalogoIT` · «RULE-001 el catálogo da al carrito el precio de venta redondeado» (26.67, 63.08 y 55.15) | Conservada: el importe unitario es el precio de venta de D06 |
 | RULE-029 | P2 | 003 FR-017 | `AnadirAlCarritoIT` · «RULE-029 unidades = suma de las cantidades»; indicador en la cabecera: e2e `carrito.spec.ts` · «RULE-029 «Mi carrito» solo con líneas y con las unidades» (T032) y `IndicadorCarrito.test.tsx` · «RULE-029 sin unidades no se muestra» | Conservado que «Mi carrito» solo aparece con líneas; **Cambio intencionado**: muestra el número de unidades |
@@ -64,6 +66,69 @@ Toda regla **P0** de estos módulos necesita al menos una prueba que la nombre (
 | Especificación | Reglas P0 | Con prueba | Cambio intencionado | Descartadas |
 |---|---|---|---|---|
 | 001 | 3 (RULE-016, RULE-017, RULE-025) | 2 (RULE-016, RULE-017) | 2 (RULE-016, RULE-017) | 1 (RULE-025) |
-| 002 | 6 (001, 010, 013, 014, 018, 026) | 6 | 6 | 0 |
+| 002 | 6 (001, 010, 013, 014, 018, 026) | 6 | 5 (todas salvo RULE-013; RULE-001 en parte) | 0 |
 | 003 | 9 (RULE-004, 005, 009, 010, 019, 020, 021, 022, 026) | 9 | 8 (todas salvo RULE-026; RULE-019 y RULE-020 en parte) | 0 |
 | 004 | 2 (RULE-019, RULE-022; RULE-010 de 003 sigue cubierta) | 2 | 2 | 0 |
+
+De las 16 reglas P0, 15 tienen prueba y 1 (RULE-025) está descartada por alcance. Una regla puede contar en
+más de una especificación.
+
+## De la regla al commit
+
+Cada regla modernizada, con las tareas y los commits de sus pruebas y de su implementación. Las tareas son las
+de `specs/NNN-…/tasks.md`; si son de otra especificación, se indica. Las reglas descartadas (RULE-003,
+RULE-015, RULE-024 y RULE-025) no llevan código.
+
+| Regla | Spec | Pruebas: tarea y commit | Implementación: tarea y commit |
+|---|---|---|---|
+| RULE-016 | 001 | T011 `b0f3ed9` | T012 `b5bf2fb` |
+| RULE-017 | 001 | T023 `f684f6d` | T017 `dc43665`; T026 `7be432f` |
+| RULE-001 | 001 | T010 `b0f3ed9` | T019 `cd08dec` |
+| RULE-013 | 001 | T008 `b0f3ed9` | T014 `b5bf2fb` |
+| RULE-007 | 001 | T020 `f684f6d` | T025, T026 `7be432f` |
+| RULE-027 | 001 | T035 `f684f6d` | T036, T037 `7be432f` |
+| RULE-028 | 001 | T029 `f684f6d` | T014 `b5bf2fb`; T030 `7be432f` |
+| RULE-030 | 001 | T021, T035 `f684f6d` | T025, T036 `7be432f` |
+| RULE-031 | 001 | T020, T035 `f684f6d` | T025, T036 `7be432f` |
+| RULE-001 | 002 | T006 `55b4791`; T009 `e5d7cb2` | T013, T014 `22ca280` |
+| RULE-002 | 002 | T006 `55b4791` | T007 `53cc4e7` |
+| RULE-006 | 002 | T025 `bc624fd` | T026, T027 `b55fbeb`; T028 `0f0ae7d` |
+| RULE-008 | 002 | T019 `e5d7cb2` | T012 `22ca280` |
+| RULE-010 | 002 | T024 `bc624fd` | T027 `b55fbeb`; T028 `0f0ae7d` |
+| RULE-011 | 002 | T025 `bc624fd` | T027 `b55fbeb`; T028 `0f0ae7d` |
+| RULE-012 | 002 | T025 `bc624fd` | T026, T027 `b55fbeb`; T028 `0f0ae7d` |
+| RULE-013 | 002 | T008 `e5d7cb2` | T012, T014 `22ca280` |
+| RULE-014 | 002 | T003 `55b4791`; 001 T009 `b0f3ed9` | 001 T012 `b5bf2fb` |
+| RULE-018 | 002 | T018 `e5d7cb2` | T021 `22ca280` |
+| RULE-023 | 002 | T019 `e5d7cb2` | T021 `22ca280` |
+| RULE-026 | 002 | T006 `55b4791` | T011 `22ca280`; T016 `96df9f8` |
+| RULE-030 | 002 | T019 `e5d7cb2` | T021 `22ca280`; T022 `96df9f8` |
+| RULE-031 | 002 | T019 `e5d7cb2` | T021 `22ca280`; T022 `96df9f8` |
+| RULE-001 | 003 | T005 `b70cbae` | T008 `f59d16c` |
+| RULE-004 | 003 | T003 `b70cbae`; T014 `4d08468` | T009 `906d224` |
+| RULE-005 | 003 | T003 `b70cbae`; T014 `4d08468` | T009 `906d224`; T035 `658b6ba` |
+| RULE-009 | 003 | T014 `4d08468`; T026 `8b1c07a` | T020 `5e3e97b`; T028 `29f0ccf` |
+| RULE-010 | 003 | T014 `4d08468` | T022 `2e87588` |
+| RULE-019 | 003 | T014, T015 `4d08468` | T010 `e4888ee`; T020 `5e3e97b` |
+| RULE-020 | 003 | T014 `4d08468` | T007 `f10d128`; T020 `5e3e97b` |
+| RULE-021 | 003 | T026 `8b1c07a` | T028 `29f0ccf`; T029 `075d5e3` |
+| RULE-022 | 003 | T016 `4d08468` | T010 `e4888ee`; T011 `c56b8b4`; T021 `904be50` |
+| RULE-026 | 003 | T003 `b70cbae` | T009 `906d224`; T019 `970a172` |
+| RULE-029 | 003 | T032 `d041da5` | T034 `5c82112` |
+| RULE-031 | 003 | T014 `4d08468` | T010 `e4888ee` |
+| RULE-010 | 004 | T007 `9b4847c` | T009 `10d96af` |
+| RULE-019 | 004 | T003 `a26207c`; T013, T014 `98bedd2` | T004 `fe829f5`; T019, T020 `ad6f607` |
+| RULE-020 | 004 | T013 `98bedd2` | T019 `ad6f607` |
+| RULE-022 | 004 | T007 `9b4847c`; T015 `98bedd2`; T024 `3ffd825` | T009–T011 `10d96af`; T018 `3f3c37f`; T026 `8b77ecb` |
+| RULE-029 | 004 | T007 `9b4847c`; T008 `9cfb956` | T011 `10d96af` |
+
+La matriz y esta tabla se comprueban con `python3 tools/comprobar-trazabilidad.py`, también en la CI: reglas sin
+fila, pruebas citadas que no existen, tareas sin hacer, commits que no citan su tarea y P0 sin una prueba
+anterior a la implementación que la completa.
+
+En las P0, la prueba va antes que la implementación, con dos matices que se ven en el historial:
+
+- En 003, el esquema (T007), las entidades (T010) y la cookie (T011) son la base común y van antes que las
+  pruebas de la API (T014–T016). Las operaciones que cumplen esas reglas (T020 y T021) van después.
+- RULE-014 se prueba y se implementa en 001 (T009 y T012). T003 de 002 la comprueba otra vez sobre el esquema ya
+  hecho. Igual pasa con RULE-004: T014 repite por la API lo que T003 ya probaba antes de T009.
