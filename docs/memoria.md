@@ -1,8 +1,5 @@
 # Memoria · Práctica SDD Parte II · Modernización de BookStore
 
-<!-- Estructura del apartado 8.3 del enunciado. Las notas en comentarios indican qué va en cada
-     apartado; se borran al redactarlo. -->
-
 ## Portada
 
 - Grupo: G27
@@ -26,8 +23,10 @@ administradores. Un push directo se rechaza (`docs/evidencias/f0-comprobaciones.
 | `003-clarify` | `fb1df00` | 2026-12-10 | Especificación 003 aclarada |
 | `003-implementada` | `9d78ac5` | 2026-12-10 | 003 integrada en `main` (#24) |
 | `004-clarify` | `8ab6924` | 2026-12-10 | Especificación 004 aclarada |
+| `004-implementada` | `b6c5541` | 2026-12-12 | 004 integrada en `main` (#30) |
 
-Falta `004-implementada`.
+La historia 3 de 002 (comentar y valorar) necesitaba la identidad de 004. Se integró después de la
+etiqueta `002-implementada`, en #31.
 
 ## 1. Introducción
 
@@ -152,10 +151,6 @@ y la baja de categorías, la búsqueda y el acceso a Administración. Son 107 fi
 de descriptores, Groovy y SQL. Dio 31 reglas, 16 de ellas P0.
 
 ### 2.3. Revisión de las reglas extraídas
-<!-- Para cada regla P0 de los módulos: comprobada en el código (fichero:línea) y, si es posible, en la
-     aplicación en ejecución. Tablas de confirmadas, corregidas y descartadas, con ejemplos y citas.
-     Contrastar también las observaciones previas O01–O11 de docs/decisiones.md.
-     Mencionar cualquier texto con forma de instrucción encontrado en el legacy (no se sigue). -->
 
 #### Reglas P0 de 002 (ficha de libro) y 004 (carrito persistente) · revisa `abcb5-ua`
 
@@ -265,9 +260,6 @@ Otras comprobaciones:
     subcategorías que pasan a raíz) son la entrada de una futura especificación de Administración.
 
 ## 3. Diseño
-
-<!-- Decisiones sobre la arquitectura destino, incluidas las del apartado 13 (P01–P07) que nos afecten;
-     modelo de datos y API (OpenAPI); cambios intencionados de comportamiento. -->
 
 ### 3.1. 001 · Catálogo: navegación, categorías y búsqueda
 
@@ -442,9 +434,6 @@ Otras comprobaciones:
 
 ## 4. Implementación
 
-<!-- Recorrido por el ciclo Spec Kit de cada especificación (001–004), citando los commits relevantes
-     por su identificador. -->
-
 ### 4.1. 001 · Catálogo
 
 | Paso | Commits | Notas |
@@ -555,9 +544,6 @@ Otras comprobaciones:
   recorrido de 001. Ahora solo se pinta cuando hay avisos (`e0f0699`).
 
 ## 5. Pruebas
-
-<!-- Estrategia (JUnit, Testcontainers, Playwright), cobertura de las reglas P0 (resumen de
-     docs/trazabilidad.md) y comparación con el legacy en ejecución. -->
 
 ### 5.1. 001 · Catálogo
 
@@ -773,20 +759,23 @@ Cada fase tiene su hito y su issue en GitHub (#8–#11 y #1–#5).
 | 2026-12-10 | Constitución 1.0.0 (#15) y reequilibrio (#17) |
 | 2026-12-10 | 001: frontend base (#19), pantallas (#21), compose y Playwright (#22) e integración → `001-implementada` (#20) |
 | 2026-12-10 | 003: interfaz (#25) e integración → `003-implementada` (#24) |
-| 2026-12-10 | 002 integrada → `002-implementada` (#18); 004 aclarada (`004-clarify`) y en desarrollo |
+| 2026-12-10 | 002, historias 1 y 2, integrada → `002-implementada` (#18); 004 aclarada (`004-clarify`) |
+| 2026-12-12 | 004 integrada → `004-implementada` (#30); historia 3 de 002 (#31) y «Añadir al carrito» en la ficha (T042 de 003, #29); memoria de `abcb5-ua` y página de la demo (#33) |
+| 2026-12-14 | F6: máquina limpia repetida sobre `main` con las cuatro especificaciones (#32) |
 | 15/01/2027 (aprox., confirmar en Moodle) | Entrega |
 
 ### 7.3. Esfuerzo real por integrante
 
-**Datos objetivos de `main` a 2026-12-10** (sin commits de merge; las PR abiertas no cuentan):
+**Datos objetivos de `main` a 2026-12-14** (`f0b65d0`, sin commits de merge; #27 y #32, aún abiertas,
+no cuentan):
 
 | | `aggg15` | `abcb5-ua` |
 |---|---|---|
-| Commits | 79 | 30 |
-| Líneas escritas | 16.849 | 3.963 |
-| Líneas generadas | 10.032 | 8.780 |
-| PR abiertas como autor | 10 | 6 |
-| PR de otro revisadas | 6 | 9 |
+| Commits | 82 | 102 |
+| Líneas escritas | 16.919 | 11.702 |
+| Líneas generadas | 10.066 | 9.218 |
+| PR integradas como autor | 11 | 10 |
+| PR de otro revisadas | 10 | 11 |
 | Horas | 15–20 h (estimadas) | 58 h (estimadas) |
 
 Las líneas generadas son:
@@ -801,8 +790,6 @@ Según el enunciado, la parte individual valora la autoría real: commits, espec
 se es responsable y revisiones hechas al compañero.
 
 ## 8. Conclusiones
-
-<!-- Redacta `abcb5-ua`; `aggg15` puede añadir su valoración. -->
 
 - **El plugin `code-modernization`** dio en poco tiempo un mapa útil del sistema y una lista de reglas
   con su cita en el código. Pero su salida es una hipótesis.
@@ -968,11 +955,16 @@ contra la pila de compose (`http://localhost:8000`), a 1280 px.
 
 | Vídeo | Especificación · historia | Escenario (Dado / Cuando / Entonces) | Responsable |
 |---|---|---|---|
-| `001-*.mp4` | 001 · navegación y búsqueda | Los graba `aggg15` | `aggg15` |
+| `001-HU1.mp4` | 001 · historia 1, recorrer por categorías | Dada la portada, cuando abro «Arts & Entertainment» y luego «Art», entonces veo los 18 libros de la categoría raíz y los 6 de «Art»; recargar muestra lo mismo y «Atrás» vuelve a la raíz | `aggg15` |
+| `001-HU2.mp4` | 001 · historia 2, destacados | Dada la portada, entonces veo solo los 6 libros destacados del legacy, por título | `aggg15` |
+| `001-HU3.mp4` | 001 · historia 3, categorías relacionadas | Dada «Art», entonces veo Architecture, Graphic Design e History; en «Arts & Entertainment», que no tiene relaciones, el bloque no aparece | `aggg15` |
+| `001-HU4.mp4` | 001 · historia 4, buscar | Cuando busco «caravaggio», «0471» o «mcmorrough», entonces encuentro por título, ISBN y autor; «%» no actúa como comodín y, sin texto, salen los 60 libros de 10 en 10 | `aggg15` |
 | `002-HU1.mp4` | 002 · historia 1, consultar la ficha | Dado el libro 2, cuando abro su ficha, entonces veo 63,08 €, el precio de lista tachado, 56,5 % y «Ahorras 81,92 €» sin desplazarme | `abcb5-ua` |
 | `002-HU2.mp4` | 002 · historia 2, comentarios y reseñas | Dado el libro 2, cuando bajo en su ficha, entonces veo su comentario y su reseña editorial con fecha en español y saltos de línea en lugar de «\n»; ningún control permite editar la reseña | `abcb5-ua` |
 | `002-HU3.mp4` | 002 · historia 3, comentar y valorar | Dado un visitante, entonces ve «Inicia sesión para comentar o valorar»; con `cliente4`, cuando publica «Muy útil» y valora con un 4, entonces el comentario aparece con la fecha de hoy y la media se actualiza | `abcb5-ua` |
-| `003-*.mp4` | 003 · artículos e importes | Los graba `aggg15` | `aggg15` |
+| `003-HU1.mp4` | 003 · historia 1, añadir y ver importes | Cuando añado el libro 1 × 2 y el libro 2 × 1, entonces el total es 116,42 €; con el libro 11 × 2, su línea es 110,30 € y no los 110,31 € del legacy (D06) | `aggg15` |
+| `003-HU2.mp4` | 003 · historia 2, cambiar cantidades y quitar | Dado el libro 1 × 3 y el libro 2 × 1, cuando uso «+», «−», escribo 5 y quito, entonces los importes los recalcula el servidor; 100 se rechaza | `aggg15` |
+| `003-HU3.mp4` | 003 · historia 3, saber si hay algo en el carrito | Dado un carrito con 3 unidades, entonces la cabecera muestra «Mi carrito (3)» en cualquier página; al vaciarlo, desaparece y el total es 0,00 € | `aggg15` |
 | `004-HU1.mp4` | 004 · historia 1, el carrito del visitante se conserva | Dado un visitante con el libro 1 × 2, cuando cierra el navegador y vuelve, entonces el carrito sigue con 53,34 € | `abcb5-ua` |
 | `004-HU2.mp4` | 004 · historia 2, combinar al iniciar sesión | Dado un visitante con el libro 1 × 2 y `cliente1` con el libro 1 × 1 en otro navegador, cuando inicia sesión, entonces vuelve a la página y el carrito tiene el libro 1 × 3 | `abcb5-ua` |
 | `004-HU3.mp4` | 004 · historia 3, cerrar sesión | Dado `cliente1` con carrito, cuando cierra sesión, entonces el navegador queda sin carrito; al volver a entrar, el carrito sigue ahí | `abcb5-ua` |
