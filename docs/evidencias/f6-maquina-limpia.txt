@@ -1,0 +1,390 @@
+# F6 · arranque en máquina limpia sobre main (issue #10), 2026-12-14, por abcb5-ua.
+# Sustituye a la versión del 2026-12-10, hecha sobre f6-verificacion (sigue en el historial, c1ebc96). En ella,
+# la salida registrada bajo dos comandos (jq y psql -tAc) no era la que dan esos comandos (revisión de aggg15 en #32).
+#
+# Cómo se ha hecho: un guion lee los comandos de esta lista, uno por uno, y escribe aquí «$ comando» seguido
+# de su salida tal cual (stdout y stderr, sin editar). Las líneas que empiezan por «#» son notas.
+# El guion ejecuta con NO_COLOR=1 FORCE_COLOR=0 CI=1, para que no haya códigos de color: de ahí los avisos
+# «The 'NO_COLOR' env is ignored» de Node.
+# Clon nuevo de main desde GitHub, «cp .env.example .env» y «docker compose up -d --build --wait», sin pasos
+# manuales. «--progress quiet» solo quita la barra de progreso de la construcción. La contraseña de las cuentas
+# de prueba se lee del .env y no se muestra.
+#
+# Resultado:
+# - la pila arranca y queda sana;
+# - 60 libros, 14 categorías, 69 autores y 9 cuentas de prueba;
+# - Playwright desde el clon: 83 pasan, 1 inestable y 6 se omiten (90 pruebas). La inestable es ficha-libro.spec.ts:107
+#   a 768 px: axe vio el <title> vacío justo después de publicar el comentario, y pasó al reintentarla;
+# - recorrido cruzado de esta PR contra la misma pila: 3 pasan.
+#
+# F6 · arranque en máquina limpia sobre main (issue #10), por abcb5-ua
+# Cada línea «$ …» es el comando ejecutado y debajo va su salida literal (stdout y stderr), sin editar.
+# Las líneas que empiezan por «#» son notas.
+$ date -u +%Y-%m-%dT%H:%MZ
+2026-12-14T15:09Z
+$ uname -sr
+MINGW64_NT-10.0-26300 3.5.4-395fda67.x86_64
+$ docker --version
+Docker version 29.8.0, build 88096ef
+$ docker compose version
+Docker Compose version v5.5.1
+$ git --version
+git version 2.47.1.windows.2
+$ docker images --format '{{.Repository}}:{{.Tag}}' | grep -c '^bookstore-limpio' || true
+0
+$ git clone --quiet --branch main https://github.com/aggg15/bookstore-modernizacion.git bookstore-limpio
+$ cd bookstore-limpio
+$ git log -1 --format='%h %s'
+f0b65d0 Merge pull request #29 from aggg15/003-anadir-en-ficha
+$ git tag --points-at HEAD; git tag | grep -c implementada
+4
+$ cp .env.example .env
+$ docker compose --progress quiet up -d --build --wait; echo "código de salida: $?"
+código de salida: 0
+$ docker compose ps --format '{{.Service}} {{.Status}} {{.Ports}}'
+backend Up 34 seconds (healthy) 8080/tcp
+db Up 39 seconds (healthy) 5432/tcp
+frontend Up 12 seconds (healthy) 3000/tcp
+proxy Up 6 seconds (healthy) 0.0.0.0:8000->8080/tcp, [::]:8000->8080/tcp
+$ curl -s -w ' -> %{http_code}\n' http://localhost:8000/salud
+{"estado":"ok"} -> 200
+$ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8000/salud-proxy
+200
+$ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8000/
+200
+$ curl -s http://localhost:8000/api/catalogo/libros/2 | python3 -I -c "import json,sys; print(json.load(sys.stdin)['importes'])"
+{'precioLista': '145.00', 'descuento': '56.50', 'precioVenta': '63.08', 'ahorro': '81.92', 'moneda': 'EUR'}
+$ docker compose exec -T db psql -U bookstore -d bookstore -tA -c "select 'libros', count(*) from libro union all select 'categorias', count(*) from categoria union all select 'autores', count(*) from autor union all select 'cuentas de prueba', count(*) from usuario"
+libros|60
+categorias|14
+autores|69
+cuentas de prueba|9
+$ cd frontend
+$ npm ci --no-audit --no-fund
+npm warn ERESOLVE overriding peer dependency
+npm warn While resolving: eslint-plugin-import@2.32.0
+npm warn Found: eslint@10.16.0
+npm warn node_modules/eslint
+npm warn   dev eslint@"^10" from the root project
+npm warn   10 more (@eslint-community/eslint-utils, ...)
+npm warn
+npm warn Could not resolve dependency:
+npm warn peer eslint@"^2 || ^3 || ^4 || ^5 || ^6 || ^7.2.0 || ^8 || ^9" from eslint-plugin-import@2.32.0
+npm warn node_modules/eslint-config-next/node_modules/eslint-plugin-import
+npm warn   eslint-plugin-import@"^2.32.0" from eslint-config-next@16.5.1
+npm warn   node_modules/eslint-config-next
+npm warn   1 more (eslint-import-resolver-typescript)
+npm warn
+npm warn Conflicting peer dependency: eslint@9.39.5
+npm warn node_modules/eslint
+npm warn   peer eslint@"^2 || ^3 || ^4 || ^5 || ^6 || ^7.2.0 || ^8 || ^9" from eslint-plugin-import@2.32.0
+npm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-import
+npm warn     eslint-plugin-import@"^2.32.0" from eslint-config-next@16.5.1
+npm warn     node_modules/eslint-config-next
+npm warn     1 more (eslint-import-resolver-typescript)
+npm warn ERESOLVE overriding peer dependency
+npm warn While resolving: eslint-plugin-jsx-a11y@6.10.2
+npm warn Found: eslint@10.16.0
+npm warn node_modules/eslint
+npm warn   dev eslint@"^10" from the root project
+npm warn   10 more (@eslint-community/eslint-utils, ...)
+npm warn
+npm warn Could not resolve dependency:
+npm warn peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9" from eslint-plugin-jsx-a11y@6.10.2
+npm warn node_modules/eslint-config-next/node_modules/eslint-plugin-jsx-a11y
+npm warn   eslint-plugin-jsx-a11y@"^6.10.0" from eslint-config-next@16.5.1
+npm warn   node_modules/eslint-config-next
+npm warn
+npm warn Conflicting peer dependency: eslint@9.39.5
+npm warn node_modules/eslint
+npm warn   peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9" from eslint-plugin-jsx-a11y@6.10.2
+npm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-jsx-a11y
+npm warn     eslint-plugin-jsx-a11y@"^6.10.0" from eslint-config-next@16.5.1
+npm warn     node_modules/eslint-config-next
+npm warn ERESOLVE overriding peer dependency
+npm warn While resolving: eslint-plugin-react@7.37.5
+npm warn Found: eslint@10.16.0
+npm warn node_modules/eslint
+npm warn   dev eslint@"^10" from the root project
+npm warn   10 more (@eslint-community/eslint-utils, ...)
+npm warn
+npm warn Could not resolve dependency:
+npm warn peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9.7" from eslint-plugin-react@7.37.5
+npm warn node_modules/eslint-config-next/node_modules/eslint-plugin-react
+npm warn   eslint-plugin-react@"^7.37.0" from eslint-config-next@16.5.1
+npm warn   node_modules/eslint-config-next
+npm warn
+npm warn Conflicting peer dependency: eslint@9.39.5
+npm warn node_modules/eslint
+npm warn   peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9.7" from eslint-plugin-react@7.37.5
+npm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-react
+npm warn     eslint-plugin-react@"^7.37.0" from eslint-config-next@16.5.1
+npm warn     node_modules/eslint-config-next
+
+added 430 packages in 57s
+$ npx playwright install chromium
+npm notice run bookstore-frontend@0.1.0 npx
+npm notice run playwright install chromium
+$ E2E_BASE_URL=http://localhost:8000 E2E_CONTRASENA=$(grep '^CUENTAS_PRUEBA_CONTRASENA=' ../.env | cut -d= -f2-) npx playwright test --reporter=list; echo "código de salida: $?"
+npm notice run bookstore-frontend@0.1.0 npx
+npm notice run playwright test --reporter=list
+
+Running 90 tests using 6 workers
+
+(node:10412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:12904) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:9988) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7276) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17628) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13844) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   6 [movil-375] › e2e\base.spec.ts:30:3 › maquetación común › la ruta de salud responde sin depender de la API (T042) (81ms)
+  ✓   2 [movil-375] › e2e\base.spec.ts:14:3 › maquetación común › el enlace para saltar al contenido es el primer foco (2.5s)
+  ✓   4 [movil-375] › e2e\base.spec.ts:23:3 › maquetación común › una ruta inexistente muestra la página de no encontrado (4.0s)
+  ✓   1 [movil-375] › e2e\base.spec.ts:5:3 › maquetación común › la portada es accesible y se adapta al ancho (4.7s)
+  ✓   8 [movil-375] › e2e\carrito.spec.ts:25:1 › RULE-004 RULE-005 el carrito muestra líneas y total (5.1s)
+  ✓  10 [movil-375] › e2e\carrito.spec.ts:99:1 › RULE-021 axe con los controles de las líneas en los tres anchos (3.5s)
+  ✓   9 [movil-375] › e2e\carrito.spec.ts:48:1 › RULE-021 «+», «−», escribir y quitar (4.3s)
+  ✓   3 [movil-375] › e2e\carrito-persistente.spec.ts:30:1 › RULE-022 el carrito del visitante sigue ahí tras cerrar el navegador (8.4s)
+  ✓  14 [movil-375] › e2e\catalogo.spec.ts:48:3 › Catálogo › RULE-028 destacados en la portada, por título (1.6s)
+  ✓  12 [movil-375] › e2e\carrito.spec.ts:131:1 › RULE-005 carrito vacío con total 0,00 € (2.6s)
+  ✓   7 [movil-375] › e2e\carrito-persistente.spec.ts:131:1 › RULE-022 cerrar sesión no deja el carrito a la vista (12.7s)
+  ✓  11 [movil-375] › e2e\carrito.spec.ts:108:1 › RULE-029 «Mi carrito» solo con líneas y con las unidades (5.2s)
+  ✓  16 [movil-375] › e2e\catalogo.spec.ts:75:3 › Catálogo › RULE-030 búsqueda vacía: todo el catálogo en páginas de 10 (3.0s)
+  -  19 [movil-375] › e2e\catalogo.spec.ts:103:8 › Catálogo › el 404 de categoría trae su texto en el HTML inicial, sin JavaScript (T043)
+  -  20 [movil-375] › e2e\catalogo.spec.ts:110:3 › Catálogo › fallo del servicio: mensaje comprensible con «Reintentar», sin detalles técnicos (FR-017)
+  ✓  15 [movil-375] › e2e\catalogo.spec.ts:61:3 › Catálogo › RULE-027 búsqueda «caravaggio» con dirección propia (4.3s)
+  ✓  18 [movil-375] › e2e\catalogo.spec.ts:91:3 › Catálogo › categoría inexistente: 404 con mensaje y vuelta a la portada (2.0s)
+  ✓  13 [movil-375] › e2e\catalogo.spec.ts:8:3 › Catálogo › RULE-031 portada → «Arts & Entertainment» → «Art» → ficha (6.9s)
+  ✓  17 [movil-375] › e2e\catalogo.spec.ts:85:3 › Catálogo › RULE-027 sin resultados y % literal (3.1s)
+  ✓  21 [movil-375] › e2e\catalogo.spec.ts:120:3 › Catálogo › todo el recorrido se puede hacer con el teclado (1.9s)
+  ✓  24 [movil-375] › e2e\ficha-libro.spec.ts:49:3 › Ficha de libro › RULE-013 el ISBN se muestra con 10 caracteres y sin espacios (1.2s)
+  ✓   5 [movil-375] › e2e\carrito-persistente.spec.ts:90:1 › RULE-019 iniciar sesión combina el carrito y vuelve a la página (17.1s)
+  ✓  25 [movil-375] › e2e\ficha-libro.spec.ts:54:3 › Ficha de libro › RULE-001 la ficha del libro 1 coincide con el legacy: 26,67 € con 11,1 % y ahorro 3,33 € (1.1s)
+  ✓  22 [movil-375] › e2e\ficha-libro.spec.ts:9:3 › Ficha de libro › RULE-026 importes del libro 2 en formato español: 63,08 € y 56,5 % (3.1s)
+  ✓  27 [movil-375] › e2e\ficha-libro.spec.ts:77:3 › Ficha de libro › del listado de «Art» a la ficha y vuelta a la categoría (1.8s)
+  ✓  29 [movil-375] › e2e\ficha-libro.spec.ts:98:3 › Ficha de libro › RULE-010 un visitante ve la invitación a iniciar sesión para comentar o valorar (1.5s)
+  ✓  23 [movil-375] › e2e\ficha-libro.spec.ts:26:3 › Ficha de libro › RULE-019 añadir desde la ficha (3.8s)
+  ✓  28 [movil-375] › e2e\ficha-libro.spec.ts:87:3 › Ficha de libro › libro inexistente: 404 con mensaje y vuelta a la portada (1.9s)
+  ✓  26 [movil-375] › e2e\ficha-libro.spec.ts:63:3 › Ficha de libro › RULE-018 el libro 11 muestra sus comentarios en orden y su reseña, sin editar ni borrar (3.4s)
+(node:688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10732) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20452) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19680) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:22192) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  34 [tableta-768] › e2e\base.spec.ts:30:3 › maquetación común › la ruta de salud responde sin depender de la API (T042) (541ms)
+  ✓  31 [tableta-768] › e2e\base.spec.ts:14:3 › maquetación común › el enlace para saltar al contenido es el primer foco (2.3s)
+  ✓  30 [movil-375] › e2e\ficha-libro.spec.ts:107:3 › Ficha de libro › RULE-012 RULE-006 un cliente comenta y valora el libro (5.9s)
+  ✓  33 [tableta-768] › e2e\base.spec.ts:23:3 › maquetación común › una ruta inexistente muestra la página de no encontrado (2.8s)
+  ✓  32 [tableta-768] › e2e\base.spec.ts:5:3 › maquetación común › la portada es accesible y se adapta al ancho (4.1s)
+  ✓  38 [tableta-768] › e2e\carrito.spec.ts:48:1 › RULE-021 «+», «−», escribir y quitar (3.3s)
+(node:18476) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  35 [tableta-768] › e2e\carrito-persistente.spec.ts:30:1 › RULE-022 el carrito del visitante sigue ahí tras cerrar el navegador (5.6s)
+  ✓  39 [tableta-768] › e2e\carrito.spec.ts:99:1 › RULE-021 axe con los controles de las líneas en los tres anchos (3.5s)
+  ✓  41 [tableta-768] › e2e\carrito.spec.ts:131:1 › RULE-005 carrito vacío con total 0,00 € (3.3s)
+  ✓  40 [tableta-768] › e2e\carrito.spec.ts:108:1 › RULE-029 «Mi carrito» solo con líneas y con las unidades (4.7s)
+  ✓  44 [tableta-768] › e2e\catalogo.spec.ts:48:3 › Catálogo › RULE-028 destacados en la portada, por título (1.1s)
+  ✓  37 [tableta-768] › e2e\carrito-persistente.spec.ts:131:1 › RULE-022 cerrar sesión no deja el carrito a la vista (9.4s)
+  ✓  42 [tableta-768] › e2e\carrito.spec.ts:25:1 › RULE-004 RULE-005 el carrito muestra líneas y total (4.9s)
+  ✓  46 [tableta-768] › e2e\catalogo.spec.ts:75:3 › Catálogo › RULE-030 búsqueda vacía: todo el catálogo en páginas de 10 (2.4s)
+  -  49 [tableta-768] › e2e\catalogo.spec.ts:103:8 › Catálogo › el 404 de categoría trae su texto en el HTML inicial, sin JavaScript (T043)
+  -  50 [tableta-768] › e2e\catalogo.spec.ts:110:3 › Catálogo › fallo del servicio: mensaje comprensible con «Reintentar», sin detalles técnicos (FR-017)
+  ✓  48 [tableta-768] › e2e\catalogo.spec.ts:91:3 › Catálogo › categoría inexistente: 404 con mensaje y vuelta a la portada (2.0s)
+  ✓  45 [tableta-768] › e2e\catalogo.spec.ts:61:3 › Catálogo › RULE-027 búsqueda «caravaggio» con dirección propia (3.6s)
+  ✓  43 [tableta-768] › e2e\catalogo.spec.ts:8:3 › Catálogo › RULE-031 portada → «Arts & Entertainment» → «Art» → ficha (7.3s)
+  ✓  47 [tableta-768] › e2e\catalogo.spec.ts:85:3 › Catálogo › RULE-027 sin resultados y % literal (3.3s)
+  ✓  51 [tableta-768] › e2e\catalogo.spec.ts:120:3 › Catálogo › todo el recorrido se puede hacer con el teclado (1.6s)
+  ✓  54 [tableta-768] › e2e\ficha-libro.spec.ts:49:3 › Ficha de libro › RULE-013 el ISBN se muestra con 10 caracteres y sin espacios (1.3s)
+  ✓  55 [tableta-768] › e2e\ficha-libro.spec.ts:54:3 › Ficha de libro › RULE-001 la ficha del libro 1 coincide con el legacy: 26,67 € con 11,1 % y ahorro 3,33 € (1.4s)
+  ✓  36 [tableta-768] › e2e\carrito-persistente.spec.ts:90:1 › RULE-019 iniciar sesión combina el carrito y vuelve a la página (16.1s)
+  ✓  57 [tableta-768] › e2e\ficha-libro.spec.ts:77:3 › Ficha de libro › del listado de «Art» a la ficha y vuelta a la categoría (2.0s)
+  ✓  58 [tableta-768] › e2e\ficha-libro.spec.ts:87:3 › Ficha de libro › libro inexistente: 404 con mensaje y vuelta a la portada (1.7s)
+  ✓  52 [tableta-768] › e2e\ficha-libro.spec.ts:9:3 › Ficha de libro › RULE-026 importes del libro 2 en formato español: 63,08 € y 56,5 % (3.9s)
+  ✓  59 [tableta-768] › e2e\ficha-libro.spec.ts:98:3 › Ficha de libro › RULE-010 un visitante ve la invitación a iniciar sesión para comentar o valorar (1.2s)
+  ✓  53 [tableta-768] › e2e\ficha-libro.spec.ts:26:3 › Ficha de libro › RULE-019 añadir desde la ficha (4.8s)
+  ✓  56 [tableta-768] › e2e\ficha-libro.spec.ts:63:3 › Ficha de libro › RULE-018 el libro 11 muestra sus comentarios en orden y su reseña, sin editar ni borrar (3.9s)
+(node:16168) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16152) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24076) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3532) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19492) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  65 [escritorio-1280] › e2e\base.spec.ts:30:3 › maquetación común › la ruta de salud responde sin depender de la API (T042) (435ms)
+  ✓  62 [escritorio-1280] › e2e\base.spec.ts:14:3 › maquetación común › el enlace para saltar al contenido es el primer foco (1.5s)
+  ✓  61 [escritorio-1280] › e2e\base.spec.ts:5:3 › maquetación común › la portada es accesible y se adapta al ancho (3.9s)
+  ✓  63 [escritorio-1280] › e2e\base.spec.ts:23:3 › maquetación común › una ruta inexistente muestra la página de no encontrado (3.2s)
+  ✓  64 [escritorio-1280] › e2e\carrito-persistente.spec.ts:30:1 › RULE-022 el carrito del visitante sigue ahí tras cerrar el navegador (5.6s)
+  ✓  69 [escritorio-1280] › e2e\carrito.spec.ts:48:1 › RULE-021 «+», «−», escribir y quitar (2.8s)
+  ✓  68 [escritorio-1280] › e2e\carrito.spec.ts:25:1 › RULE-004 RULE-005 el carrito muestra líneas y total (3.8s)
+  ✘  60 [tableta-768] › e2e\ficha-libro.spec.ts:107:3 › Ficha de libro › RULE-012 RULE-006 un cliente comenta y valora el libro (8.0s)
+  ✓  70 [escritorio-1280] › e2e\carrito.spec.ts:99:1 › RULE-021 axe con los controles de las líneas en los tres anchos (3.1s)
+  ✓  66 [escritorio-1280] › e2e\carrito-persistente.spec.ts:131:1 › RULE-022 cerrar sesión no deja el carrito a la vista (8.9s)
+  ✓  72 [escritorio-1280] › e2e\carrito.spec.ts:131:1 › RULE-005 carrito vacío con total 0,00 € (2.8s)
+  ✓  71 [escritorio-1280] › e2e\carrito.spec.ts:108:1 › RULE-029 «Mi carrito» solo con líneas y con las unidades (4.3s)
+  ✓  74 [escritorio-1280] › e2e\catalogo.spec.ts:48:3 › Catálogo › RULE-028 destacados en la portada, por título (866ms)
+(node:17756) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  75 [escritorio-1280] › e2e\catalogo.spec.ts:61:3 › Catálogo › RULE-027 búsqueda «caravaggio» con dirección propia (3.4s)
+  ✓  77 [escritorio-1280] › e2e\catalogo.spec.ts:85:3 › Catálogo › RULE-027 sin resultados y % literal (3.0s)
+  -  80 [escritorio-1280] › e2e\catalogo.spec.ts:103:8 › Catálogo › el 404 de categoría trae su texto en el HTML inicial, sin JavaScript (T043)
+  ✓  76 [escritorio-1280] › e2e\catalogo.spec.ts:75:3 › Catálogo › RULE-030 búsqueda vacía: todo el catálogo en páginas de 10 (3.3s)
+  -  81 [escritorio-1280] › e2e\catalogo.spec.ts:110:3 › Catálogo › fallo del servicio: mensaje comprensible con «Reintentar», sin detalles técnicos (FR-017)
+  ✓  79 [escritorio-1280] › e2e\catalogo.spec.ts:91:3 › Catálogo › categoría inexistente: 404 con mensaje y vuelta a la portada (2.3s)
+  ✓  82 [escritorio-1280] › e2e\catalogo.spec.ts:120:3 › Catálogo › todo el recorrido se puede hacer con el teclado (2.6s)
+  ✓  73 [escritorio-1280] › e2e\catalogo.spec.ts:8:3 › Catálogo › RULE-031 portada → «Arts & Entertainment» → «Art» → ficha (7.9s)
+  ✓  85 [escritorio-1280] › e2e\ficha-libro.spec.ts:49:3 › Ficha de libro › RULE-013 el ISBN se muestra con 10 caracteres y sin espacios (1.2s)
+  ✓  83 [escritorio-1280] › e2e\ficha-libro.spec.ts:9:3 › Ficha de libro › RULE-026 importes del libro 2 en formato español: 63,08 € y 56,5 % (3.9s)
+  ✓  86 [escritorio-1280] › e2e\ficha-libro.spec.ts:54:3 › Ficha de libro › RULE-001 la ficha del libro 1 coincide con el legacy: 26,67 € con 11,1 % y ahorro 3,33 € (1.2s)
+  ✓  67 [escritorio-1280] › e2e\carrito-persistente.spec.ts:90:1 › RULE-019 iniciar sesión combina el carrito y vuelve a la página (17.5s)
+  ✓  89 [escritorio-1280] › e2e\ficha-libro.spec.ts:87:3 › Ficha de libro › libro inexistente: 404 con mensaje y vuelta a la portada (1.7s)
+  ✓  88 [escritorio-1280] › e2e\ficha-libro.spec.ts:77:3 › Ficha de libro › del listado de «Art» a la ficha y vuelta a la categoría (2.7s)
+  ✓  90 [escritorio-1280] › e2e\ficha-libro.spec.ts:98:3 › Ficha de libro › RULE-010 un visitante ve la invitación a iniciar sesión para comentar o valorar (2.1s)
+  ✓  84 [escritorio-1280] › e2e\ficha-libro.spec.ts:26:3 › Ficha de libro › RULE-019 añadir desde la ficha (7.1s)
+  ✓  78 [tableta-768] › e2e\ficha-libro.spec.ts:107:3 › Ficha de libro › RULE-012 RULE-006 un cliente comenta y valora el libro (retry #1) (11.2s)
+  ✓  87 [escritorio-1280] › e2e\ficha-libro.spec.ts:63:3 › Ficha de libro › RULE-018 el libro 11 muestra sus comentarios en orden y su reseña, sin editar ni borrar (6.2s)
+  ✓  91 [escritorio-1280] › e2e\ficha-libro.spec.ts:107:3 › Ficha de libro › RULE-012 RULE-006 un cliente comenta y valora el libro (8.5s)
+
+
+  1) [tableta-768] › e2e\ficha-libro.spec.ts:107:3 › Ficha de libro › RULE-012 RULE-006 un cliente comenta y valora el libro 
+
+    Error: document-title: Documents must have <title> element to aid in navigation
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 43
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "description": "Ensure each HTML document contains a non-empty <title> element",
+    +     "help": "Documents must have <title> element to aid in navigation",
+    +     "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/document-title?application=playwright",
+    +     "id": "document-title",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "all": Array [],
+    +         "any": Array [
+    +           Object {
+    +             "data": null,
+    +             "id": "doc-has-title",
+    +             "impact": "serious",
+    +             "message": "Document does not have a non-empty <title> element",
+    +             "relatedNodes": Array [],
+    +           },
+    +         ],
+    +         "failureSummary": "Fix any of the following:
+    +   Document does not have a non-empty <title> element",
+    +         "html": "<html lang=\"es\" class=\"h-full antialiased\">",
+    +         "impact": "serious",
+    +         "none": Array [],
+    +         "target": Array [
+    +           "html",
+    +         ],
+    +       },
+    +     ],
+    +     "tags": Array [
+    +       "cat.text-alternatives",
+    +       "wcag2a",
+    +       "wcag242",
+    +       "TTv5",
+    +       "TT12.a",
+    +       "EN-301-549",
+    +       "EN-9.2.4.2",
+    +       "ACT",
+    +       "RGAAv4",
+    +       "RGAA-8.5.1",
+    +     ],
+    +   },
+    + ]
+
+       at accesibilidad.ts:10
+
+       8 |     .analyze();
+       9 |   const graves = resultado.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+    > 10 |   expect(graves, graves.map((v) => `${v.id}: ${v.help}`).join("\n")).toEqual([]);
+         |                                                                      ^
+      11 | }
+      12 |
+      13 | /** Sin desplazamiento horizontal en el ancho actual. */
+        at comprobarAccesibilidad (C:\Users\34635\AppData\Local\Temp\claude\s\502871358243\scratchpad\limpia\bookstore-limpio\frontend\e2e\accesibilidad.ts:10:70)
+        at C:\Users\34635\AppData\Local\Temp\claude\s\502871358243\scratchpad\limpia\bookstore-limpio\frontend\e2e\ficha-libro.spec.ts:136:5
+
+    Error Context: test-results\ficha-libro-Ficha-de-libro-d5218-e-comenta-y-valora-el-libro-tableta-768\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\ficha-libro-Ficha-de-libro-d5218-e-comenta-y-valora-el-libro-tableta-768\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\ficha-libro-Ficha-de-libro-d5218-e-comenta-y-valora-el-libro-tableta-768\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 flaky
+    [tableta-768] › e2e\ficha-libro.spec.ts:107:3 › Ficha de libro › RULE-012 RULE-006 un cliente comenta y valora el libro 
+  6 skipped
+  83 passed (1.3m)
+código de salida: 0
+# Recorrido cruzado 001 → 002 → 003 → 004 (frontend/e2e/recorrido-cruzado.spec.ts, de esta PR, aún no en main), contra la misma pila del clon de main:
+$ git log -1 --format='%h %s'
+0187e07 Merge remote-tracking branch 'origin/main' into f6-verificacion
+$ cd frontend
+$ E2E_BASE_URL=http://localhost:8000 E2E_CONTRASENA=$(grep '^CUENTAS_PRUEBA_CONTRASENA=' ../../../../../../AppData/Local/Temp/claude/s/502871358243/scratchpad/limpia/bookstore-limpio/.env | cut -d= -f2-) npx playwright test e2e/recorrido-cruzado.spec.ts --reporter=list; echo "código de salida: $?"
+npm notice run bookstore-frontend@0.1.0 npx
+npm notice run playwright test e2e/recorrido-cruzado.spec.ts --reporter=list
+
+Running 3 tests using 3 workers
+
+(node:13872) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18628) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:12940) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  3 [movil-375] › e2e\recorrido-cruzado.spec.ts:43:1 › RULE-001 RULE-005 RULE-019 recorrido cruzado: buscar, ficha, carrito de visitante y sesión (8.5s)
+  ✓  2 [tableta-768] › e2e\recorrido-cruzado.spec.ts:43:1 › RULE-001 RULE-005 RULE-019 recorrido cruzado: buscar, ficha, carrito de visitante y sesión (8.6s)
+  ✓  1 [escritorio-1280] › e2e\recorrido-cruzado.spec.ts:43:1 › RULE-001 RULE-005 RULE-019 recorrido cruzado: buscar, ficha, carrito de visitante y sesión (9.0s)
+
+  3 passed (10.8s)
+código de salida: 0
+# Con la pila aún arriba se repitieron las capturas de la ficha de docs/evidencias/f6-comparacion/ y se grabaron los vídeos de la demo (#11).
+$ docker compose down -v; echo "código de salida: $?"
+ Container bookstore-proxy-1 Stopping 
+ Container bookstore-proxy-1 Stopped 
+ Container bookstore-proxy-1 Removing 
+ Container bookstore-proxy-1 Removed 
+ Container bookstore-frontend-1 Stopping 
+ Container bookstore-frontend-1 Stopped 
+ Container bookstore-frontend-1 Removing 
+ Container bookstore-frontend-1 Removed 
+ Container bookstore-backend-1 Stopping 
+ Container bookstore-backend-1 Stopped 
+ Container bookstore-backend-1 Removing 
+ Container bookstore-backend-1 Removed 
+ Container bookstore-db-1 Stopping 
+ Container bookstore-db-1 Stopped 
+ Container bookstore-db-1 Removing 
+ Container bookstore-db-1 Removed 
+ Volume bookstore_datos-db Removing 
+ Network bookstore_default Removing 
+ Volume bookstore_datos-db Removed 
+ Network bookstore_default Removed 
+código de salida: 0
+$ docker compose ps -a --format '{{.Service}}' | wc -l
+0
