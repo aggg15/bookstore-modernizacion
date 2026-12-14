@@ -73,8 +73,13 @@ export function quitar(lineaId: number): Promise<Carrito> {
 export function textoDeError(error: unknown): string {
   if (error && typeof error === "object" && "problema" in error) {
     const p = (error as { problema: Problema }).problema;
-    const partes = [p.title, p.detail, ...(p.errores ?? []).map((e) => e.mensaje)].filter(Boolean);
-    if (partes.length) return partes.join(". ");
+    // Con errores de campo, el detail («Revisa los parámetros indicados en «errores».») es para quien usa
+    // la API; a la persona le sirve el mensaje de cada campo (RULE-009).
+    const errores = (p.errores ?? []).map((e) => e.mensaje);
+    const partes = [p.title, ...(errores.length ? errores : [p.detail])]
+      .map((t) => t?.trim().replace(/\.+$/, ""))
+      .filter(Boolean);
+    if (partes.length) return `${partes.join(". ")}.`;
   }
   return "No se ha podido conectar con la tienda.";
 }
