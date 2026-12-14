@@ -1,0 +1,19 @@
+$ NUEVA=http://localhost:18040 python3 -I docs/evidencias/f6-comparar-legacy.py
+Legacy: http://localhost:8088   Pila nueva: http://localhost:18040
+
+## Precio y ahorro (RULE-001, RULE-002)
+✔ libro 1: legacy lista 30.00 · descuento 11.10 · venta 26.67 (ahorro deducido 3.33) | nueva lista 30.00 · descuento 11.10 % · venta 26.67 · ahorro 3.33
+✔ libro 2: legacy lista 145.00 · descuento 56.50 · venta 63.08 (ahorro deducido 81.92) | nueva lista 145.00 · descuento 56.50 % · venta 63.08 · ahorro 81.92
+✔ libro 11: legacy lista 70.35 · descuento 21.60 · venta 55.15 (ahorro deducido 15.20) | nueva lista 70.35 · descuento 21.60 % · venta 55.15 · ahorro 15.20
+
+## Flujo del carrito como visitante: libro 1 × 2, libro 2 × 1, libro 11 × 2
+Legacy «My Cart»: total amount 226.72 (suma de sus líneas: 226.73)
+  libro 1: 2 × 26.67 = 53.34
+  libro 2: 1 × 63.08 = 63.08
+  libro 11: 2 × 55.15 = 110.31
+Nueva GET /api/carrito: 5 unidades, total 226.72
+  ✔ libro 1: 2 × 26.67 = 53.34
+  ✔ libro 2: 1 × 63.08 = 63.08
+  ✘ libro 11: 2 × 55.15 = 110.30   (legacy 110.31)
+
+Diferencias: línea del libro 11: legacy 110.31, nueva 110.30
