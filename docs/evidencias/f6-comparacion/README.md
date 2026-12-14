@@ -48,8 +48,7 @@ Cada una es un cambio intencionado o una corrección registrada en la spec, en `
    - **Por qué:** el registro de cuentas y los pedidos están fuera de alcance (CLAUDE.md). Solo hay cuentas de prueba (D17) y no hay «Confirmar pedido» (D20).
    - **Qué se ve:** el legacy muestra «Confirm» en «My Cart»; la nueva no.
 7. **«Añadir al carrito» en la ficha.**
-   - **Estado:** llega con T042 de 003 (PR #29, pendiente de revisión). En estas capturas aún no está, y el carrito de la nueva se ha llenado con `POST /api/carrito/lineas`.
-   - **Qué se repetirá:** la captura de la ficha con el botón, cuando #29 esté en `main`.
+   - **Estado:** llega con T042 de 003 (#29, integrada en `main`). Las capturas `nueva-libro-1/2/11.png` se repitieron el 2026-12-14, a 1280 px, sobre la pila de la máquina limpia de `main` (`f0b65d0`, ver `../f6-maquina-limpia.txt`), y ya muestran el botón. `nueva-carrito.png` es la del 2026-12-10: ese carrito se llenó con `POST /api/carrito/lineas`, y los importes no cambian.
 8. **Textos con «\n» literal.** El legacy muestra «\n» en descripciones y comentarios; la nueva los convierte en saltos de línea. Cambio intencionado V11 de 002.
 9. **Fechas.** «07/17/2006 12:00:00 AM» → «17 de julio de 2006»: formato español (RULE-026).
 
