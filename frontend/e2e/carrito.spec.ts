@@ -81,7 +81,10 @@ test("RULE-021 «+», «−», escribir y quitar", async ({ page }) => {
   await cantidad.fill("100");
   await cantidad.press("Enter");
   // Se filtra por texto: Next añade su propio role=alert para anunciar las rutas.
-  await expect(page.getByRole("alert").filter({ hasText: "Parámetros no válidos" })).toContainText("entre 1 y 99");
+  // RULE-009: el mensaje dice qué corregir, sin el detalle técnico de la API.
+  await expect(page.getByRole("alert").filter({ hasText: "Parámetros no válidos" })).toHaveText(
+    "Parámetros no válidos. Debe ser un número entero entre 1 y 99.",
+  );
   await expect(total).toContainText("196,43 €");
 
   // «Quitar» la línea entera (cambio intencionado: en el legacy solo bajando a 0).

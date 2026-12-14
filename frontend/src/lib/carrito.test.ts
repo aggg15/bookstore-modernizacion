@@ -75,4 +75,17 @@ describe("lib/carrito", () => {
     ).toBe("Parámetros no válidos. Debe ser un número entero entre 1 y 99.");
     expect(textoDeError(new TypeError("fetch failed"))).toBe("No se ha podido conectar con la tienda.");
   });
+
+  test("RULE-009 una cantidad no válida dice qué corregir, sin el detalle técnico ni dos puntos seguidos", () => {
+    // Forma real de la respuesta del backend (ManejadorErrores.noValidos) para la cantidad −3.
+    const problema = {
+      title: "Parámetros no válidos",
+      detail: "Revisa los parámetros indicados en «errores».",
+      errores: [{ campo: "cantidad", mensaje: "Debe ser un número entero entre 1 y 99." }],
+    };
+    expect(textoDeError(new ErrorApi(400, problema))).toBe("Parámetros no válidos. Debe ser un número entero entre 1 y 99.");
+    expect(textoDeError(new ErrorApi(409, { title: "Sin stock.", detail: "Prueba más tarde." }))).toBe(
+      "Sin stock. Prueba más tarde.",
+    );
+  });
 });
