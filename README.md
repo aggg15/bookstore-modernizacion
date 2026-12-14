@@ -15,9 +15,9 @@ Módulos modernizados: **Catálogo** y **Carrito**. Integrantes y reparto:
 | Fase 1: assess, map y extract-rules | Hecha → `v0-analisis` |
 | Constitución (`.specify/memory/constitution.md`) | 1.0.0, ratificada el 2026-12-10 |
 | 001 · Catálogo: navegación, categorías y búsqueda | Implementada → `001-implementada` |
-| 002 · Catálogo: ficha de libro | Historias 1 y 2 implementadas → `002-implementada`; historia 3 (comentar y valorar) en revisión (#31) |
+| 002 · Catálogo: ficha de libro | Implementada: historias 1 y 2 → `002-implementada`; historia 3 (comentar y valorar) integrada en #31 |
 | 003 · Carrito: artículos e importes | Implementada → `003-implementada` |
-| 004 · Carrito persistente e identidad mínima | En revisión (#30) |
+| 004 · Carrito persistente e identidad mínima | Implementada → `004-implementada` |
 | F6 · Despliegue y verificación integrada · F7 · Entrega | En curso (#10, #11) |
 
 ## Estructura
@@ -89,10 +89,10 @@ Solo se versiona `.env.example`. `.env` no se sube.
 | `/`: libros destacados y categorías | 001 |
 | `/categorias/{id}`: libros de una categoría, paginados, y categorías relacionadas | 001 |
 | `/buscar?q=…`: búsqueda por título, autor o ISBN | 001 |
-| `/libros/{id}`: ficha del libro con precio de venta, descuento y ahorro, comentarios y reseñas; con sesión, comentar y valorar de 1 a 5 | 002 (historia 3 en #31) |
+| `/libros/{id}`: ficha del libro con precio de venta, descuento y ahorro, comentarios y reseñas; con sesión, comentar y valorar de 1 a 5; «Añadir al carrito» | 002; el botón, 003 (T042) |
 | `/carrito`: añadir, «+», «−», cambiar la cantidad y quitar, con importes calculados en el servidor; «Mi carrito (N)» en la cabecera | 003 |
-| El carrito del visitante se conserva 30 días; al iniciar sesión se combina con el de la cuenta | 004 (#30) |
-| `/iniciar-sesion`: entrar con una cuenta de prueba y volver a la página de antes; «Cerrar sesión» en la cabecera | 004 (#30) |
+| El carrito del visitante se conserva 30 días; al iniciar sesión se combina con el de la cuenta | 004 |
+| `/iniciar-sesion`: entrar con una cuenta de prueba y volver a la página de antes; «Cerrar sesión» en la cabecera | 004 |
 
 La API REST está en `/api/catalogo/…`, `/api/carrito/…` y `/api/sesion`, y su contrato en `specs/NNN-…/contracts/*.openapi.yaml`.
 Las escrituras necesitan el token CSRF: la cookie `XSRF-TOKEN` y la cabecera `X-XSRF-TOKEN` con el mismo valor.
