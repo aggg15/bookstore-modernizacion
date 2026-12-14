@@ -74,12 +74,82 @@ que necesita 004.
 ## 2. Análisis del legacy
 
 ### 2.1. Síntesis crítica del assessment
-<!-- ASSESSMENT.md: inventario, deuda, seguridad. Contrastar sus dominios con los seis módulos de la
-     arquitectura destino y comentar si el patrón recomendado coincide con la reconstrucción decidida. -->
+
+`analysis/BookStore/ASSESSMENT.md` (2026-12-03, `324669f`) describe un monolito pequeño pero de riesgo
+alto:
+- **Generado, y sin su fuente.** La aplicación la generó WebRatio 7.2.18 y no está el modelo original. El
+  comportamiento está repartido entre 553 descriptores, vistas SQL y 8 scripts Groovy.
+- **Pila sin soporte:** Struts 1.3.10, Hibernate 3.5.6 y 86 JAR sin gestor de dependencias.
+- **Sin pruebas ni telemetría.** La única referencia del comportamiento es la aplicación en ejecución.
+
+**Dominios.** El assessment separa ocho. Los seis primeros son los seis módulos de la arquitectura
+destino: Catálogo, Carrito, Pedidos, Identidad, Administración e Informes. Los otros dos,
+inicialización de datos y plataforma, son técnicos: Flyway sustituye al primero y el segundo no se migra.
+
+**Patrón recomendado.** Recomienda reconstruir (*Rebuild*), no actualizar, y coincide con la
+reconstrucción que pide la práctica. Sin el modelo no hay de dónde regenerar el código, y la lógica
+declarativa no es código que se pueda migrar.
+
+**Deuda y seguridad que llegaron a las especificaciones:**
+
+| Hallazgo | Qué se hizo |
+|---|---|
+| Importes en `double` (deuda 1, SEC-024) | `numeric` y `BigDecimal`, escala 2 y HALF_UP (D06) |
+| Cantidad y descuento sin rango (SEC-010) | Cantidad de 1 a 99 (003 FR-003) y descuento de 0 a 100 en la base de datos (D07) |
+| Comodines sin escapar en la búsqueda (SEC-020) | `%` se busca como texto (001) |
+| Contraseñas en claro y cuentas demo (SEC-002, SEC-005) | Las cuentas no se migran (D15); las de prueba usan bcrypt (D17) |
+| Login sin límite de intentos (SEC-012) | Bloqueo tras 5 fallos seguidos (004 FR-011) |
+| Trazas en las páginas de error (SEC-015) | Errores `problem+json` (D08) |
+| Carrito en memoria de sesión (deuda 3) | Carrito guardado en PostgreSQL (D13, D14) |
+
+**Valoración crítica:**
+- **Fiable en lo que se puede contar.** Al redactar este apartado (2026-12-14) se recontaron en
+  `legacy/BookStore` los descriptores, los JAR, los scripts Groovy, los 12 mapeos de Hibernate, las 15
+  tablas y las 9 vistas de `structure.sql`, y coinciden.
+- **Se queda corto en el comportamiento.** Avisa de que el carrito vive en la sesión, pero no de que
+  sobrevive al «Logout» ni de que «+» parte de la cantidad mostrada. Las dos cosas se comprobaron al
+  revisar las reglas con la aplicación en ejecución (§2.3).
+- **Los CVE no están confirmados con una herramienta.** El propio informe dice que son conocimiento del
+  auditor y pide contrastarlos con OWASP Dependency-Check. No se hizo: esa pila no pasa a la aplicación
+  nueva.
+- **El índice de tamaño no es una estimación.** Según el informe, solo sirve para comparar sistemas.
 
 ### 2.2. Mapa del sistema y piezas de cada módulo
-<!-- A partir de topology.json / TOPOLOGY.html: JSP, descriptores, entidades y tablas de Catálogo y de
-     Carrito. Patrón usado para extract-rules. -->
+
+El mapa (`bde79d5`) está en `topology.json` y se consulta en `TOPOLOGY.html`. Tiene 62 piezas, 31
+almacenes de datos, 196 relaciones (92 lecturas, 43 escrituras, 31 llamadas y 30 despachos), 15 puntos
+de entrada y 4 flujos de negocio, sin ningún destino por resolver. Los diagramas son
+`ARCHITECTURE.mmd`, `call-graph.mmd`, `data-lineage.mmd` y `critical-path.mmd`.
+
+**Piezas de los dos módulos que se modernizan:**
+
+| Módulo · especificación | JSP | Descriptores y scripts | Entidades y tablas |
+|---|---|---|---|
+| Catálogo · 001 | `page14` (inicio), `page16` (categorías relacionadas) | `hinu1`, `hinu3` (categorías), `pwu7` (destacados), `pwu8`, `pwu11` (listados); la búsqueda sale de `pwu3` y `pwu15`, de Administración | `Book`, `Category`, `Author`: `BOOK`, `CATEGORY`, `CATEGORY_RELATED_CATEGORY`, `AUTHOR`, `BOOK_AUTHOR` y la vista `BOOK_PRICE_VIEW` |
+| Catálogo · 002 | `page21` (ficha), `page74_miu10` (comentar), `page69_miu15` (reseñas) | `dau3` (datos), `pwu5` (comentarios), `pwu6` (autores), `enu12` y `opm1` con `setratings.groovy` (valorar), `enu21` y `cru8` (comentar) | Las de 001, más `Comment` y `EditorialReview`: `COMMENT`, `EDITORIAL_REVIEW` y las vistas `BOOK_SAVING_VIEW`, `BOOK_COMMENTS_VIEW` y `BOOK_REWIEWS_VIEW` |
+| Carrito · 003 | `page4` (añadir), `page2_miu13` (carrito) | `enu2` (cantidad), `opm14` con `seu20`, `oln103` y `cru7` (añadir), `pwu10` y `dau6` (líneas y total), `opm13` con `addORremovefromcart.groovy` («+» y «−») | `Cart`, `CartItem`: `CART`, `CART_ITEM` y las vistas `CART_ITEM_PARTIAL_AMOUNT_VIEW` y `CART_TOTAL_AMOUNT_VIEW`, en H2 |
+| Carrito · 004 | Las de 003 y la cabecera | `inn11` y `cru6` (crear el carrito), `lgu3`, `lou2` y `lou4` (entrar y salir) | `session_vdb` (H2 en memoria, por sesión) y `USER` |
+
+**Qué aportó al diseño:**
+- **Frontera Catálogo–Carrito.** Para añadir, el carrito solo lee del catálogo `BOOK` y
+  `BOOK_PRICE_VIEW`. En la aplicación nueva lo hace por una interfaz publicada, `catalogo :: api`.
+- **Frontera Carrito–Pedidos.** `opg6` («Save Order») crea el pedido en Derby y borra el carrito en H2
+  en el mismo grupo de operaciones. Por ahí se corta: «Confirm» queda fuera (D20).
+- **`BOOK` es la tabla más acoplada:** 6 piezas escriben en ella y 19 la leen. Una de las que escriben
+  es la valoración pública, que guarda la nota en el propio libro. En la aplicación nueva, los votos van
+  en su tabla, `valoracion`.
+- **Nombres que engañan.** «Save Cart» añade una línea en `page4` y confirma el pedido en `page2`.
+  `page72` se llama «Cart», pero imprime un pedido.
+
+**Límites:**
+- El mapa es estático. Su camino crítico empieza en el inicio de sesión, pero una petición directa a
+  `page4` añade al carrito sin sesión (RULE-010, §2.3).
+- `page66`, que lista los demás libros de un autor, no tiene pantalla equivalente en la aplicación
+  nueva. Los libros de un autor se encuentran con la búsqueda de 001.
+
+**Alcance de `extract-rules`** (`5026f1c`): Catálogo y Carrito, más el precio y el ahorro, la jerarquía
+y la baja de categorías, la búsqueda y el acceso a Administración. Son 107 ficheros y unas 4.800 líneas
+de descriptores, Groovy y SQL. Dio 31 reglas, 16 de ellas P0.
 
 ### 2.3. Revisión de las reglas extraídas
 <!-- Para cada regla P0 de los módulos: comprobada en el código (fichero:línea) y, si es posible, en la
